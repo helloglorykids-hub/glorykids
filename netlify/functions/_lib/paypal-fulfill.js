@@ -7,20 +7,18 @@
 'use strict';
 const { db, FieldValue } = require('./firebase');
 const { sign } = require('./tokens');
+const mailerlite = require('./mailerlite');
 
 const SITE = process.env.SITE_ORIGIN || 'https://www.glorykidsministry.com';
 
+/* Privileged MailerLite actions (purchase / membership-*) are server-only:
+   called in-process here, never through the public /api/mailerlite endpoint. */
 async function mlEvent(action, sub) {
-  await fetch(`${SITE}/api/mailerlite`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      action,
-      email: sub.email,
-      name: sub.name || '',
-      fields: { membership_plan: sub.planKey || 'monthly' }
-    })
-  }).catch(() => {});
+  await mailerlite.upsert(action, {
+    email: sub.email,
+    name: sub.name || '',
+    membershipPlan: sub.planKey || 'monthly'
+  }).catch(e => console.error('mailerlite', action, e && e.message));
 }
 
 async function notifyAdmin(subject, text) {
@@ -243,11 +241,8 @@ async function fulfillShopOrder({ orderId, grossUSD, ppCaptureId }) {
       .set({ usageCount: FieldValue.increment(1) }, { merge: true }).catch(() => {});
   }
 
-  await fetch(`${SITE}/api/mailerlite`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'purchase', email: order.buyerEmail, name: order.buyerName || '' })
-  }).catch(() => {});
+  await mailerlite.upsert('purchase', { email: order.buyerEmail, name: order.buyerName || '' })
+    .catch(e => console.error('mailerlite purchase', e && e.message));
 
   return { ok: true, order };
 }
