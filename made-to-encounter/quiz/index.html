@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find activities for your child | Made to Encounter</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,100;1,9..144,400..700,100&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/made-to-encounter/assets/mte.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mte-head">
+  <div class="wrap">
+    <div class="mte-mast">
+      <a class="mte-brand" href="/made-to-encounter/">
+        <img src="/images/glory-kids-logo.png" alt="" width="40" height="40" />
+        <span>Made to Encounter</span>
+      </a>
+      <a class="mte-head__aside" href="/made-to-encounter/">Exit</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="quiz">
+  <div class="wrap">
+
+    <!-- STEP 1 · PROFILE -->
+    <form id="profile" novalidate>
+      <p class="kicker">Step 1 of 2</p>
+      <h1>Tell us a little about your child</h1>
+
+      <fieldset class="fieldset">
+        <legend>Child's age</legend>
+        <div class="tiles tiles--age">
+          <label class="tile"><input type="radio" name="age" value="3-5" required /><span>3–5</span></label>
+          <label class="tile"><input type="radio" name="age" value="6-8" /><span>6–8</span></label>
+          <label class="tile"><input type="radio" name="age" value="9-13" /><span>9–13</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend>You are a…</legend>
+        <div class="tiles tiles--role">
+          <label class="tile"><input type="radio" name="role" value="parent" required /><span>Parent</span></label>
+          <label class="tile"><input type="radio" name="role" value="homeschooler" /><span>Homeschooler</span></label>
+          <label class="tile"><input type="radio" name="role" value="church-leader" /><span>Church leader</span></label>
+          <label class="tile"><input type="radio" name="role" value="teacher" /><span>Teacher</span></label>
+          <label class="tile"><input type="radio" name="role" value="other" /><span>Other</span></label>
+        </div>
+      </fieldset>
+
+      <div class="field fieldset">
+        <label for="nick">Child's nickname <span class="hint">(optional)</span></label>
+        <input id="nick" name="nick" type="text" autocomplete="off" maxlength="24" aria-describedby="nick-hint" />
+        <p class="hint" id="nick-hint">First name or nickname only. It stays on this device and is never sent anywhere.</p>
+      </div>
+
+      <p class="form-note" id="profile-err" role="alert" hidden></p>
+      <button class="btn" type="submit">Continue</button>
+    </form>
+
+    <!-- STEP 2 · PROMPTS -->
+    <section id="prompts" hidden aria-labelledby="q-text">
+      <p class="kicker">Step 2 of 2</p>
+      <ol class="trail" id="trail" aria-hidden="true">
+        <li style="--c:var(--dreamer)"></li><li style="--c:var(--listener)"></li><li style="--c:var(--feeler)"></li>
+        <li style="--c:var(--knower)"></li><li style="--c:var(--wonderer)"></li><li style="--c:var(--explorer)"></li>
+        <li class="trail__count" style="all:unset" id="trail-count"></li>
+      </ol>
+      <p class="sr-only" id="q-progress" aria-live="polite"></p>
+
+      <details class="instruction" id="instruction" open>
+        <summary>How to answer</summary>
+        <p>Think about activities your child has had an opportunity to try recently. Choose the response that best matches what you have observed. If an activity was not available, not accessible or you are unsure, choose Not observed / not sure. There are no right answers.</p>
+      </details>
+
+      <div class="qcard" id="qcard">
+        <span class="tape" aria-hidden="true"></span>
+        <h1 class="qcard__text" id="q-text" tabindex="-1"></h1>
+        <div class="answers" role="group" aria-labelledby="q-text" id="answers">
+          <button type="button" class="answer" data-v="0"><kbd>1</kbd>Rarely</button>
+          <button type="button" class="answer" data-v="1"><kbd>2</kbd>Sometimes</button>
+          <button type="button" class="answer" data-v="2"><kbd>3</kbd>Often</button>
+          <button type="button" class="answer" data-v="3"><kbd>4</kbd>Very often</button>
+          <button type="button" class="answer answer--skip" data-v="x"><kbd>0</kbd>Not observed / not sure</button>
+        </div>
+      </div>
+
+      <div class="quiz__nav">
+        <button type="button" class="btn btn--quiet" id="back">← Back</button>
+        <p class="hint">Keys 1–4 and 0 also work.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="mte-foot on-ink">
+  <div class="wrap">
+    <span>© 2026 Glory Kids Ministries</span>
+    <nav aria-label="Legal">
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-use.html">Terms of Use</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+    <!-- FOOT-01 · TODO(legal): verify against Crossway's current permissions page before launch. -->
+    <p class="mte-foot__esv">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</p>
+  </div>
+</footer>
+
+<script type="module" src="/made-to-encounter/assets/quiz.js"></script>
+</body>
+</html>

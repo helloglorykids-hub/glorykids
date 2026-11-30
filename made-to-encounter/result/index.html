@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your activity suggestions | Made to Encounter</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,100;1,9..144,400..700,100&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/made-to-encounter/assets/mte.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mte-head">
+  <div class="wrap">
+    <div class="mte-mast">
+      <a class="mte-brand" href="/made-to-encounter/">
+        <img src="/images/glory-kids-logo.png" alt="" width="40" height="40" />
+        <span>Made to Encounter</span>
+      </a>
+      <a class="mte-head__aside" href="/made-to-encounter/quiz/?restart=1">Start again</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="result">
+  <div class="wrap">
+    <section id="reveal" aria-live="polite"><!-- rendered by result.js --></section>
+
+    <div class="any" id="any">
+      <p class="kicker">Or choose any way for your guide</p>
+      <ul id="any-list"></ul>
+    </div>
+
+    <p class="disclaimer">This is a Christian resource to help you choose activities, not a validated assessment or a way to determine your child's spiritual identity.</p>
+
+    <section class="capture" aria-labelledby="cap-title">
+      <span class="tape tape--a" aria-hidden="true"></span>
+      <h2 id="cap-title">Where should we send your guide?</h2>
+      <p>Guide: <strong id="guide-name"></strong></p>
+      <form id="capture" novalidate>
+        <div class="row">
+          <div class="field"><label for="fn">Your first name</label><input id="fn" name="firstName" autocomplete="given-name" required /></div>
+          <div class="field"><label for="ln">Surname <span class="hint">(optional)</span></label><input id="ln" name="surname" autocomplete="family-name" /></div>
+        </div>
+        <div class="field"><label for="em">Email</label><input id="em" name="email" type="email" autocomplete="email" required /></div>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
+        <label class="check"><input type="checkbox" name="marketingConsent" /><!-- RES-11 · LEGAL: POPIA direct marketing review before launch --><span>Yes, I'd like occasional emails from Glory Kids with family faith resources. I can unsubscribe at any time.</span></label>
+        <p class="form-note">Your guide is sent whether or not you tick this box. <a href="/privacy-policy.html">Privacy policy</a></p>
+        <div><button class="btn btn--ink" type="submit">Send me my free guide</button></div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer class="mte-foot on-ink">
+  <div class="wrap">
+    <span>© 2026 Glory Kids Ministries</span>
+    <nav aria-label="Legal">
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-use.html">Terms of Use</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+    <!-- FOOT-01 · TODO(legal): verify against Crossway's current permissions page before launch. -->
+    <p class="mte-foot__esv">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</p>
+  </div>
+</footer>
+
+<script type="module" src="/made-to-encounter/assets/result.js"></script>
+</body>
+</html>
