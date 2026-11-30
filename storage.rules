@@ -1,27 +1,42 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+
+    // Mirrors firestore.rules' isAdmin() — Storage rules can read Firestore
+    // cross-service since both live in the same Firebase project. Every
+    // write path below used to only check request.auth != null, i.e. ANY
+    // signed-in member/customer (not just the admin) could upload or
+    // overwrite files in post-images, site-assets, media-library,
+    // shop-files (paid products) and lesson-files (member curriculum) —
+    // the admin panel being the only UI that calls this was never actually
+    // enforced by these rules. Security audit finding, fixed here.
+    function isAdmin() {
+      return request.auth != null &&
+        firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
     match /post-images/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     // Favicon, apple-touch icon, default social-share images, and any other
     // site-wide assets uploaded from the admin panel's Site Settings tab.
     match /site-assets/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     // Central media library (images + PDFs) surfaced in the admin Media tab.
     match /media-library/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     // Paid digital products. Never publicly readable — the `download`
     // Netlify function serves them via short-lived signed URLs after
     // verifying a paid order.
     match /shop-files/{allPaths=**} {
       allow read: if false;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     // Member lesson packs (PDFs uploaded on each lesson in the admin panel).
     // Never publicly readable — the `member-file` Netlify function serves
@@ -29,7 +44,7 @@ service firebase.storage {
     // (or a signed-in user for the 10 free lessons).
     match /lesson-files/{allPaths=**} {
       allow read: if false;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /{allPaths=**} {
       allow read, write: if false;
