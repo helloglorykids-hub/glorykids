@@ -1,0 +1,434 @@
+[
+  {
+    "ageBand": "3-5",
+    "collection": "dreamer",
+    "id": "3-5-dreamer-1",
+    "text": "Draws or paints after hearing a story."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "dreamer",
+    "id": "3-5-dreamer-2",
+    "text": "Pretends to be characters during play."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "dreamer",
+    "id": "3-5-dreamer-3",
+    "text": "Uses toys to make up stories."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "dreamer",
+    "id": "3-5-dreamer-4",
+    "text": "Chooses picture-making activities during free play."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "listener",
+    "id": "3-5-listener-1",
+    "text": "Enjoys listening to a story read aloud."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "listener",
+    "id": "3-5-listener-2",
+    "text": "Joins in with familiar songs or rhythms."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "listener",
+    "id": "3-5-listener-3",
+    "text": "Enjoys hearing a familiar story repeated."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "listener",
+    "id": "3-5-listener-4",
+    "text": "Chooses listening activities when offered a choice."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "feeler",
+    "id": "3-5-feeler-1",
+    "text": "Notices when someone nearby is upset."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "feeler",
+    "id": "3-5-feeler-2",
+    "text": "Enjoys sharing a story or activity with a trusted adult."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "feeler",
+    "id": "3-5-feeler-3",
+    "text": "Uses words, gestures or pictures to express feelings."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "feeler",
+    "id": "3-5-feeler-4",
+    "text": "Enjoys making a card or gift for someone."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "knower",
+    "id": "3-5-knower-1",
+    "text": "Asks why or how something happens."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "knower",
+    "id": "3-5-knower-2",
+    "text": "Enjoys matching or sorting story pictures in order."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "knower",
+    "id": "3-5-knower-3",
+    "text": "Asks questions about characters in a story."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "knower",
+    "id": "3-5-knower-4",
+    "text": "Enjoys finding out what a new word means."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "wonderer",
+    "id": "3-5-wonderer-1",
+    "text": "Stops to notice leaves, insects or clouds."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "wonderer",
+    "id": "3-5-wonderer-2",
+    "text": "Enjoys exploring safe textures or natural objects."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "wonderer",
+    "id": "3-5-wonderer-3",
+    "text": "Points out interesting colours or patterns."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "wonderer",
+    "id": "3-5-wonderer-4",
+    "text": "Chooses to explore objects outdoors when offered."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "explorer",
+    "id": "3-5-explorer-1",
+    "text": "Enjoys acting out a story with movement."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "explorer",
+    "id": "3-5-explorer-2",
+    "text": "Chooses building or making activities."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "explorer",
+    "id": "3-5-explorer-3",
+    "text": "Enjoys helping with small practical tasks."
+  },
+  {
+    "ageBand": "3-5",
+    "collection": "explorer",
+    "id": "3-5-explorer-4",
+    "text": "Likes games that involve doing a sequence of actions."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "dreamer",
+    "id": "6-8-dreamer-1",
+    "text": "Chooses drawing or making pictures to retell a story."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "dreamer",
+    "id": "6-8-dreamer-2",
+    "text": "Makes up imaginative scenes or characters."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "dreamer",
+    "id": "6-8-dreamer-3",
+    "text": "Enjoys illustrating ideas in a notebook."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "dreamer",
+    "id": "6-8-dreamer-4",
+    "text": "Uses pretend play to explore a story."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "listener",
+    "id": "6-8-listener-1",
+    "text": "Enjoys listening to stories rather than reading them independently."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "listener",
+    "id": "6-8-listener-2",
+    "text": "Chooses songs or rhythm activities during group time."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "listener",
+    "id": "6-8-listener-3",
+    "text": "Enjoys talking through a story aloud."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "listener",
+    "id": "6-8-listener-4",
+    "text": "Chooses quiet listening time when offered different activities."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "feeler",
+    "id": "6-8-feeler-1",
+    "text": "Notices how characters in a story might feel."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "feeler",
+    "id": "6-8-feeler-2",
+    "text": "Enjoys activities with a trusted friend or adult."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "feeler",
+    "id": "6-8-feeler-3",
+    "text": "Likes expressing feelings through conversation, art or gestures."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "feeler",
+    "id": "6-8-feeler-4",
+    "text": "Chooses to make encouragement cards for others."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "knower",
+    "id": "6-8-knower-1",
+    "text": "Asks questions about why characters make certain choices."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "knower",
+    "id": "6-8-knower-2",
+    "text": "Enjoys working out the meaning of a story."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "knower",
+    "id": "6-8-knower-3",
+    "text": "Likes finding answers to questions in books or with an adult."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "knower",
+    "id": "6-8-knower-4",
+    "text": "Enjoys explaining a newly learned idea in their own way."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "wonderer",
+    "id": "6-8-wonderer-1",
+    "text": "Enjoys looking closely at plants, animals or the sky."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "wonderer",
+    "id": "6-8-wonderer-2",
+    "text": "Chooses activities involving safe sensory exploration."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "wonderer",
+    "id": "6-8-wonderer-3",
+    "text": "Notices interesting patterns, sounds or colours in nature."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "wonderer",
+    "id": "6-8-wonderer-4",
+    "text": "Enjoys recording discoveries from an outdoor activity."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "explorer",
+    "id": "6-8-explorer-1",
+    "text": "Enjoys acting out stories with movement or props."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "explorer",
+    "id": "6-8-explorer-2",
+    "text": "Chooses hands-on building or making activities."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "explorer",
+    "id": "6-8-explorer-3",
+    "text": "Enjoys helping with practical projects."
+  },
+  {
+    "ageBand": "6-8",
+    "collection": "explorer",
+    "id": "6-8-explorer-4",
+    "text": "Likes learning by trying an activity rather than only watching."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "dreamer",
+    "id": "9-13-dreamer-1",
+    "text": "Enjoys turning ideas or stories into drawings, comics or designs."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "dreamer",
+    "id": "9-13-dreamer-2",
+    "text": "Creates imagined scenes or alternative story endings."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "dreamer",
+    "id": "9-13-dreamer-3",
+    "text": "Chooses visual journaling or creative writing when offered options."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "dreamer",
+    "id": "9-13-dreamer-4",
+    "text": "Enjoys using symbols or pictures to explain an idea."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "listener",
+    "id": "9-13-listener-1",
+    "text": "Enjoys listening to spoken stories or audio recordings."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "listener",
+    "id": "9-13-listener-2",
+    "text": "Chooses music or spoken-word activities during reflection time."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "listener",
+    "id": "9-13-listener-3",
+    "text": "Likes discussing ideas aloud with someone."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "listener",
+    "id": "9-13-listener-4",
+    "text": "Enjoys a quiet listening break when offered a choice."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "feeler",
+    "id": "9-13-feeler-1",
+    "text": "Enjoys discussing how people in a story might feel."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "feeler",
+    "id": "9-13-feeler-2",
+    "text": "Chooses activities that involve encouraging someone."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "feeler",
+    "id": "9-13-feeler-3",
+    "text": "Likes reflecting on feelings through words, art or another preferred medium."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "feeler",
+    "id": "9-13-feeler-4",
+    "text": "Enjoys meaningful conversations with trusted people."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "knower",
+    "id": "9-13-knower-1",
+    "text": "Enjoys asking questions about the meaning of a text."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "knower",
+    "id": "9-13-knower-2",
+    "text": "Likes comparing ideas and finding supporting examples."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "knower",
+    "id": "9-13-knower-3",
+    "text": "Chooses activities that involve researching or discovering answers."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "knower",
+    "id": "9-13-knower-4",
+    "text": "Enjoys explaining the main point of a story in their own words."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "wonderer",
+    "id": "9-13-wonderer-1",
+    "text": "Enjoys exploring nature and observing details."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "wonderer",
+    "id": "9-13-wonderer-2",
+    "text": "Notices beauty or patterns in ordinary surroundings."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "wonderer",
+    "id": "9-13-wonderer-3",
+    "text": "Chooses activities involving safe sensory observation."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "wonderer",
+    "id": "9-13-wonderer-4",
+    "text": "Enjoys keeping a record of things discovered outdoors or in everyday life."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "explorer",
+    "id": "9-13-explorer-1",
+    "text": "Enjoys learning through experiments, models or practical projects."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "explorer",
+    "id": "9-13-explorer-2",
+    "text": "Chooses role-play or movement activities to explore stories."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "explorer",
+    "id": "9-13-explorer-3",
+    "text": "Enjoys taking part in a practical helping project."
+  },
+  {
+    "ageBand": "9-13",
+    "collection": "explorer",
+    "id": "9-13-explorer-4",
+    "text": "Likes turning an idea into a concrete action plan."
+  }
+]
