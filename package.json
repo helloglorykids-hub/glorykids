@@ -7,7 +7,7 @@
     "build:css": "tailwindcss -c tailwind/main.config.js -i tailwind/main.css -o assets/tailwind.css --minify && tailwindcss -c tailwind/membership.config.js -i tailwind/membership.css -o assets/tailwind-membership.css --minify",
     "build": "npm run build:css && node build.js",
     "serve": "node serve.js",
-    "test": "node --test \"netlify/functions/**/*.test.js\""
+    "test": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.15",

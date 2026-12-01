@@ -15,7 +15,7 @@ process.env.MAILERLITE_GROUP_NEWSLETTER = NEWSLETTER;
 process.env.MAILERLITE_GROUP_CUSTOMERS = CUSTOMERS;
 
 // Stub Firebase before the handler requires it.
-const fbPath = require.resolve(path.join(__dirname, '_lib/firebase.js'));
+const fbPath = require.resolve(path.join(__dirname, '../../netlify/functions/_lib/firebase.js'));
 require.cache[fbPath] = { id: fbPath, filename: fbPath, loaded: true, exports: { db: null, configured: false } };
 
 let calls = [];
@@ -25,8 +25,8 @@ global.fetch = async (url, opts = {}) => {
   return { ok: true, status: 200, json: async () => (isGet ? { data: { groups: [] } } : { data: { id: 'sub-1' } }) };
 };
 
-const { handler } = require('./mailerlite');
-const mailerlite = require('./_lib/mailerlite');
+const { handler } = require('../../netlify/functions/mailerlite');
+const mailerlite = require('../../netlify/functions/_lib/mailerlite');
 const post = body => handler({ httpMethod: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), isBase64Encoded: false });
 const upserts = () => calls.filter(c => c.method === 'POST');
 const sentGroups = () => upserts().flatMap(c => c.body.groups || []);
