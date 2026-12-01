@@ -129,6 +129,14 @@
   to = "/.netlify/functions/mailerlite"
   status = 200
 [[redirects]]
+  from = "/api/mte-guide"
+  to = "/.netlify/functions/mte-guide"
+  status = 200
+[[redirects]]
+  from = "/api/mte-count"
+  to = "/.netlify/functions/mte-count"
+  status = 200
+[[redirects]]
   from = "/api/form-submit"
   to = "/.netlify/functions/form-submit"
   status = 200
