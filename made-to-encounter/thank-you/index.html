@@ -31,9 +31,13 @@
     </div>
 
     <div class="ty__dl">
-      <!-- Phase 3: href comes from getGuideUrl(slug) -->
+      <!-- href comes from getGuideUrl(slug); the slug is read from #guide=… (never sent anywhere) -->
       <a class="btn" href="#" id="dl" aria-disabled="true">Download your guide (PDF)</a>
-      <p class="hint">Guide PDF placeholder until the six guides are supplied.</p>
+      <p class="hint" id="dl-hint">Guide PDF placeholder until the six guides are supplied.</p>
+      <div class="any" id="ty-any" hidden>
+        <p class="kicker">Or choose any way for your guide</p>
+        <ul id="ty-any-list"></ul>
+      </div>
     </div>
 
     <div class="ty__media">
@@ -73,5 +77,6 @@
     <p class="mte-foot__esv">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</p>
   </div>
 </footer>
+<script type="module" src="/made-to-encounter/assets/thank-you.js"></script>
 </body>
 </html>

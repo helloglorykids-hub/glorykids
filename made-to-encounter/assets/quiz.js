@@ -6,6 +6,7 @@ import { scoreAnswers } from '/lib/made-to-encounter/scoring.js';
 import { orderQuestions, newSeed } from '/lib/made-to-encounter/order.js';
 import { initialState, setProfile, recordAnswer, goTo, isComplete } from '/lib/made-to-encounter/quiz-state.js';
 import { SCALE } from '/lib/made-to-encounter/config.js';
+import { count } from './count.js';
 
 const KEY_STATE = 'mte_quiz';
 const KEY_NICK = 'mte_nick';
@@ -70,6 +71,7 @@ profile.addEventListener('submit', async e => {
   save();
   profile.hidden = true;
   prompts.hidden = false;
+  count('quiz_start'); // event name only
   show(state.i, 0);
 });
 
@@ -118,7 +120,8 @@ function answer(value) {
 function finish() {
   const result = scoreAnswers(list, state.answers); // { kind, suggested } — no numbers
   store.set(KEY_RESULT, result);
-  location.href = new URL('../result/', location.href).href; // relative: works for A and the C comparison copy
+  count('quiz_complete'); // event name only — the result never leaves this tab
+  location.href = new URL('../result/', location.href).href;
 }
 
 answerBtns.forEach(b => b.addEventListener('click', () => answer(valueOf(b))));

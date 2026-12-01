@@ -515,3 +515,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Focus ring visible against the navy collections band */
 .collections .coll__btn:focus-visible { outline-color: var(--gold); outline-offset: 6px; }
+
+/* Phase 3 · form errors + guide chooser on thank-you */
+.field-err { margin: 2px 0 0; font-weight: 700; font-size: .9375rem; color: var(--ink); }
+.field-err::before { content: "! "; }
+.field input[aria-invalid="true"] { border-color: var(--coral); box-shadow: 0 0 0 2px var(--coral); }
+.btn[aria-busy="true"] { opacity: .7; cursor: progress; }
+.ty .any { margin-top: 20px; }

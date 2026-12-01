@@ -39,16 +39,18 @@
       <span class="tape tape--a" aria-hidden="true"></span>
       <h2 id="cap-title">Where should we send your guide?</h2>
       <p>Guide: <strong id="guide-name"></strong></p>
+      <p class="field-err" id="guide-err" hidden></p>
       <form id="capture" novalidate>
         <div class="row">
-          <div class="field"><label for="fn">Your first name</label><input id="fn" name="firstName" autocomplete="given-name" required /></div>
-          <div class="field"><label for="ln">Surname <span class="hint">(optional)</span></label><input id="ln" name="surname" autocomplete="family-name" /></div>
+          <div class="field"><label for="fn">Your first name</label><input id="fn" name="firstName" autocomplete="given-name" maxlength="60" required aria-describedby="fn-err" /><p class="field-err" id="fn-err" hidden></p></div>
+          <div class="field"><label for="ln">Surname <span class="hint">(optional)</span></label><input id="ln" name="surname" autocomplete="family-name" maxlength="60" /></div>
         </div>
-        <div class="field"><label for="em">Email</label><input id="em" name="email" type="email" autocomplete="email" required /></div>
+        <div class="field"><label for="em">Email</label><input id="em" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="em-err" /><p class="field-err" id="em-err" hidden></p></div>
         <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
         <label class="check"><input type="checkbox" name="marketingConsent" /><!-- RES-11 · LEGAL: POPIA direct marketing review before launch --><span>Yes, I'd like occasional emails from Glory Kids with family faith resources. I can unsubscribe at any time.</span></label>
         <p class="form-note">Your guide is sent whether or not you tick this box. <a href="/privacy-policy.html">Privacy policy</a></p>
-        <div><button class="btn btn--ink" type="submit">Send me my free guide</button></div>
+        <p class="field-err" id="form-err" role="alert" hidden></p>
+        <div><button class="btn btn--ink" type="submit" id="send">Send me my free guide</button></div>
       </form>
     </section>
   </div>

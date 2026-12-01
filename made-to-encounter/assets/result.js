@@ -1,6 +1,8 @@
 /* Result view. Reads the client-side outcome the quiz stored in sessionStorage
-   ({ kind, suggested } — no scores). Nothing here is sent anywhere. */
+   ({ kind, suggested } — no scores). The result itself is never sent anywhere;
+   the guide form below sends only the adult's details and the chosen way. */
 import { COLLECTIONS, bySlug, shortName } from './collections.js';
+import { count } from './count.js';
 
 const KINDS = ['single', 'tie', 'broad', 'unranked'];
 function readResult() {
@@ -57,11 +59,94 @@ const paint = () => {
 };
 anyList.innerHTML = COLLECTIONS.map(c =>
   `<li><button type="button" data-slug="${c.slug}" style="--c:var(--${c.slug})">${esc(shortName(c))}</button></li>`).join('');
-anyList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { chosen = b.dataset.slug; paint(); } });
+anyList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { chosen = b.dataset.slug; paint(); setErr('guide', ''); } });
 paint();
 
-/* Phase 1: no network. Phase 3 wires the real submit. */
-document.getElementById('capture').addEventListener('submit', e => {
+/* ---------- Guide request ----------
+   The ONLY data that leaves the browser: firstName, surname, email, guide (way
+   slug), marketingConsent and the empty honeypot. Never answers, results,
+   age band, role or nickname — the server rejects any other key. */
+const MSG = { // copy v2, Phase 3 microcopy
+  firstName: 'Please add your first name.',
+  email: "That email address doesn't look right. Please check it and try again.",
+  rate: 'Too many attempts. Please wait a few minutes and try again.',
+  network: 'Something went wrong on our side. Please try again in a moment.',
+  guide: 'Choose a way above', // approved D-05 label, reused when no way is picked
+};
+const form = document.getElementById('capture');
+const send = document.getElementById('send');
+const errs = { firstName: 'fn-err', email: 'em-err', guide: 'guide-err', form: 'form-err' };
+const inputs = { firstName: document.getElementById('fn'), email: document.getElementById('em') };
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const SENT_KEY = 'mte_sent'; // "email|slug" already requested in this tab → no second request
+
+function setErr(key, text) {
+  const el = document.getElementById(errs[key]);
+  el.textContent = text || '';
+  el.hidden = !text;
+  if (inputs[key]) inputs[key].setAttribute('aria-invalid', text ? 'true' : 'false');
+}
+const clearErrs = () => Object.keys(errs).forEach(k => setErr(k, ''));
+const goThanks = slug => { location.href = new URL(`../thank-you/#guide=${slug}`, location.href).href; };
+
+let sending = false;
+form.addEventListener('submit', async e => {
   e.preventDefault();
-  location.href = new URL('../thank-you/', location.href).href;
+  if (sending) return; // double-click / double-Enter → one request
+  clearErrs();
+
+  const fd = new FormData(form);
+  const body = {
+    firstName: String(fd.get('firstName') || '').trim(),
+    surname: String(fd.get('surname') || '').trim(),
+    email: String(fd.get('email') || '').trim().toLowerCase(),
+    guide: chosen || '',
+    marketingConsent: fd.get('marketingConsent') === 'on',
+    website: String(fd.get('website') || ''),
+  };
+
+  const bad = [];
+  if (!body.firstName) bad.push('firstName');
+  if (!EMAIL_RE.test(body.email)) bad.push('email');
+  if (!body.guide) bad.push('guide');
+  if (bad.length) return showFieldErrors(bad);
+
+  const sentKey = `${body.email}|${body.guide}`;
+  try { if (sessionStorage.getItem(SENT_KEY) === sentKey) return goThanks(body.guide); } catch {}
+
+  sending = true;
+  send.disabled = true;
+  send.setAttribute('aria-busy', 'true');
+  try {
+    const res = await fetch('/api/mte-guide', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit',
+      body: JSON.stringify(body),
+    });
+    if (res.ok) {
+      try { sessionStorage.setItem(SENT_KEY, sentKey); } catch {}
+      count('guide_request');
+      return goThanks(body.guide);
+    }
+    if (res.status === 400) {
+      const j = await res.json().catch(() => ({}));
+      const fields = (j.fields || []).filter(f => f in MSG);
+      if (fields.length) return showFieldErrors(fields);
+    }
+    setErr('form', res.status === 429 ? MSG.rate : MSG.network);
+  } catch {
+    setErr('form', MSG.network);
+  } finally {
+    sending = false;
+    send.disabled = false;
+    send.removeAttribute('aria-busy');
+  }
 });
+
+function showFieldErrors(keys) {
+  keys.forEach(k => setErr(k, MSG[k]));
+  const first = keys[0];
+  if (inputs[first]) inputs[first].focus();
+  else if (first === 'guide') anyList.querySelector('button')?.focus();
+}
