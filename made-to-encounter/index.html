@@ -6,6 +6,21 @@
   <title>Made to Encounter | Glory Kids Ministries</title>
   <meta name="description" content="Explore meaningful ways to connect with God as a family. Discover activities your child may enjoy and receive a free guide to nurturing faith at home." />
   <!-- TODO Phase 4: self-host Fredoka + Nunito Sans (drops the Google Fonts request). -->
+  <!-- Social cards: self-managed (id="metaOgTitle" tells build.js not to inject the generic site image).
+       The result/thank-you way lives only in the browser (sessionStorage / #fragment), so scrapers see the
+       default Dreamer card; per-way cards are ready in /made-to-encounter/art/og/. -->
+  <link rel="canonical" href="https://www.glorykidsministry.com/made-to-encounter/" />
+  <meta property="og:title" id="metaOgTitle" content="Made to Encounter | Glory Kids Ministries" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.glorykidsministry.com/made-to-encounter/" />
+  <meta property="og:description" content="Explore meaningful ways to connect with God as a family. Discover activities your child may enjoy and receive a free guide to nurturing faith at home." />
+  <meta property="og:image" content="https://www.glorykidsministry.com/made-to-encounter/art/og/og-dreamer.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The Dreamer: a child asleep in bed while other children climb a long ladder into a starry sky." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:description" content="Explore meaningful ways to connect with God as a family. Discover activities your child may enjoy and receive a free guide to nurturing faith at home." />
+  <meta name="twitter:image" content="https://www.glorykidsministry.com/made-to-encounter/art/og/og-dreamer.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,100;1,9..144,400..700,100&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -46,7 +61,7 @@
         </ul>
       </div>
       <div class="hero__art">
-        <div class="hero__print pin idle-a" aria-hidden="true"><div class="ph">Art needed · hero scene<br>portrait 4:5 · family with a Bible story<br>(optional 10–15s muted loop)</div></div>
+        <figure class="hero__print print" style="--r:1.6deg"><img class="print__img" src="/made-to-encounter/art/way-dreamer.webp" srcset="/made-to-encounter/art/way-dreamer-640.webp 640w, /made-to-encounter/art/way-dreamer.webp 1254w" sizes="(min-width: 900px) min(36vw, 560px), min(86vw, 560px)" width="1254" height="1254" alt="A child asleep in bed while other children climb a long ladder into a starry sky." fetchpriority="high" decoding="async" /></figure>
         <span class="tape" aria-hidden="true"></span>
         <p class="hero__note">Jesus still speaks to children, and He loves to meet with them.</p>
       </div>
@@ -61,10 +76,10 @@
         <p>God meets children in many ways: in His Word, in dreams, out loud, and often in a quiet thought that sounds like their own voice. These six ways to begin are not labels. Explore any.</p>
       </div>
       <ul class="coll-grid" id="coll-grid">
-        <li class="coll" style="--c:var(--dreamer)" data-tint="dreamer">
+        <li class="coll print" style="--c:var(--dreamer);--w:var(--dreamer-wash)" data-tint="dreamer">
+          <img class="coll__art print__img" src="/made-to-encounter/art/way-dreamer-640.webp" width="640" height="640" alt="A child asleep in bed while other children climb a long ladder into a starry sky." loading="lazy" decoding="async" />
           <button class="coll__btn" type="button" aria-expanded="false" aria-controls="coll-dreamer">
-            <span class="coll__art"><span class="ph">Art needed<br>Dreamer</span></span>
-            <span class="coll__meta"><span class="coll__name">The Dreamer</span><br><span class="coll__sense">I see</span><span class="coll__ref">Joseph · Genesis 37</span></span>
+            <span class="coll__meta"><span class="coll__name"><span class="way-name">The Dreamer</span></span><br><span class="coll__sense">I see</span><span class="coll__ref">Joseph · Genesis 37</span></span>
             <span class="coll__toggle" aria-hidden="true">+</span>
           </button>
           <div class="coll__panel" id="coll-dreamer" hidden>
@@ -72,10 +87,10 @@
             <ul class="coll__acts"><li>Draw a scene from a Bible story</li><li>Retell it with puppets</li><li>Make a gratitude collage</li></ul>
           </div>
         </li>
-        <li class="coll" style="--c:var(--listener)" data-tint="listener">
+        <li class="coll print" style="--c:var(--listener);--w:var(--listener-wash)" data-tint="listener">
+          <img class="coll__art print__img" src="/made-to-encounter/art/way-listener-640.webp" width="640" height="640" alt="A child with a hand cupped to one ear, listening as a ribbon of sound and music notes curls down from above." loading="lazy" decoding="async" />
           <button class="coll__btn" type="button" aria-expanded="false" aria-controls="coll-listener">
-            <span class="coll__art"><span class="ph">Art needed<br>Listener</span></span>
-            <span class="coll__meta"><span class="coll__name">The Listener</span><br><span class="coll__sense">I hear</span><span class="coll__ref">Samuel · 1 Samuel 3</span></span>
+            <span class="coll__meta"><span class="coll__name"><span class="way-name">The Listener</span></span><br><span class="coll__sense">I hear</span><span class="coll__ref">Samuel · 1 Samuel 3</span></span>
             <span class="coll__toggle" aria-hidden="true">+</span>
           </button>
           <div class="coll__panel" id="coll-listener" hidden>
@@ -83,10 +98,10 @@
             <ul class="coll__acts"><li>Listen to a Bible story</li><li>Sing a worship song</li><li>Enjoy a quiet moment of prayer</li></ul>
           </div>
         </li>
-        <li class="coll" style="--c:var(--feeler)" data-tint="feeler">
+        <li class="coll print" style="--c:var(--feeler);--w:var(--feeler-wash)" data-tint="feeler">
+          <img class="coll__art print__img" src="/made-to-encounter/art/way-feeler-640.webp" width="640" height="640" alt="A child sitting cross-legged with eyes closed, holding a warm coral heart in both hands." loading="lazy" decoding="async" />
           <button class="coll__btn" type="button" aria-expanded="false" aria-controls="coll-feeler">
-            <span class="coll__art"><span class="ph">Art needed<br>Feeler</span></span>
-            <span class="coll__meta"><span class="coll__name">The Feeler</span><br><span class="coll__sense">I feel</span><span class="coll__ref">Jesus welcomes children · Mark 10:13–16</span></span>
+            <span class="coll__meta"><span class="coll__name"><span class="way-name">The Feeler</span></span><br><span class="coll__sense">I feel</span><span class="coll__ref">Jesus welcomes children · Mark 10:13–16</span></span>
             <span class="coll__toggle" aria-hidden="true">+</span>
           </button>
           <div class="coll__panel" id="coll-feeler" hidden>
@@ -94,10 +109,10 @@
             <ul class="coll__acts"><li>Make an encouragement card</li><li>Name feelings during prayer</li><li>Thank God for a friend</li></ul>
           </div>
         </li>
-        <li class="coll" style="--c:var(--knower)" data-tint="knower">
+        <li class="coll print" style="--c:var(--knower);--w:var(--knower-wash)" data-tint="knower">
+          <img class="coll__art print__img" src="/made-to-encounter/art/way-knower-640.webp" width="640" height="640" alt="A child reading a big open book while golden light rises from its pages." loading="lazy" decoding="async" />
           <button class="coll__btn" type="button" aria-expanded="false" aria-controls="coll-knower">
-            <span class="coll__art"><span class="ph">Art needed<br>Knower</span></span>
-            <span class="coll__meta"><span class="coll__name">The Knower</span><br><span class="coll__sense">I understand</span><span class="coll__ref">Jesus in the temple · Luke 2:41–52</span></span>
+            <span class="coll__meta"><span class="coll__name"><span class="way-name">The Knower</span></span><br><span class="coll__sense">I understand</span><span class="coll__ref">Jesus in the temple · Luke 2:41–52</span></span>
             <span class="coll__toggle" aria-hidden="true">+</span>
           </button>
           <div class="coll__panel" id="coll-knower" hidden>
@@ -105,10 +120,10 @@
             <ul class="coll__acts"><li>Ask a question about a Bible passage</li><li>Explore a verse</li><li>Discuss what a story teaches</li></ul>
           </div>
         </li>
-        <li class="coll" style="--c:var(--wonderer)" data-tint="wonderer">
+        <li class="coll print" style="--c:var(--wonderer);--w:var(--wonderer-wash)" data-tint="wonderer">
+          <img class="coll__art print__img" src="/made-to-encounter/art/way-wonderer-640.webp" width="640" height="640" alt="A small child with open arms looking up through a gap in the clouds at the sky." loading="lazy" decoding="async" />
           <button class="coll__btn" type="button" aria-expanded="false" aria-controls="coll-wonderer">
-            <span class="coll__art"><span class="ph">Art needed<br>Wonderer</span></span>
-            <span class="coll__meta"><span class="coll__name">The Wonderer</span><br><span class="coll__sense">I discover</span><span class="coll__ref">Psalm 19:1 · Psalm 104</span></span>
+            <span class="coll__meta"><span class="coll__name"><span class="way-name">The Wonderer</span></span><br><span class="coll__sense">I discover</span><span class="coll__ref">Psalm 19:1 · Psalm 104</span></span>
             <span class="coll__toggle" aria-hidden="true">+</span>
           </button>
           <div class="coll__panel" id="coll-wonderer" hidden>
@@ -116,10 +131,10 @@
             <ul class="coll__acts"><li>Take a nature walk</li><li>Notice textures and colours</li><li>Keep a gratitude collection</li></ul>
           </div>
         </li>
-        <li class="coll" style="--c:var(--explorer)" data-tint="explorer">
+        <li class="coll print" style="--c:var(--explorer);--w:var(--explorer-wash)" data-tint="explorer">
+          <img class="coll__art print__img" src="/made-to-encounter/art/way-explorer-640.webp" width="640" height="640" alt="A child with a backpack following footprints toward a door standing slightly open, with warm light shining through." loading="lazy" decoding="async" />
           <button class="coll__btn" type="button" aria-expanded="false" aria-controls="coll-explorer">
-            <span class="coll__art"><span class="ph">Art needed<br>Explorer</span></span>
-            <span class="coll__meta"><span class="coll__name">The Explorer</span><br><span class="coll__sense">I do</span><span class="coll__ref">The Good Samaritan · Luke 10:25–37</span></span>
+            <span class="coll__meta"><span class="coll__name"><span class="way-name">The Explorer</span></span><br><span class="coll__sense">I do</span><span class="coll__ref">The Good Samaritan · Luke 10:25–37</span></span>
             <span class="coll__toggle" aria-hidden="true">+</span>
           </button>
           <div class="coll__panel" id="coll-explorer" hidden>

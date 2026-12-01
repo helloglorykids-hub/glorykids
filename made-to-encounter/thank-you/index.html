@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Your guide is on its way | Made to Encounter</title>
   <meta name="robots" content="noindex" />
+  <!-- Social cards: self-managed (id="metaOgTitle" tells build.js not to inject the generic site image).
+       The result/thank-you way lives only in the browser (sessionStorage / #fragment), so scrapers see the
+       default Dreamer card; per-way cards are ready in /made-to-encounter/art/og/. -->
+  <link rel="canonical" href="https://www.glorykidsministry.com/made-to-encounter/thank-you/" />
+  <meta property="og:title" id="metaOgTitle" content="Your guide is on its way | Made to Encounter" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.glorykidsministry.com/made-to-encounter/thank-you/" />
+  <meta property="og:description" content="Explore meaningful ways to connect with God as a family. Discover activities your child may enjoy and receive a free guide to nurturing faith at home." />
+  <meta property="og:image" content="https://www.glorykidsministry.com/made-to-encounter/art/og/og-dreamer.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The Dreamer: a child asleep in bed while other children climb a long ladder into a starry sky." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:description" content="Explore meaningful ways to connect with God as a family. Discover activities your child may enjoy and receive a free guide to nurturing faith at home." />
+  <meta name="twitter:image" content="https://www.glorykidsministry.com/made-to-encounter/art/og/og-dreamer.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,100;1,9..144,400..700,100&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -31,8 +46,13 @@
     </div>
 
     <div class="ty__dl">
-      <!-- href comes from getGuideUrl(slug); the slug is read from #guide=… (never sent anywhere) -->
-      <a class="btn" href="#" id="dl" aria-disabled="true">Download your guide (PDF)</a>
+      <!-- Art + label follow the way in #guide=… (Dreamer when missing/invalid); thank-you.js swaps them. -->
+      <figure class="ty__art print" style="--r:-2deg"><img class="print__img" id="ty-img" src="/made-to-encounter/art/way-dreamer.webp" srcset="/made-to-encounter/art/way-dreamer-640.webp 640w, /made-to-encounter/art/way-dreamer.webp 1254w" sizes="(min-width: 520px) 200px, 220px" width="1254" height="1254" alt="A child asleep in bed while other children climb a long ladder into a starry sky." decoding="async" /></figure>
+      <div class="ty__get">
+        <p class="ty__guide" id="ty-guide" hidden>Guide: <strong id="ty-guide-name"></strong></p>
+        <!-- href comes from getGuideUrl(slug); the slug is read from #guide=… (never sent anywhere) -->
+        <a class="btn" href="#" id="dl" aria-disabled="true">Download your guide (PDF)</a>
+      </div>
       <p class="hint" id="dl-hint">Guide PDF placeholder until the six guides are supplied.</p>
       <div class="any" id="ty-any" hidden>
         <p class="kicker">Or choose any way for your guide</p>

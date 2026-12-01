@@ -3,6 +3,8 @@
    the guide form below sends only the adult's details and the chosen way. */
 import { COLLECTIONS, bySlug, shortName } from './collections.js';
 import { count } from './count.js';
+import { WAYS_ART, wayImg } from './ways-art.js';
+import { settle } from './print-settle.js';
 
 const KINDS = ['single', 'tie', 'broad', 'unranked'];
 function readResult() {
@@ -24,9 +26,10 @@ if (suggested.length === 1) {
   const c = bySlug[suggested[0]];
   reveal.className = 'reveal';
   reveal.style.setProperty('--c', `var(--${c.slug})`);
+  reveal.style.setProperty('--w', WAYS_ART[c.slug].accent);
   reveal.innerHTML = `
     <div class="bloom" aria-hidden="true"></div>
-    <div class="reveal__art pin" aria-hidden="true"><div class="ph" style="--c:var(--${c.slug})">Art needed<br>${esc(shortName(c))} character</div></div>
+    <figure class="reveal__art print" style="--r:-2.5deg">${wayImg(c.slug, { size: 'full', cls: 'print__img', sizes: '(min-width: 900px) 360px, min(72vw, 360px)', lazy: false })}</figure>
     <div>
       <h1>Try the <span class="uline">${esc(shortName(c))}</span> way!</h1>
       <div style="margin-top:18px;max-width:46ch">${blurb(c)}</div>
@@ -44,10 +47,13 @@ if (suggested.length === 1) {
   reveal.innerHTML = `
     <h1 style="font-size:clamp(2.25rem,8vw,3.75rem);margin-bottom:24px">${esc(heading)}</h1>
     <div class="multi ${list.length > 2 ? 'multi--six' : ''}">
-      ${list.map(c => `<article class="multi__item" style="--c:var(--${c.slug})">
-        <h2>${esc(c.name)}</h2><p class="hint">${esc(c.sense)} · ${esc(c.ref)}</p>${acts(c, '')}</article>`).join('')}
+      ${list.map(c => `<article class="multi__item print" style="--c:var(--${c.slug});--w:${WAYS_ART[c.slug].accent}">
+        ${wayImg(c.slug, { cls: 'print__img multi__art', lazy: list.length > 2 })}
+        <h2><span class="way-name">${esc(c.name)}</span></h2><p class="hint">${esc(c.sense)} · ${esc(c.ref)}</p>${acts(c, '')}</article>`).join('')}
     </div>`;
 }
+
+settle(reveal);
 
 /* Any way can be chosen for the guide */
 let chosen = result.kind === 'single' ? suggested[0] : null; // ties/broad: the family picks

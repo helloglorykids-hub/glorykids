@@ -1,5 +1,8 @@
 /* Landing interactions: collection tint + expand, scroll-driven steps, guide flip-book. */
+import { settle } from './print-settle.js';
+
 const root = document.documentElement;
+settle();
 
 /* ---- Collections: hover/focus tints the page; click expands ---- */
 const grid = document.getElementById('coll-grid');
@@ -11,6 +14,7 @@ if (grid) {
     card.addEventListener('focusin', () => setTint(slug));
     const btn = card.querySelector('.coll__btn');
     const panel = document.getElementById(btn.getAttribute('aria-controls'));
+    card.querySelector('.coll__art')?.addEventListener('click', () => btn.click()); // pointer convenience; the button is the control
     btn.addEventListener('click', () => {
       const open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', String(open));
