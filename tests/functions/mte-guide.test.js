@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 
 process.env.MAILERLITE_API_KEY = 'test-key';
-const fbPath = require.resolve(path.join(__dirname, '_lib/firebase.js'));
+const fbPath = require.resolve(path.join(__dirname, '../../netlify/functions/_lib/firebase.js'));
 require.cache[fbPath] = { id: fbPath, filename: fbPath, loaded: true, exports: { db: null, configured: false } };
 
 let calls = [];
@@ -21,7 +21,7 @@ global.fetch = async (url, opts = {}) => {
   return { ok: true, status: 200, json: async () => ({ data: { id: 'sub-1' } }) };
 };
 
-const { handler, _test } = require('./mte-guide');
+const { handler, _test } = require('../../netlify/functions/mte-guide');
 const { GROUP_GUIDE, GROUP_NURTURE } = _test;
 const post = body => handler({ httpMethod: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), isBase64Encoded: false });
 const valid = (o = {}) => ({ firstName: 'Ann', surname: '', email: 'Ann@Example.com', guide: 'dreamer', marketingConsent: false, website: '', ...o });
