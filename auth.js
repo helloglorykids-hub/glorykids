@@ -274,8 +274,20 @@ async function handlePasswordReset(e) {
     document.getElementById('reset-form').style.display  = 'none';
     document.getElementById('reset-success').style.display = 'block';
   } catch (err) {
-    setLoading('reset-btn', false);
-    showAuthError('reset-error', friendlyError(err.code));
+    // Security audit finding: auth/user-not-found used to show
+    // "No account found with that email address" here, which lets anyone
+    // test any address against this form and learn whether it has a Glory
+    // Kids account. Only a genuinely malformed email gets its own message
+    // now; every other case (including "no such account") shows the same
+    // success screen a real account would get, so the response never
+    // reveals whether the address is registered.
+    if (err.code === 'auth/invalid-email') {
+      setLoading('reset-btn', false);
+      showAuthError('reset-error', friendlyError(err.code));
+      return;
+    }
+    document.getElementById('reset-form').style.display  = 'none';
+    document.getElementById('reset-success').style.display = 'block';
   }
 }
 

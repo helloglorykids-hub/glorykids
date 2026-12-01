@@ -178,14 +178,8 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
         headers: { Authorization: 'Bearer ' + idToken }
       }).catch(function () {});
 
-      // Make sure this buyer is in MailerLite even if the checkout-time
-      // sync silently failed — account creation is a clear "we definitely
-      // want this email" signal.
-      fetch('/api/mailerlite', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'purchase', email: o.email, name: o.name || '' })
-      }).catch(function () {});
+      // (The buyer is added to MailerLite's customers group server-side when
+      // the order is marked paid — 'purchase' is a server-only action now.)
 
       document.getElementById('ty-account-slot').innerHTML =
         '<div class="ty-account-done">✅ Account created! This order (and any past guest orders under this email) are now in your dashboard.</div>';

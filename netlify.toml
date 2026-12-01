@@ -17,6 +17,34 @@
   node_bundler = "esbuild"
 
 # ─────────────────────────────────────────────────────────────
+# Security headers — security-audit finding: this site had none of these
+# at all before. Split into two groups:
+#  - The first block only ever restricts things nothing here needs
+#    (being framed by another site, MIME-sniffing, sending the full
+#    referrer to other origins, camera/mic/geolocation access) — safe to
+#    enforce immediately, can't break checkout/login/admin.
+#  - Content-Security-Policy is Report-Only on purpose: a real CSP is easy
+#    to get subtly wrong (one missed PayPal/Firebase/Meta-Pixel/font
+#    domain and a live payment or login flow silently breaks), and
+#    'unsafe-inline' is required here because the site relies throughout
+#    on inline <script>/<style> blocks with no nonce/hash scheme — this
+#    only reports violations to the browser console, it blocks nothing,
+#    so it's safe to ship now. Watch the console across checkout, login,
+#    signup and the admin panel for a few days, then switch
+#    Content-Security-Policy-Report-Only to Content-Security-Policy once
+#    nothing unexpected shows up.
+# ─────────────────────────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com https://connect.facebook.net https://www.paypal.com https://www.paypalobjects.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.google-analytics.com https://analytics.google.com https://api-m.paypal.com https://www.facebook.com; frame-src https://www.paypal.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+
+# ─────────────────────────────────────────────────────────────
 # Caching. Netlify's default is must-revalidate on everything, so
 # every repeat visit re-checks each file. These let the browser
 # reuse assets without a round-trip. HTML is still always fresh.

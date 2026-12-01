@@ -7,17 +7,12 @@
 'use strict';
 const { db, configured } = require('./_lib/firebase');
 const { json, parseBody } = require('./_lib/http');
+const mailerlite = require('./_lib/mailerlite');
 
-const SITE = process.env.SITE_ORIGIN || 'https://www.glorykidsministry.com';
 
-async function subscribeMailerLite(payload) {
+async function subscribeMailerLite({ action, ...input }) {
   try {
-    const r = await fetch(`${SITE}/api/mailerlite`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    return await r.json().catch(() => ({}));
+    return await mailerlite.upsert(action, input);
   } catch (e) {
     console.error('mailerlite call failed', e && e.message);
     return {};

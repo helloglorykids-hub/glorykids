@@ -9,7 +9,13 @@ function secret() {
     const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
     if (sa.private_key) return sa.private_key;
   } catch (e) {}
-  return 'glory-kids-dev-secret-change-me';
+  // Neither TOKEN_SECRET nor a usable service-account key is available —
+  // security audit finding: this used to fall back to a hardcoded string
+  // committed in this file, which would let anyone who's read this source
+  // forge valid download tokens. Fail closed instead: sign()/verify()
+  // throw, which the callers below already treat as "unavailable", same
+  // as any other misconfiguration.
+  throw new Error('tokens: no TOKEN_SECRET and no usable FIREBASE_SERVICE_ACCOUNT private_key');
 }
 
 function b64url(buf) {
