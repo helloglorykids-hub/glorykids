@@ -32,3 +32,6 @@ images/_originals_uncompressed/
 
 # Claude Code per-user local settings (not shared)
 .claude/settings.local.json
+
+# Private working docs (blueprint, copy, gaps, mockups) — publish = "." would make them public
+docs/
