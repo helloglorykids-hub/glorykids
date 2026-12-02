@@ -16,7 +16,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { findGaProblems } = require('./lib/ga-check.js');
+const { findGaProblems, NO_TRACKING } = require('./lib/ga-check.js');
+const { gaHeadTags } = require('./lib/ga-consent.js');
 
 const PROJECT = 'glorykidsministries-3d279';
 const API_KEY = 'AIzaSyBkGSjwewBHTwf1SSNb7hbNkLaD89X-onk';
@@ -194,16 +195,13 @@ function managedBlock(cfg, page, canonical, selfManaged, pageTitleFallback, page
     if (og) L.push(`<meta name="twitter:image" content="${esc(og)}">`);
   }
   if (cfg.twitterHandle) L.push(`<meta name="twitter:site" content="${esc(cfg.twitterHandle)}">`);
-  // GA4/Meta Pixel are gated behind cookie consent (see site-settings.js's
-  // applyConsent/applyGA4/applyMetaPixel, which handle the banner and the
-  // not-yet-decided case). This baked copy only fires early when consent
-  // was already granted on a prior visit, as a faster-than-site-settings.js
-  // head start; it sets the same window.__gkGA4/__gkPixel flags so
-  // site-settings.js doesn't load either one a second time.
-  if (cfg.ga4MeasurementId) {
-    const id = cfg.ga4MeasurementId;
-    L.push(`<script>try{if(localStorage.getItem('gk_consent_v1')==='granted'){window.__gkGA4=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());window.gtag('config','${id}');}}catch(e){}</script>`);
-  }
+  // GA4 loads on every page straight away, with Google Consent Mode v2
+  // defaults set first (analytics denied in the EEA/GB/CH until Accept,
+  // granted elsewhere; ads denied everywhere) — see lib/ga-consent.js.
+  // The banner in site-settings.js sends consent updates and saves the
+  // choice, which this tag re-applies before config on the next visit.
+  // Meta Pixel stays fully gated: it only loads once consent is granted.
+  if (cfg.ga4MeasurementId) L.push(...gaHeadTags(cfg.ga4MeasurementId));
   if (cfg.metaPixelId) {
     const pid = cfg.metaPixelId;
     L.push(`<script>try{if(localStorage.getItem('gk_consent_v1')==='granted'){window.__gkPixel=true;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');window.fbq('init','${pid}');window.fbq('track','PageView');}}catch(e){}</script>`);
@@ -1322,7 +1320,12 @@ function bakeFreeLessonsGrid(html, posts) {
     const before = fs.readFileSync(full, 'utf8');
     const page = pageByPath[f];
     const canonical = (page && page.canonicalUrl) || SITE_ORIGIN + '/' + urlPathFor(f);
-    let after = applyToHtml(before, cfg, page, canonical);
+    // Made to Encounter pages get the favicon/org tags but no GA4, Meta
+    // Pixel or injected head/body code (decided: first-party counter only).
+    const pageCfg = NO_TRACKING.test(f)
+      ? { ...cfg, ga4MeasurementId: '', metaPixelId: '', headCode: '', bodyEndCode: '' }
+      : cfg;
+    let after = applyToHtml(before, pageCfg, page, canonical);
     if (CONTENT_PAGE_IDS[f]) after = applyContent(after, contentDocs[CONTENT_PAGE_IDS[f]]);
     if (f === 'free-bible-lessons.html') after = bakeFreeLessonsGrid(after, livePosts);
     if (f === 'curriculum-packs.html') after = bakePacksGrid(after, products);

@@ -206,19 +206,36 @@
     }
   }
 
-  /* ---------- feature: Google Analytics 4 ---------- */
+  /* ---------- feature: Google Analytics 4 (Consent Mode v2) ----------
+     build.js bakes the real tag into every page's <head> (lib/ga-consent.js)
+     and sets window.__gkGA4, so this normally does nothing. It's the
+     fallback for a page without the baked block: same consent defaults
+     (ads denied everywhere; analytics denied in GA_CONSENT_REGIONS until
+     Accept, granted elsewhere), saved choice applied, then config.
+     GA_CONSENT_REGIONS must match lib/ga-consent.js (a test checks). */
+  var GA_CONSENT_REGIONS = [
+    'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE',
+    'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+    'IS', 'LI', 'NO',
+    'GB', 'CH'
+  ];
   function applyGA4(cfg) {
     var id = cfg.ga4MeasurementId;
     if (!id || window.__gkGA4) return;
     window.__gkGA4 = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    var ads = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+    window.gtag('consent', 'default', Object.assign({}, ads, { analytics_storage: 'granted' }));
+    window.gtag('consent', 'default', Object.assign({}, ads, { analytics_storage: 'denied', region: GA_CONSENT_REGIONS }));
+    var saved = getConsent();
+    if (saved === 'granted' || saved === 'denied') window.gtag('consent', 'update', { analytics_storage: saved });
+    window.gtag('js', new Date());
+    window.gtag('config', id);
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
     document.head.appendChild(s);
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    window.gtag('config', id);
   }
 
   /* ---------- feature: Meta Pixel ----------
@@ -242,11 +259,13 @@
     window.fbq('track', 'PageView');
   }
 
-  /* ---------- feature: cookie consent gate ----------
-     Gates GA4 + Meta Pixel behind consent. Shown to every visitor (this
-     codebase has no geo-IP lookup to detect "UK/EU visitor" specifically,
-     so showing it to everyone is the safe superset rather than guessing).
-     A prior choice is remembered in localStorage. */
+  /* ---------- feature: cookie consent banner ----------
+     GA4 always loads (Consent Mode v2 decides what it may store); this
+     banner sends the consent update for it. Meta Pixel is still fully
+     gated: onGranted loads it. Shown to every visitor who hasn't chosen
+     yet (no geo-IP lookup here; Consent Mode handles regions). The choice
+     is saved in localStorage and re-applied by the baked GA tag before
+     config on every later page view. */
   var CONSENT_KEY = 'gk_consent_v1';
   function getConsent() { try { return window.localStorage.getItem(CONSENT_KEY); } catch (e) { return null; } }
   function setConsent(v) { try { window.localStorage.setItem(CONSENT_KEY, v); } catch (e) {} }
@@ -272,10 +291,13 @@
         '</span>';
       document.body.appendChild(bar);
       document.getElementById('gk-consent-accept').onclick = function () {
-        setConsent('granted'); bar.remove(); onGranted();
+        setConsent('granted'); bar.remove();
+        if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'granted' });
+        onGranted();
       };
       document.getElementById('gk-consent-decline').onclick = function () {
         setConsent('denied'); bar.remove();
+        if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'denied' });
       };
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showBanner);
@@ -501,13 +523,15 @@
 
     applyIcons(cfg);
     captureUtm();
+    // GA4 no longer waits for Accept (Consent Mode v2 handles consent);
+    // only Meta Pixel does.
+    applyGA4(cfg);
+    var content = document.body.getAttribute('data-gk-content');
+    var viewContent = content === 'church' || content === 'this-month';
+    if (viewContent && window.gtag) window.gtag('event', 'ViewContent', { content_name: content });
     applyConsent(cfg, function () {
-      applyGA4(cfg);
       applyMetaPixel(cfg);
-      var content = document.body.getAttribute('data-gk-content');
-      if (content === 'church' || content === 'this-month') {
-        window.gkTrack('ViewContent', { content_name: content });
-      }
+      if (viewContent && window.fbq) window.fbq('track', 'ViewContent', { content_name: content });
     });
     applyCodeInjection(cfg);
     applySeo(cfg, page);
