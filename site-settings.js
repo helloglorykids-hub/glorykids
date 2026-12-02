@@ -239,11 +239,17 @@
   }
 
   /* ---------- feature: Meta Pixel ----------
-     Reads cfg.metaPixelId — a small addition alongside the existing
-     ga4MeasurementId field, same admin pattern (Site Settings → Tracking
-     & verification). Fires PageView on load; ViewContent/Lead/
-     InitiateCheckout/Purchase are fired from the specific pages/flows
-     that need them via window.gkTrack(event, params). */
+     Reads cfg.metaPixelId (Site Settings → Tracking & verification).
+     build.js bakes the real tag into every page (lib/meta-pixel.js) and
+     sets window.__gkPixel, so this is only the fallback for a page without
+     it. Same rule as GA4: fires straight away outside GA_CONSENT_REGIONS;
+     inside them (or with no gk_country cookie) it's revoked until Accept;
+     a saved choice wins everywhere. ViewContent/Lead/InitiateCheckout/
+     Purchase are fired from the pages that need them via window.gkTrack. */
+  function pixelInConsentRegion() {
+    var m = document.cookie.match(/(?:^|;\s*)gk_country=([A-Z]{2})/);
+    return !m || GA_CONSENT_REGIONS.indexOf(m[1]) > -1;
+  }
   function applyMetaPixel(cfg) {
     var id = cfg.metaPixelId;
     if (!id || window.__gkPixel) return;
@@ -255,17 +261,19 @@
     t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
     document,'script','https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
+    var saved = getConsent();
+    if (saved === 'denied' || (pixelInConsentRegion() && saved !== 'granted')) window.fbq('consent', 'revoke');
     window.fbq('init', id);
     window.fbq('track', 'PageView');
   }
 
   /* ---------- feature: cookie consent banner ----------
-     GA4 always loads (Consent Mode v2 decides what it may store); this
-     banner sends the consent update for it. Meta Pixel is still fully
-     gated: onGranted loads it. Shown to every visitor who hasn't chosen
-     yet (no geo-IP lookup here; Consent Mode handles regions). The choice
-     is saved in localStorage and re-applied by the baked GA tag before
-     config on every later page view. */
+     GA4 and Meta Pixel always load; outside the EEA/UK/CH they run
+     straight away, inside them they wait for consent (GA via Consent
+     Mode regions, Pixel via fbq consent revoke). This banner sends the
+     consent update to both. Shown to every visitor who hasn't chosen yet.
+     The choice is saved in localStorage and re-applied by the baked tags
+     before GA config / Pixel init on every later page view. */
   var CONSENT_KEY = 'gk_consent_v1';
   function getConsent() { try { return window.localStorage.getItem(CONSENT_KEY); } catch (e) { return null; } }
   function setConsent(v) { try { window.localStorage.setItem(CONSENT_KEY, v); } catch (e) {} }
@@ -293,11 +301,13 @@
       document.getElementById('gk-consent-accept').onclick = function () {
         setConsent('granted'); bar.remove();
         if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'granted' });
+        if (window.fbq) window.fbq('consent', 'grant');
         onGranted();
       };
       document.getElementById('gk-consent-decline').onclick = function () {
         setConsent('denied'); bar.remove();
         if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'denied' });
+        if (window.fbq) window.fbq('consent', 'revoke');
       };
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showBanner);
@@ -523,16 +533,15 @@
 
     applyIcons(cfg);
     captureUtm();
-    // GA4 no longer waits for Accept (Consent Mode v2 handles consent);
-    // only Meta Pixel does.
+    // GA4 and Meta Pixel load straight away; consent (and region) decide
+    // what they may send — see the banner below.
     applyGA4(cfg);
+    applyMetaPixel(cfg);
     var content = document.body.getAttribute('data-gk-content');
-    var viewContent = content === 'church' || content === 'this-month';
-    if (viewContent && window.gtag) window.gtag('event', 'ViewContent', { content_name: content });
-    applyConsent(cfg, function () {
-      applyMetaPixel(cfg);
-      if (viewContent && window.fbq) window.fbq('track', 'ViewContent', { content_name: content });
-    });
+    if (content === 'church' || content === 'this-month') {
+      window.gkTrack('ViewContent', { content_name: content });
+    }
+    applyConsent(cfg, function () {});
     applyCodeInjection(cfg);
     applySeo(cfg, page);
     applySchema(cfg);

@@ -16,8 +16,9 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { findGaProblems, NO_TRACKING } = require('./lib/ga-check.js');
+const { findGaProblems, findPixelProblems, NO_TRACKING } = require('./lib/ga-check.js');
 const { gaHeadTags } = require('./lib/ga-consent.js');
+const { pixelHeadTag } = require('./lib/meta-pixel.js');
 
 const PROJECT = 'glorykidsministries-3d279';
 const API_KEY = 'AIzaSyBkGSjwewBHTwf1SSNb7hbNkLaD89X-onk';
@@ -200,12 +201,9 @@ function managedBlock(cfg, page, canonical, selfManaged, pageTitleFallback, page
   // granted elsewhere; ads denied everywhere) — see lib/ga-consent.js.
   // The banner in site-settings.js sends consent updates and saves the
   // choice, which this tag re-applies before config on the next visit.
-  // Meta Pixel stays fully gated: it only loads once consent is granted.
+  // Meta Pixel follows the same region rule (lib/meta-pixel.js).
   if (cfg.ga4MeasurementId) L.push(...gaHeadTags(cfg.ga4MeasurementId));
-  if (cfg.metaPixelId) {
-    const pid = cfg.metaPixelId;
-    L.push(`<script>try{if(localStorage.getItem('gk_consent_v1')==='granted'){window.__gkPixel=true;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');window.fbq('init','${pid}');window.fbq('track','PageView');}}catch(e){}</script>`);
-  }
+  if (cfg.metaPixelId) L.push(pixelHeadTag(cfg.metaPixelId));
   const org = cfg.organization || {};
   if (org.name || cfg.siteName) {
     const ld = { '@context': 'https://schema.org', '@type': 'Organization', name: org.name || cfg.siteName, url: org.url || SITE_ORIGIN };
@@ -246,7 +244,18 @@ function applyContent(html, values) {
   return html;
 }
 
+/* Removes a whole injected block, markers included (and the line it sat on),
+   so clearing a Site Settings code field actually removes the code that an
+   earlier build baked into the committed pages. */
+function removeBetween(html, startMark, endMark) {
+  const s = startMark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const e = endMark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return html.replace(new RegExp('[ \\t]*' + s + '[\\s\\S]*?' + e + '[ \\t]*\\n?'), '');
+}
+
 function applyCodeInjection(html, cfg) {
+  if (!cfg.headCode) html = removeBetween(html, '<!-- gk:head-code -->', '<!-- /gk:head-code -->');
+  if (!cfg.bodyEndCode) html = removeBetween(html, '<!-- gk:body-code -->', '<!-- /gk:body-code -->');
   if (cfg.headCode) {
     if (html.includes('<!-- gk:head-code -->')) {
       html = replaceBetween(html, '<!-- gk:head-code -->', '<!-- /gk:head-code -->', cfg.headCode);
@@ -1465,8 +1474,9 @@ function bakeFreeLessonsGrid(html, posts) {
   if (thinPacks.length) failures.push(`${thinPacks.length} pack page(s) under 400 words: ${thinPacks.map(l => l.slug).join(', ')}`);
   if (duplicatePacks.length) failures.push(`duplicate pack content: ${duplicatePacks.join(', ')}`);
   // Every public page (generated lesson/blog/pack pages included) must carry
-  // the GA4 tag — see lib/ga-check.js for what's left out on purpose.
+  // the GA4 tag and exactly one Meta Pixel — see lib/ga-check.js for what's left out on purpose.
   failures.push(...findGaProblems(DIR, listHtmlFiles(DIR), cfg.ga4MeasurementId));
+  failures.push(...findPixelProblems(DIR, listHtmlFiles(DIR), cfg.metaPixelId));
 
   if (failures.length) {
     console.error('BUILD FAILED — content safety check:\n  - ' + failures.join('\n  - '));
