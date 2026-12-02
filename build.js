@@ -16,6 +16,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { findGaProblems } = require('./lib/ga-check.js');
 
 const PROJECT = 'glorykidsministries-3d279';
 const API_KEY = 'AIzaSyBkGSjwewBHTwf1SSNb7hbNkLaD89X-onk';
@@ -1460,6 +1461,9 @@ function bakeFreeLessonsGrid(html, posts) {
   if (thinLessons.length) failures.push(`${thinLessons.length} lesson/blog page(s) under 300 words`);
   if (thinPacks.length) failures.push(`${thinPacks.length} pack page(s) under 400 words: ${thinPacks.map(l => l.slug).join(', ')}`);
   if (duplicatePacks.length) failures.push(`duplicate pack content: ${duplicatePacks.join(', ')}`);
+  // Every public page (generated lesson/blog/pack pages included) must carry
+  // the GA4 tag — see lib/ga-check.js for what's left out on purpose.
+  failures.push(...findGaProblems(DIR, listHtmlFiles(DIR), cfg.ga4MeasurementId));
 
   if (failures.length) {
     console.error('BUILD FAILED — content safety check:\n  - ' + failures.join('\n  - '));
