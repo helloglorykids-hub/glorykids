@@ -16,6 +16,9 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { findGaProblems, findPixelProblems, NO_TRACKING } = require('./lib/ga-check.js');
+const { gaHeadTags } = require('./lib/ga-consent.js');
+const { pixelHeadTag } = require('./lib/meta-pixel.js');
 
 const PROJECT = 'glorykidsministries-3d279';
 const API_KEY = 'AIzaSyBkGSjwewBHTwf1SSNb7hbNkLaD89X-onk';
@@ -193,20 +196,14 @@ function managedBlock(cfg, page, canonical, selfManaged, pageTitleFallback, page
     if (og) L.push(`<meta name="twitter:image" content="${esc(og)}">`);
   }
   if (cfg.twitterHandle) L.push(`<meta name="twitter:site" content="${esc(cfg.twitterHandle)}">`);
-  // GA4/Meta Pixel are gated behind cookie consent (see site-settings.js's
-  // applyConsent/applyGA4/applyMetaPixel, which handle the banner and the
-  // not-yet-decided case). This baked copy only fires early when consent
-  // was already granted on a prior visit, as a faster-than-site-settings.js
-  // head start; it sets the same window.__gkGA4/__gkPixel flags so
-  // site-settings.js doesn't load either one a second time.
-  if (cfg.ga4MeasurementId) {
-    const id = cfg.ga4MeasurementId;
-    L.push(`<script>try{if(localStorage.getItem('gk_consent_v1')==='granted'){window.__gkGA4=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());window.gtag('config','${id}');}}catch(e){}</script>`);
-  }
-  if (cfg.metaPixelId) {
-    const pid = cfg.metaPixelId;
-    L.push(`<script>try{if(localStorage.getItem('gk_consent_v1')==='granted'){window.__gkPixel=true;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');window.fbq('init','${pid}');window.fbq('track','PageView');}}catch(e){}</script>`);
-  }
+  // GA4 loads on every page straight away, with Google Consent Mode v2
+  // defaults set first (analytics denied in the EEA/GB/CH until Accept,
+  // granted elsewhere; ads denied everywhere) — see lib/ga-consent.js.
+  // The banner in site-settings.js sends consent updates and saves the
+  // choice, which this tag re-applies before config on the next visit.
+  // Meta Pixel follows the same region rule (lib/meta-pixel.js).
+  if (cfg.ga4MeasurementId) L.push(...gaHeadTags(cfg.ga4MeasurementId));
+  if (cfg.metaPixelId) L.push(pixelHeadTag(cfg.metaPixelId));
   const org = cfg.organization || {};
   if (org.name || cfg.siteName) {
     const ld = { '@context': 'https://schema.org', '@type': 'Organization', name: org.name || cfg.siteName, url: org.url || SITE_ORIGIN };
@@ -247,7 +244,18 @@ function applyContent(html, values) {
   return html;
 }
 
+/* Removes a whole injected block, markers included (and the line it sat on),
+   so clearing a Site Settings code field actually removes the code that an
+   earlier build baked into the committed pages. */
+function removeBetween(html, startMark, endMark) {
+  const s = startMark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const e = endMark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return html.replace(new RegExp('[ \\t]*' + s + '[\\s\\S]*?' + e + '[ \\t]*\\n?'), '');
+}
+
 function applyCodeInjection(html, cfg) {
+  if (!cfg.headCode) html = removeBetween(html, '<!-- gk:head-code -->', '<!-- /gk:head-code -->');
+  if (!cfg.bodyEndCode) html = removeBetween(html, '<!-- gk:body-code -->', '<!-- /gk:body-code -->');
   if (cfg.headCode) {
     if (html.includes('<!-- gk:head-code -->')) {
       html = replaceBetween(html, '<!-- gk:head-code -->', '<!-- /gk:head-code -->', cfg.headCode);
@@ -1321,7 +1329,12 @@ function bakeFreeLessonsGrid(html, posts) {
     const before = fs.readFileSync(full, 'utf8');
     const page = pageByPath[f];
     const canonical = (page && page.canonicalUrl) || SITE_ORIGIN + '/' + urlPathFor(f);
-    let after = applyToHtml(before, cfg, page, canonical);
+    // Made to Encounter pages get the favicon/org tags but no GA4, Meta
+    // Pixel or injected head/body code (decided: first-party counter only).
+    const pageCfg = NO_TRACKING.test(f)
+      ? { ...cfg, ga4MeasurementId: '', metaPixelId: '', headCode: '', bodyEndCode: '' }
+      : cfg;
+    let after = applyToHtml(before, pageCfg, page, canonical);
     if (CONTENT_PAGE_IDS[f]) after = applyContent(after, contentDocs[CONTENT_PAGE_IDS[f]]);
     if (f === 'free-bible-lessons.html') after = bakeFreeLessonsGrid(after, livePosts);
     if (f === 'curriculum-packs.html') after = bakePacksGrid(after, products);
@@ -1460,6 +1473,10 @@ function bakeFreeLessonsGrid(html, posts) {
   if (thinLessons.length) failures.push(`${thinLessons.length} lesson/blog page(s) under 300 words`);
   if (thinPacks.length) failures.push(`${thinPacks.length} pack page(s) under 400 words: ${thinPacks.map(l => l.slug).join(', ')}`);
   if (duplicatePacks.length) failures.push(`duplicate pack content: ${duplicatePacks.join(', ')}`);
+  // Every public page (generated lesson/blog/pack pages included) must carry
+  // the GA4 tag and exactly one Meta Pixel — see lib/ga-check.js for what's left out on purpose.
+  failures.push(...findGaProblems(DIR, listHtmlFiles(DIR), cfg.ga4MeasurementId));
+  failures.push(...findPixelProblems(DIR, listHtmlFiles(DIR), cfg.metaPixelId));
 
   if (failures.length) {
     console.error('BUILD FAILED — content safety check:\n  - ' + failures.join('\n  - '));
