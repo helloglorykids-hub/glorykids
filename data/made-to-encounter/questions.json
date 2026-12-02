@@ -3,432 +3,432 @@
     "ageBand": "3-5",
     "collection": "dreamer",
     "id": "3-5-dreamer-1",
-    "text": "Draws or paints after hearing a story."
+    "text": "After a funny outing or a story, do they use toys or drawings to show you what happened?"
   },
   {
     "ageBand": "3-5",
     "collection": "dreamer",
     "id": "3-5-dreamer-2",
-    "text": "Pretends to be characters during play."
+    "text": "When they remember a dream, do they want to tell you about the pictures or scenes they saw?"
   },
   {
     "ageBand": "3-5",
     "collection": "dreamer",
     "id": "3-5-dreamer-3",
-    "text": "Uses toys to make up stories."
+    "text": "After drawing something they’re thankful for, do they like telling Jesus about it?"
   },
   {
     "ageBand": "3-5",
     "collection": "dreamer",
     "id": "3-5-dreamer-4",
-    "text": "Chooses picture-making activities during free play."
+    "text": "When you read about Jesus and the children, do they like drawing what they imagine?"
   },
   {
     "ageBand": "3-5",
     "collection": "listener",
     "id": "3-5-listener-1",
-    "text": "Enjoys listening to a story read aloud."
+    "text": "When a favourite song comes on, do they stop what they’re doing to listen or sing along?"
   },
   {
     "ageBand": "3-5",
     "collection": "listener",
     "id": "3-5-listener-2",
-    "text": "Joins in with familiar songs or rhythms."
+    "text": "When you tell them a story aloud, do they listen for what happens next?"
   },
   {
     "ageBand": "3-5",
     "collection": "listener",
     "id": "3-5-listener-3",
-    "text": "Enjoys hearing a familiar story repeated."
+    "text": "At bedtime or during a quiet moment, do they sometimes start a little prayer in their own words?"
   },
   {
     "ageBand": "3-5",
     "collection": "listener",
     "id": "3-5-listener-4",
-    "text": "Chooses listening activities when offered a choice."
+    "text": "Do they repeat a short line from Scripture or a worship song when they’re going about their day?"
   },
   {
     "ageBand": "3-5",
     "collection": "feeler",
     "id": "3-5-feeler-1",
-    "text": "Notices when someone nearby is upset."
+    "text": "When someone nearby is sad, do they notice and come close or bring them something?"
   },
   {
     "ageBand": "3-5",
     "collection": "feeler",
     "id": "3-5-feeler-2",
-    "text": "Enjoys sharing a story or activity with a trusted adult."
+    "text": "After a happy or hard moment, do they look for someone they trust to tell how it felt?"
   },
   {
     "ageBand": "3-5",
     "collection": "feeler",
     "id": "3-5-feeler-3",
-    "text": "Uses words, gestures or pictures to express feelings."
+    "text": "When they’re scared or sad, do they sometimes tell Jesus how they feel?"
   },
   {
     "ageBand": "3-5",
     "collection": "feeler",
     "id": "3-5-feeler-4",
-    "text": "Enjoys making a card or gift for someone."
+    "text": "When they hear that God loves them, do they talk to Him like someone who cares about them?"
   },
   {
     "ageBand": "3-5",
     "collection": "knower",
     "id": "3-5-knower-1",
-    "text": "Asks why or how something happens."
+    "text": "When something surprises them, do they ask why it happened?"
   },
   {
     "ageBand": "3-5",
     "collection": "knower",
     "id": "3-5-knower-2",
-    "text": "Enjoys matching or sorting story pictures in order."
+    "text": "Do they ask to hear a favourite story again and again?"
   },
   {
     "ageBand": "3-5",
     "collection": "knower",
     "id": "3-5-knower-3",
-    "text": "Asks questions about characters in a story."
+    "text": "When they’re deciding whether to share or say sorry, do they remember a story about Jesus?"
   },
   {
     "ageBand": "3-5",
     "collection": "knower",
     "id": "3-5-knower-4",
-    "text": "Enjoys finding out what a new word means."
+    "text": "When they hear a story about Jesus, do they ask why He did something?"
   },
   {
     "ageBand": "3-5",
     "collection": "wonderer",
     "id": "3-5-wonderer-1",
-    "text": "Stops to notice leaves, insects or clouds."
+    "text": "When they spot the moon or a rainbow, do they stop to point it out to you?"
   },
   {
     "ageBand": "3-5",
     "collection": "wonderer",
     "id": "3-5-wonderer-2",
-    "text": "Enjoys exploring safe textures or natural objects."
+    "text": "Do they like looking closely at things they find outside, like leaves, rocks or shells?"
   },
   {
     "ageBand": "3-5",
     "collection": "wonderer",
     "id": "3-5-wonderer-3",
-    "text": "Points out interesting colours or patterns."
+    "text": "When they notice something beautiful outside, do they sometimes say, “Thank You, Jesus”?"
   },
   {
     "ageBand": "3-5",
     "collection": "wonderer",
     "id": "3-5-wonderer-4",
-    "text": "Chooses to explore objects outdoors when offered."
+    "text": "When they see the sky or the stars, do they remember a Bible story or line about God making the world?"
   },
   {
     "ageBand": "3-5",
     "collection": "explorer",
     "id": "3-5-explorer-1",
-    "text": "Enjoys acting out a story with movement."
+    "text": "When they see someone doing a job, do they want to jump in and help?"
   },
   {
     "ageBand": "3-5",
     "collection": "explorer",
     "id": "3-5-explorer-2",
-    "text": "Chooses building or making activities."
+    "text": "When you show them something new, do they reach for it to try it themselves?"
   },
   {
     "ageBand": "3-5",
     "collection": "explorer",
     "id": "3-5-explorer-3",
-    "text": "Enjoys helping with small practical tasks."
+    "text": "After doing something kind, do they like telling Jesus about it?"
   },
   {
     "ageBand": "3-5",
     "collection": "explorer",
     "id": "3-5-explorer-4",
-    "text": "Likes games that involve doing a sequence of actions."
+    "text": "After hearing the Good Samaritan, do they want to help someone the way the Samaritan did?"
   },
   {
     "ageBand": "6-8",
     "collection": "dreamer",
     "id": "6-8-dreamer-1",
-    "text": "Chooses drawing or making pictures to retell a story."
+    "text": "After a day they loved, do they draw, build or act out the part they remember best?"
   },
   {
     "ageBand": "6-8",
     "collection": "dreamer",
     "id": "6-8-dreamer-2",
-    "text": "Makes up imaginative scenes or characters."
+    "text": "When they remember a vivid dream, do they tell you about it or draw what they remember?"
   },
   {
     "ageBand": "6-8",
     "collection": "dreamer",
     "id": "6-8-dreamer-3",
-    "text": "Enjoys illustrating ideas in a notebook."
+    "text": "When something from the day stays with them, do they like drawing it to show Jesus?"
   },
   {
     "ageBand": "6-8",
     "collection": "dreamer",
     "id": "6-8-dreamer-4",
-    "text": "Uses pretend play to explore a story."
+    "text": "After hearing a Bible story, do they like to draw or act out the part that stood out?"
   },
   {
     "ageBand": "6-8",
     "collection": "listener",
     "id": "6-8-listener-1",
-    "text": "Enjoys listening to stories rather than reading them independently."
+    "text": "When they hear a song they love, do they repeat a line or tell you about it later?"
   },
   {
     "ageBand": "6-8",
     "collection": "listener",
     "id": "6-8-listener-2",
-    "text": "Chooses songs or rhythm activities during group time."
+    "text": "When someone reads aloud, do they pick up on words or phrases that stick with them afterwards?"
   },
   {
     "ageBand": "6-8",
     "collection": "listener",
     "id": "6-8-listener-3",
-    "text": "Enjoys talking through a story aloud."
+    "text": "After a full day, do they sometimes take a quiet moment and tell Jesus what’s on their mind?"
   },
   {
     "ageBand": "6-8",
     "collection": "listener",
     "id": "6-8-listener-4",
-    "text": "Chooses quiet listening time when offered different activities."
+    "text": "Do they remember a line from Scripture or worship and make it into their own prayer?"
   },
   {
     "ageBand": "6-8",
     "collection": "feeler",
     "id": "6-8-feeler-1",
-    "text": "Notices how characters in a story might feel."
+    "text": "When a friend is upset or left out, do they pick up on how their friend might be feeling?"
   },
   {
     "ageBand": "6-8",
     "collection": "feeler",
     "id": "6-8-feeler-2",
-    "text": "Enjoys activities with a trusted friend or adult."
+    "text": "When they get home from a hard day, do they want to tell you how it felt?"
   },
   {
     "ageBand": "6-8",
     "collection": "feeler",
     "id": "6-8-feeler-3",
-    "text": "Likes expressing feelings through conversation, art or gestures."
+    "text": "After a hard day, do they sometimes tell Jesus what happened or ask Him for comfort?"
   },
   {
     "ageBand": "6-8",
     "collection": "feeler",
     "id": "6-8-feeler-4",
-    "text": "Chooses to make encouragement cards for others."
+    "text": "When they hear that Jesus welcomed the children, do they talk about what it means that He welcomes them too?"
   },
   {
     "ageBand": "6-8",
     "collection": "knower",
     "id": "6-8-knower-1",
-    "text": "Asks questions about why characters make certain choices."
+    "text": "When something doesn’t make sense, do they ask follow-up questions until they understand it better?"
   },
   {
     "ageBand": "6-8",
     "collection": "knower",
     "id": "6-8-knower-2",
-    "text": "Enjoys working out the meaning of a story."
+    "text": "When they learn something new, do they like explaining it back in their own words?"
   },
   {
     "ageBand": "6-8",
     "collection": "knower",
     "id": "6-8-knower-3",
-    "text": "Likes finding answers to questions in books or with an adult."
+    "text": "When a question comes up about friendship or fairness, do they bring up something they remember Jesus doing?"
   },
   {
     "ageBand": "6-8",
     "collection": "knower",
     "id": "6-8-knower-4",
-    "text": "Enjoys explaining a newly learned idea in their own way."
+    "text": "When they hear a Bible verse they don’t understand, do they want to find out what it means?"
   },
   {
     "ageBand": "6-8",
     "collection": "wonderer",
     "id": "6-8-wonderer-1",
-    "text": "Enjoys looking closely at plants, animals or the sky."
+    "text": "On a walk, do they stop to show you something small or beautiful you might have walked past?"
   },
   {
     "ageBand": "6-8",
     "collection": "wonderer",
     "id": "6-8-wonderer-2",
-    "text": "Chooses activities involving safe sensory exploration."
+    "text": "When they spot an unusual leaf, insect or cloud, do they stick around to see what else they can notice?"
   },
   {
     "ageBand": "6-8",
     "collection": "wonderer",
     "id": "6-8-wonderer-3",
-    "text": "Notices interesting patterns, sounds or colours in nature."
+    "text": "When something in nature amazes them, do they want to tell Jesus what they love about it?"
   },
   {
     "ageBand": "6-8",
     "collection": "wonderer",
     "id": "6-8-wonderer-4",
-    "text": "Enjoys recording discoveries from an outdoor activity."
+    "text": "Do they connect something they’ve seen outside with a Bible verse about what God made?"
   },
   {
     "ageBand": "6-8",
     "collection": "explorer",
     "id": "6-8-explorer-1",
-    "text": "Enjoys acting out stories with movement or props."
+    "text": "When someone needs help, do they offer to fetch something, make something or lend a hand?"
   },
   {
     "ageBand": "6-8",
     "collection": "explorer",
     "id": "6-8-explorer-2",
-    "text": "Chooses hands-on building or making activities."
+    "text": "When they learn how to do something, are they keen to give it a go themselves?"
   },
   {
     "ageBand": "6-8",
     "collection": "explorer",
     "id": "6-8-explorer-3",
-    "text": "Enjoys helping with practical projects."
+    "text": "When a person comes to mind while they pray, do they look for a way to encourage them?"
   },
   {
     "ageBand": "6-8",
     "collection": "explorer",
     "id": "6-8-explorer-4",
-    "text": "Likes learning by trying an activity rather than only watching."
+    "text": "After a Bible story about loving others, do they choose someone they can help during their usual day?"
   },
   {
     "ageBand": "9-13",
     "collection": "dreamer",
     "id": "9-13-dreamer-1",
-    "text": "Enjoys turning ideas or stories into drawings, comics or designs."
+    "text": "Do they use sketches, stories or photos to make sense of an experience that stayed with them?"
   },
   {
     "ageBand": "9-13",
     "collection": "dreamer",
     "id": "9-13-dreamer-2",
-    "text": "Creates imagined scenes or alternative story endings."
+    "text": "When a dream or image sticks with them, do they like writing it down or talking it through?"
   },
   {
     "ageBand": "9-13",
     "collection": "dreamer",
     "id": "9-13-dreamer-3",
-    "text": "Chooses visual journaling or creative writing when offered options."
+    "text": "Do they use a sketch or a few lines in a journal to talk with Jesus about something that stayed with them?"
   },
   {
     "ageBand": "9-13",
     "collection": "dreamer",
     "id": "9-13-dreamer-4",
-    "text": "Enjoys using symbols or pictures to explain an idea."
+    "text": "Do they like to imagine themselves inside a Bible story, or make something inspired by it?"
   },
   {
     "ageBand": "9-13",
     "collection": "listener",
     "id": "9-13-listener-1",
-    "text": "Enjoys listening to spoken stories or audio recordings."
+    "text": "Do they bring up a lyric that stuck with them and talk about why it mattered?"
   },
   {
     "ageBand": "9-13",
     "collection": "listener",
     "id": "9-13-listener-2",
-    "text": "Chooses music or spoken-word activities during reflection time."
+    "text": "Do they take in a new idea by listening to someone tell the story in their own words?"
   },
   {
     "ageBand": "9-13",
     "collection": "listener",
     "id": "9-13-listener-3",
-    "text": "Likes discussing ideas aloud with someone."
+    "text": "When something from the day is on their mind, do they sometimes pause to pray or think of a verse they remember?"
   },
   {
     "ageBand": "9-13",
     "collection": "listener",
     "id": "9-13-listener-4",
-    "text": "Enjoys a quiet listening break when offered a choice."
+    "text": "After they pray, do they like to pause for a moment and see if Jesus brings anything to mind?"
   },
   {
     "ageBand": "9-13",
     "collection": "feeler",
     "id": "9-13-feeler-1",
-    "text": "Enjoys discussing how people in a story might feel."
+    "text": "Do they notice when a friend seems hurt or withdrawn, even before the friend says what happened?"
   },
   {
     "ageBand": "9-13",
     "collection": "feeler",
     "id": "9-13-feeler-2",
-    "text": "Chooses activities that involve encouraging someone."
+    "text": "When something with friends weighs on them, do they want to talk it through with someone they trust?"
   },
   {
     "ageBand": "9-13",
     "collection": "feeler",
     "id": "9-13-feeler-3",
-    "text": "Likes reflecting on feelings through words, art or another preferred medium."
+    "text": "When things are hard with friends, do they sometimes tell Jesus how it feels, even before they’re ready to talk to someone?"
   },
   {
     "ageBand": "9-13",
     "collection": "feeler",
     "id": "9-13-feeler-4",
-    "text": "Enjoys meaningful conversations with trusted people."
+    "text": "When they feel left out, do they come back to a verse that helps them remember they belong to God?"
   },
   {
     "ageBand": "9-13",
     "collection": "knower",
     "id": "9-13-knower-1",
-    "text": "Enjoys asking questions about the meaning of a text."
+    "text": "When an explanation leaves them puzzled, do they ask another question or look for more information?"
   },
   {
     "ageBand": "9-13",
     "collection": "knower",
     "id": "9-13-knower-2",
-    "text": "Likes comparing ideas and finding supporting examples."
+    "text": "When they’re curious about something, do they look up an answer and tell you what they found?"
   },
   {
     "ageBand": "9-13",
     "collection": "knower",
     "id": "9-13-knower-3",
-    "text": "Chooses activities that involve researching or discovering answers."
+    "text": "When they face a choice with friends, do they think about how something Jesus taught might apply?"
   },
   {
     "ageBand": "9-13",
     "collection": "knower",
     "id": "9-13-knower-4",
-    "text": "Enjoys explaining the main point of a story in their own words."
+    "text": "When something Jesus says puzzles them, do they go back to the passage or ask Jesus about it?"
   },
   {
     "ageBand": "9-13",
     "collection": "wonderer",
     "id": "9-13-wonderer-1",
-    "text": "Enjoys exploring nature and observing details."
+    "text": "When they see something striking, like the sky changing colour, do they pause to take it in or show someone?"
   },
   {
     "ageBand": "9-13",
     "collection": "wonderer",
     "id": "9-13-wonderer-2",
-    "text": "Notices beauty or patterns in ordinary surroundings."
+    "text": "Do they sometimes photograph, sketch or spend extra time looking at something interesting they find outside?"
   },
   {
     "ageBand": "9-13",
     "collection": "wonderer",
     "id": "9-13-wonderer-3",
-    "text": "Chooses activities involving safe sensory observation."
+    "text": "When something beautiful catches their attention, do they sometimes turn that moment into thanks or praise?"
   },
   {
     "ageBand": "9-13",
     "collection": "wonderer",
     "id": "9-13-wonderer-4",
-    "text": "Enjoys keeping a record of things discovered outdoors or in everyday life."
+    "text": "Does something they’ve read in a psalm about creation come back to mind when they’re outside?"
   },
   {
     "ageBand": "9-13",
     "collection": "explorer",
     "id": "9-13-explorer-1",
-    "text": "Enjoys learning through experiments, models or practical projects."
+    "text": "When they notice a practical need, do they start thinking about something they could do to help?"
   },
   {
     "ageBand": "9-13",
     "collection": "explorer",
     "id": "9-13-explorer-2",
-    "text": "Chooses role-play or movement activities to explore stories."
+    "text": "When they hear an idea they like, do they want to try it out and see how it works in real life?"
   },
   {
     "ageBand": "9-13",
     "collection": "explorer",
     "id": "9-13-explorer-3",
-    "text": "Enjoys taking part in a practical helping project."
+    "text": "When they notice someone getting left out, do they ask Jesus what they could do to help?"
   },
   {
     "ageBand": "9-13",
     "collection": "explorer",
     "id": "9-13-explorer-4",
-    "text": "Likes turning an idea into a concrete action plan."
+    "text": "After hearing something Jesus taught about love or forgiveness, do they look for a way to live it out on their own?"
   }
 ]

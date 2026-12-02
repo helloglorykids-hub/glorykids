@@ -23,7 +23,7 @@ function setArt(slug) {
   img.alt = a.alt;
   img.closest('.print').style.setProperty('--w', a.accent);
   guideLabel.hidden = !slug;
-  if (slug) guideName.textContent = `${bySlug[slug].name} way`; // same label as the result page (D-05)
+  if (slug) guideName.textContent = bySlug[slug].name; // same label as the result page
 }
 
 function setGuide(slug) {

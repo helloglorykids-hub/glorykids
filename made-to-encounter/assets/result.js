@@ -1,7 +1,7 @@
 /* Result view. Reads the client-side outcome the quiz stored in sessionStorage
    ({ kind, suggested } — no scores). The result itself is never sent anywhere;
    the guide form below sends only the adult's details and the chosen way. */
-import { COLLECTIONS, bySlug, shortName } from './collections.js';
+import { COLLECTIONS, bySlug, shortName, followIndex } from './collections.js';
 import { count } from './count.js';
 import { WAYS_ART, wayImg } from './ways-art.js';
 import { settle } from './print-settle.js';
@@ -19,8 +19,9 @@ const suggested = result.kind === 'single' || result.kind === 'tie' ? result.sug
 
 const reveal = document.getElementById('reveal');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const blurb = c => `<p>${esc(c.blurb)}</p>`;
-const acts = (c, cls) => `<ul class="${cls}">${c.activities.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`;
+/* Copy v3 · Part 3 results. Guides always shown in FOLLOW order. */
+const label = (k, v) => `<li><span class="kicker">${k}</span>${v}</li>`;
+const details = (c, cls) => `<ul class="${cls}">${label('Scripture', esc(c.ref))}${label('Invitation for kids', esc(c.invitation))}${label('Prayer', `“${esc(c.prayer)}”`)}</ul>`;
 
 if (suggested.length === 1) {
   const c = bySlug[suggested[0]];
@@ -31,25 +32,31 @@ if (suggested.length === 1) {
     <div class="bloom" aria-hidden="true"></div>
     <figure class="reveal__art print" style="--r:-2.5deg">${wayImg(c.slug, { size: 'full', cls: 'print__img', sizes: '(min-width: 900px) 360px, min(72vw, 360px)', lazy: false })}</figure>
     <div>
-      <h1>Try the <span class="uline">${esc(shortName(c))}</span> way!</h1>
-      <div style="margin-top:18px;max-width:46ch">${blurb(c)}</div>
-      ${acts(c, 'reveal__acts')}
+      <h1>A place to begin</h1>
+      <p class="reveal__lede">A good place to begin is <strong><span class="uline">${esc(c.name)}</span></strong>. ${esc(c.parent)} Share the Scripture and invitation below with your child. They can enjoy it with you or take it with them into their day.</p>
+      <h2 class="reveal__guide">${esc(c.follow)} · ${esc(c.name)}</h2>
+      ${details(c, 'reveal__acts')}
     </div>`;
 } else {
-  const list = result.kind === 'tie' ? suggested.map(s => bySlug[s]) : COLLECTIONS;
-  const heading = {
-    tie: 'Two good places to begin with Jesus',
-    broad: 'Many ways to meet Jesus. Begin wherever you like.',
-    unranked: 'Every way is open to your child. Begin anywhere.',
-  }[result.kind];
+  const tie = result.kind === 'tie';
+  const list = tie ? [...suggested].sort((a, b) => followIndex(a) - followIndex(b)).map(s => bySlug[s]) : COLLECTIONS;
+  // v3 has copy for one suggestion and for "no clear suggestion"; the two-way tie keeps its earlier heading.
+  const head = tie
+    ? `<h1 class="reveal__multi-h">Two good places to begin with Jesus</h1>`
+    : `<h1 class="reveal__multi-h">Pick one way you’d like to begin.</h1>
+       <p class="reveal__lede">Every one of these six is a way to enjoy time with Jesus, and none of them is better than another. Look through the guides and choose one you’d like to share with your child.</p>`;
   reveal.className = 'reveal reveal--multi';
   reveal.style.display = 'block';
   reveal.innerHTML = `
-    <h1 style="font-size:clamp(2.25rem,8vw,3.75rem);margin-bottom:24px">${esc(heading)}</h1>
+    ${head}
     <div class="multi ${list.length > 2 ? 'multi--six' : ''}">
       ${list.map(c => `<article class="multi__item print" style="--c:var(--${c.slug});--w:${WAYS_ART[c.slug].accent}">
         ${wayImg(c.slug, { cls: 'print__img multi__art', lazy: list.length > 2 })}
-        <h2><span class="way-name">${esc(c.name)}</span></h2><p class="hint">${esc(c.sense)} · ${esc(c.ref)}</p>${acts(c, '')}</article>`).join('')}
+        <p class="kicker">${esc(c.letter)} · ${esc(c.follow)}</p>
+        <h2><span class="way-name">${esc(c.name)}</span></h2>
+        ${tie ? `<p class="multi__parent">${esc(c.parent)}</p>${details(c, 'multi__details')}`
+              : `<p class="multi__parent">${esc(c.focus)}</p><p class="hint">${esc(c.ref)}</p>`}
+      </article>`).join('')}
     </div>`;
 }
 
@@ -61,7 +68,7 @@ const anyList = document.getElementById('any-list');
 const guideName = document.getElementById('guide-name');
 const paint = () => {
   anyList.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === chosen)));
-  guideName.textContent = chosen ? `${bySlug[chosen].name} way` : 'Choose a way above';
+  guideName.textContent = chosen ? bySlug[chosen].name : 'Choose a way above';
 };
 anyList.innerHTML = COLLECTIONS.map(c =>
   `<li><button type="button" data-slug="${c.slug}" style="--c:var(--${c.slug})">${esc(shortName(c))}</button></li>`).join('');

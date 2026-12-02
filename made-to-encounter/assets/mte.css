@@ -240,7 +240,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero .wrap { display: grid; gap: 44px; }
 .hero h1 { position: relative; z-index: 5; font-weight: 900; font-size: clamp(3.75rem, 16.5vw, 8.75rem); line-height: .86; letter-spacing: -.025em; }
 .hero__pre { display: block; font-size: .36em; font-style: italic; font-weight: 500; letter-spacing: 0; margin-bottom: .14em; }
-.hero__sub { font-size: 1.1875rem; max-width: 34ch; margin: 24px 0 28px; }
+.hero__tag { margin-top: 22px; font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.05; }
+.hero__sub { font-size: 1.1875rem; max-width: 44ch; margin: 16px 0 28px; }
 .hero .chips { margin-top: 34px; }
 .hero__art { position: relative; padding-bottom: 56px; }
 .hero__print { margin: 0 7% 0 0; max-width: 560px; padding: 12px 12px 36px; }
@@ -266,7 +267,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .coll__btn { all: unset; box-sizing: border-box; grid-column: 2; grid-row: 1; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; width: 100%; padding: 12px 14px 14px 12px; cursor: pointer; min-height: 120px; }
 .coll__btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .coll__panel { grid-column: 1 / -1; }
-.coll__meta::before { content: "No. " counter(plate, decimal-leading-zero); display: block; font: 700 .75rem/1 var(--font-body); letter-spacing: .14em; color: var(--ink-soft); margin-bottom: 6px; }
+.coll__follow { display: block; font: 700 .75rem/1.3 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
 .coll__name { font: 800 1.625rem/1 var(--font-display); font-variation-settings: var(--display-vars); }
 .coll__sense { display: inline-block; margin-top: 8px; background: var(--c); color: var(--paper); font: 700 .8125rem/1 var(--font-body); padding: 6px 10px; border-radius: var(--r-chip); }
 .coll__ref { display: block; margin-top: 6px; font: italic 400 1rem/1.35 var(--font-display); color: var(--ink-soft); }
@@ -305,6 +306,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .how .scrap--gold { background: linear-gradient(transparent 58%, var(--paper) 58%, var(--paper) 90%, transparent 90%); }
 .how__step::before { color: var(--ink); }
 .how h2 { font-size: clamp(2.5rem, 9vw, 4rem); margin-bottom: 32px; }
+.how__cta { margin-top: 40px; }
 .how__grid { display: grid; gap: 24px; }
 .how__num { display: none; }
 .how__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; counter-reset: step; }
@@ -383,7 +385,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .letter h2 { font-size: 2rem; line-height: 32px; margin-bottom: 16px; font-style: italic; font-weight: 600; }
 .letter__photo { position: absolute; top: -36px; right: 14px; width: 112px; transform: rotate(5deg); }
 .letter__photo .ph { aspect-ratio: 1; min-height: 0; font-size: .5625rem; }
+.letter__p { margin-top: 32px; }
 .letter__sign { margin-top: 16px; font: italic 500 1.375rem/32px var(--font-display); }
+.letter__role { font: 500 1rem/32px var(--font-body); font-style: normal; }
 @media (min-width: 900px) {
   .founder .wrap { justify-items: end; padding-right: 10%; }
   .letter { padding: 80px 56px 48px 64px; }
@@ -411,7 +415,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .safe .wrap { display: grid; gap: 20px; }
 .safe h2 { font-size: clamp(2.25rem, 8vw, 3.75rem); max-width: 14ch; }
 .safe p { max-width: 62ch; font-size: 1.1875rem; line-height: 1.55; border-left: 4px solid var(--coral); padding-left: 20px; }
+/* Copy v3 intro statements reuse the .safe component; several paragraphs share one rule line */
+.safe__body { display: grid; gap: 14px; max-width: 62ch; border-left: 4px solid var(--coral); padding-left: 20px; }
+.safe__body p { border-left: 0; padding-left: 0; }
+.safe--intro { padding: 48px 0 8px; }
+.safe--last { padding-bottom: 104px; }
 @media (min-width: 900px) { .safe .wrap { grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; } .safe p { margin-top: 8px; } }
+@media (min-width: 900px) { .safe .safe__body { margin-top: 8px; } .safe .safe__body p { margin-top: 0; } }
 
 /* 8 · Privacy — taped label, narrow and quiet */
 .privacy { padding: 88px 0; }
@@ -436,6 +446,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .quiz { min-height: calc(100vh - 72px); padding: 24px 0 64px; }
 .quiz .wrap { max-width: 860px; }
 .quiz h1 { font-size: clamp(2.5rem, 10vw, 4rem); margin: 12px 0 22px; }
+.quiz__lede { max-width: 60ch; margin: -6px 0 28px; font-size: 1.125rem; }
 .fieldset { border: 0; padding: 0; margin: 0 0 28px; }
 .fieldset legend { font: 700 1.3125rem/1.2 var(--font-display); font-variation-settings: var(--display-vars); margin-bottom: 12px; padding: 0; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -484,6 +495,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .reveal h1 .uline { --u: var(--w, var(--c)); }
 .reveal__acts { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
 .reveal__acts li { background: var(--paper); padding: 12px 16px; font: 600 1.25rem/1.2 var(--font-display); border-left: 6px solid var(--w, var(--c)); }
+.reveal__lede { margin-top: 18px; max-width: 52ch; font-size: 1.125rem; }
+.reveal__guide { margin-top: 24px; font-size: 1.5rem; line-height: 1.15; }
+.reveal__acts .kicker, .multi__details .kicker { display: block; margin-bottom: 4px; font-size: .6875rem; color: var(--ink-soft); }
+.reveal__multi-h { font-size: clamp(2.25rem, 8vw, 3.75rem); margin-bottom: 16px; }
+.reveal--multi > .reveal__lede { margin: 0 0 28px; }
+.multi__item .kicker { font-size: .6875rem; margin-bottom: 6px; color: var(--ink-soft); }
+.multi__parent { margin-top: 10px; }
+.multi__item .multi__details { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
 .reveal__acts li:nth-child(2) { transform: rotate(.6deg) translateX(8px); }
 .multi { display: grid; gap: 16px; margin-top: 8px; }
 .multi__item { --r: -1deg; padding: 14px 16px 18px; border-top: 6px solid var(--w, var(--c)); align-self: start; }

@@ -30,10 +30,11 @@
     <!-- STEP 1 · PROFILE -->
     <form id="profile" novalidate>
       <p class="kicker">Step 1 of 2</p>
-      <h1>Tell us a little about your child</h1>
+      <h1>Let’s find a place to begin with your child.</h1>
+      <p class="quiz__lede">Think about your child on an ordinary day. What catches their attention? What do they talk about on the way home? Do they remember a Bible story or talk to Jesus in the middle of their day? Choose their age group and we’ll suggest a guide with things they can enjoy with Jesus, with you or on their own. There are no right answers.</p>
 
       <fieldset class="fieldset">
-        <legend>Child's age</legend>
+        <legend>How old is your child?</legend>
         <div class="tiles tiles--age">
           <label class="tile"><input type="radio" name="age" value="3-5" required /><span>3–5</span></label>
           <label class="tile"><input type="radio" name="age" value="6-8" /><span>6–8</span></label>
@@ -59,7 +60,7 @@
       </div>
 
       <p class="form-note" id="profile-err" role="alert" hidden></p>
-      <button class="btn" type="submit">Continue</button>
+      <button class="btn" type="submit">Let’s begin</button>
     </form>
 
     <!-- STEP 2 · PROMPTS -->
@@ -73,8 +74,8 @@
       <p class="sr-only" id="q-progress" aria-live="polite"></p>
 
       <details class="instruction" id="instruction" open>
-        <summary>How to answer</summary>
-        <p>Think about activities your child has had an opportunity to try recently. Choose the response that best matches what you have observed. If an activity was not available, not accessible or you are unsure, choose Not observed / not sure. There are no right answers.</p>
+        <summary>One little moment at a time</summary>
+        <p>Think about moments your child has had a chance to experience. There are no right answers, and no answer is better than another. If something is new to your family or you’re unsure, choose “We haven’t seen this yet / I’m not sure.”</p>
       </details>
 
       <div class="qcard" id="qcard">
@@ -84,8 +85,8 @@
           <button type="button" class="answer" data-v="0"><kbd>1</kbd>Rarely</button>
           <button type="button" class="answer" data-v="1"><kbd>2</kbd>Sometimes</button>
           <button type="button" class="answer" data-v="2"><kbd>3</kbd>Often</button>
-          <button type="button" class="answer" data-v="3"><kbd>4</kbd>Very often</button>
-          <button type="button" class="answer answer--skip" data-v="x"><kbd>0</kbd>Not observed / not sure</button>
+          <button type="button" class="answer" data-v="3"><kbd>4</kbd>Most times they have the chance</button>
+          <button type="button" class="answer answer--skip" data-v="x"><kbd>0</kbd>We haven’t seen this yet / I’m not sure</button>
         </div>
       </div>
 
@@ -106,7 +107,7 @@
       <a href="/contact.html">Contact</a>
     </nav>
     <!-- FOOT-01 · TODO(legal): verify against Crossway's current permissions page before launch. -->
-    <p class="mte-foot__esv">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</p>
+    <p class="mte-foot__esv">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway.</p>
   </div>
 </footer>
 
