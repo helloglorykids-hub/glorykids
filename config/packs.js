@@ -23,6 +23,7 @@
                  teaching pillars — shown as a badge on the week card)
        teachOn — ISO date suggesting which Sunday to teach that week
      activitiesCount — leave null/0 to render nothing (per spec)
+     adventCalendar  — true if the pack includes an Advent Calendar
    ============================================================ */
 (function () {
   window.GK_PACKS = [
@@ -49,7 +50,7 @@
       title: 'Christmas',
       theme: 'A 4-week series on the birth of Jesus',
       releaseDate: '2026-12-01',
-      status: 'upcoming',
+      status: 'released',
       coverImage: 'images/packs/christmas-cover.jpg',
       samplePdfUrl: null,
       audioPreviewUrl: null,
@@ -60,8 +61,8 @@
         { n: 3, title: 'Good News for Everyone', story: 'Luke 2:1-20', bigIdea: 'Jesus came for everyone, and we get to share the good news.', pillar: 'Power', teachOn: '2026-12-20' },
         { n: 4, title: 'Worship the King', story: 'Matthew 2:1-12', bigIdea: 'Jesus is the King worth worshiping with our best.', pillar: 'Presence', teachOn: '2026-12-27' }
       ],
-      // Not produced yet — leave null (renders nothing) until activities are built.
-      activitiesCount: null
+      activitiesCount: 40,
+      adventCalendar: true
     }
   ];
 
