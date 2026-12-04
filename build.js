@@ -810,6 +810,34 @@ const PACK_COPY = {
     freePreview: 'resurrection-jesus-is-alive-kids-bible-lesson',
     relatedPacks: ['complete-easter-bundle-for-kids', 'generous-hearts-4-week-thanksgiving-bible-curriculum-for-kids', 'miracles-of-jesus-4-week-bible-curriculum-for-kids-ages-3-13-sunday-school-lessons-crafts-activities'],
     relatedLessons: ['jesus-is-born-god-with-us-christmas-bible-lesson-for-kids', 'the-good-shepherd-bible-lesson-on-jesus-love-for-kids']
+  },
+
+  'christmas-encounter-4-week-christmas-bible-curriculum-for-kids-ages-313': {
+    h1: 'Christmas Encounter: 4-Week Christmas Bible Curriculum for Kids',
+    cardTitle: 'Christmas Encounter — 4-Week Christmas Curriculum',
+    cardBlurb: 'A 4-week Christmas Bible curriculum for kids ages 3-13 — lessons, games, crafts, worship and parent handouts.',
+    metaTitle: 'Christmas Bible Curriculum for Kids | 4 Weeks',
+    metaDesc: 'Christmas Encounter: a 4-week Christmas Bible curriculum for kids ages 3-13 with games, crafts, object lessons, worship and parent handouts.',
+    desc: [
+      "What if this Christmas, the kids in your ministry didn't just hear the Christmas story again, but met the One it's all about? Christmas Encounter is a complete, ready-to-teach 4-week Christmas Bible curriculum for children ages 3-13, built for children's church, Sunday school, midweek programs, Christian schools and homeschool families who want Christmas lessons with real biblical depth and real moments with Jesus.",
+      "Every week comes with games, worship, an object lesson, a creative Bible story, a memory verse experience, a Holy Spirit activation, three crafts, small group questions, age variations for preschool, elementary and preteen, and a take-home Parent Handout. Christmas isn't just a story about a baby long ago — Jesus is Immanuel, God with us, and He is still with us today.",
+      "Week 1, The Promise (Isaiah 9:6-7; Micah 5:2; Isaiah 7:14; Luke 2:4-7), turns kids into detectives solving a 700-year-old case: the prophets named a child, a small town and a name, and every clue leads to Jesus. The series continues through Gabriel and Mary, the shepherds, and the wise men."
+    ],
+    gapNote: "Week 1 is available for instant download now. Weeks 2-4 are added to the same download as they release — buy once, no repurchase needed.",
+    howTo: [
+      'Download Week 1 right after checkout; Weeks 2-4 appear in the same download and your dashboard as they release.',
+      'Start with the Lesson at a Glance page, then read the leader guide — the teaching script is written out for you.',
+      'Pick the age variation for your room: Preschool (3-5), Elementary (6-11) or Preteen (11-13).',
+      'Run the three games and three crafts to fit your time slot; every game is mixed-age and nobody gets eliminated.',
+      'Send the Parent Handout home each week so families keep the conversation going through December.',
+      'Use the 11 Bonus Christmas Activities for a family night, a Living Nativity walk-through or a kids Christmas program.'
+    ],
+    faqExtra: [
+      ['Are all 4 weeks included right now?', 'Week 1 is ready the moment you purchase. Weeks 2-4 are added to the same product as they release, and your download and dashboard include them automatically at no extra cost.'],
+    ],
+    freePreview: 'jesus-is-born-god-with-us-christmas-bible-lesson-for-kids',
+    relatedPacks: ['6-week-encounter-series', 'generous-hearts-4-week-thanksgiving-bible-curriculum-for-kids', 'the-story-of-easter-4-week-series'],
+    relatedLessons: ['jesus-is-born-god-with-us-christmas-bible-lesson-for-kids', 'the-good-shepherd-bible-lesson-on-jesus-love-for-kids']
   }
 };
 
