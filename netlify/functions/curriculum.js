@@ -16,6 +16,7 @@ exports.handler = async (event) => {
 
   const curriculum = snap.docs
     .map(d => ({ id: d.id, ...d.data() }))
+    .filter(c => c.showInMembers !== false)   // "Shop only" curriculum isn't a member benefit
     .filter(c => !c.publishAt || c.publishAt <= now)
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || (b.createdAt || 0) - (a.createdAt || 0))
     .map(c => ({

@@ -49,7 +49,7 @@ exports.handler = async (event) => {
     const snap = await db.collection('products').doc(String(it.id)).get();
     if (!snap.exists) return json(400, { error: `Unknown product: ${it.id}` });
     const p = snap.data();
-    if (!p.active) return json(400, { error: `Not available: ${p.title}` });
+    if (!p.active || (p.publishAt && Number(p.publishAt) > Date.now())) return json(400, { error: `Not available: ${p.title}` });
     const priceUSD = Number(p.priceUSD != null ? p.priceUSD : p.priceZAR);
     resolved.push({ productId: snap.id, title: p.title, priceUSD });
   }

@@ -472,6 +472,8 @@
   function contentCol()    { return db.collection('content'); }
   function submissionsCol(){ return db.collection('formSubmissions'); }
 
+  // A product mirrored from a scheduled curriculum carries publishAt.
+  function isLiveProduct(p) { return !p.publishAt || Number(p.publishAt) <= Date.now(); }
   // Admin: every product. Public callers use listActiveProducts().
   async function listProducts() {
     const snap = await productsCol().get();
@@ -480,7 +482,7 @@
   }
   async function listActiveProducts() {
     const snap = await productsCol().where('active', '==', true).get();
-    return snap.docs.map(docToObj).sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
+    return snap.docs.map(docToObj).filter(isLiveProduct).sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
   }
   async function getProduct(id) {
     const doc = await productsCol().doc(id).get();
@@ -492,12 +494,13 @@
   async function getProductBySlug(slug) {
     const snap = await productsCol().where('slug', '==', slug).where('active', '==', true).limit(1).get();
     if (snap.empty) return null;
-    return docToObj(snap.docs[0]);
+    const p = docToObj(snap.docs[0]);
+    return isLiveProduct(p) ? p : null;
   }
   async function relatedProducts(category, excludeId, count) {
     const snap = await productsCol().where('active', '==', true).where('category', '==', category).get();
     return snap.docs.map(docToObj)
-      .filter(p => p.id !== excludeId)
+      .filter(p => p.id !== excludeId && isLiveProduct(p))
       .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999))
       .slice(0, count || 3);
   }
@@ -521,6 +524,11 @@
     rec.createdAt = now; rec.updatedAt = now;
     const ref = await productsCol().add(rec);
     return { id: ref.id, ...rec };
+  }
+  // Partial update (e.g. hide a curriculum's Shop product) without
+  // saveProduct's normalisation resetting price/files/slug.
+  async function patchProduct(id, fields) {
+    await productsCol().doc(id).set({ ...fields, updatedAt: Date.now() }, { merge: true });
   }
   async function deleteProduct(id) { await productsCol().doc(id).delete(); }
 
@@ -681,7 +689,7 @@
     listRedirects, saveRedirect, deleteRedirect,
     getNavMenu, saveNavMenu,
     bumpAnalytics, getAnalyticsRange,
-    listProducts, listActiveProducts, getProduct, getProductBySlug, relatedProducts, saveProduct, deleteProduct,
+    listProducts, listActiveProducts, getProduct, getProductBySlug, relatedProducts, saveProduct, patchProduct, deleteProduct,
     listCurriculum, getCurriculum, saveCurriculum, deleteCurriculum,
     listSubscriptions, listOrgs,
     listOrders, getOrder, updateOrder, listMyOrders,

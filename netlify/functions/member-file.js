@@ -58,6 +58,7 @@ exports.handler = async (event) => {
     if (!c.published || (c.publishAt && c.publishAt > Date.now())) {
       return json(403, { error: 'This curriculum isn’t available yet.' });
     }
+    if (c.showInMembers === false) return json(403, { error: 'This curriculum isn’t part of the membership.' });
     title = c.title || 'curriculum';
     if (q.week != null) {
       const wk = (Array.isArray(c.weeks) ? c.weeks : [])[parseInt(q.week, 10)];

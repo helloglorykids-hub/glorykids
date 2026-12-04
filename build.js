@@ -1294,6 +1294,8 @@ function bakeFreeLessonsGrid(html, posts) {
     getColWhere('posts', 'published', true).catch(() => []),
     getColWhere('products', 'active', true).catch(() => [])
   ]);
+  // Products mirrored from a scheduled curriculum drop aren't live yet.
+  products = products.filter(p => !p.publishAt || Number(p.publishAt) <= Date.now());
   if (!cfg) {
     // Firestore unreachable (rules not deployed, outage, etc.). Previously
     // this fell back to building with empty settings so a Firestore outage

@@ -2946,6 +2946,7 @@ function editProduct(id) {
   box.innerHTML = `
     <div class="admin-card">
       <div class="admin-card__title">${id ? 'Edit product' : 'New product'}</div>
+      ${p.curriculumId ? `<p class="gk-hint" style="margin:0 0 1rem;padding:0.6rem 0.8rem;background:var(--gray-50);border-radius:8px;">🔗 Linked to a curriculum in the <strong>📚 Curriculum</strong> tab. Title, price, description, files and visibility are overwritten whenever that curriculum is saved — edit them there. Extra gallery images added here are kept.</p>` : ''}
       <div class="gk-grid2">
         <div class="gk-field"><label>Title</label><input type="text" id="p-title" value="${esc(p.title)}"></div>
         <div class="gk-field"><label>Category</label>
@@ -3106,12 +3107,15 @@ async function renderCurriculum() {
     const count = c.type === 'series'
       ? `${(c.weeks || []).length} week(s)`
       : `${(c.files || []).length} file(s)`;
+    const where = [c.showInMembers !== false ? 'Members' : '', c.showInShop ? `Shop $${Number(c.shopPriceUSD || 0).toFixed(2)}` : '']
+      .filter(Boolean).join(' + ') || '<span style="color:var(--rose)">not shown anywhere</span>';
     return `
     <div class="post-card">
       <div class="post-card__thumb">${c.coverImage ? `<img src="${esc(c.coverImage)}" alt="">` : '📚'}</div>
       <div class="post-card__body">
         <div class="post-card__title">${esc(c.title || 'Untitled')}</div>
         <div class="post-card__meta">${c.section === 'activities' ? 'Activities' : 'Curriculum'} · ${c.type === 'series' ? 'Series' : 'Pack'} · ${count} · ${status}</div>
+        <div class="post-card__meta">Published to: ${where}</div>
         <div style="margin-top:0.5rem;display:flex;gap:0.4rem;">
           <button class="row-btn" onclick="editCurriculum('${c.id}')">Edit</button>
           <button class="row-btn row-btn--danger" onclick="removeCurriculum('${c.id}')">Delete</button>
@@ -3124,7 +3128,8 @@ async function renderCurriculum() {
 function editCurriculum(id) {
   const c = id ? gkCurriculum.find(x => x.id === id) : {
     title: '', description: '', coverImage: '', ageGroups: [], topics: [],
-    type: 'pack', files: [], weeks: [], published: false, publishAt: null, sortOrder: gkCurriculum.length
+    type: 'pack', files: [], weeks: [], published: false, publishAt: null, sortOrder: gkCurriculum.length,
+    showInMembers: true, showInShop: false
   };
   cPack = (c.files || []).slice();
   cWeeks = (c.weeks || []).map(w => ({ title: w.title || '', description: w.description || '', files: (w.files || []).slice() }));
@@ -3186,13 +3191,31 @@ function editCurriculum(id) {
         <button type="button" class="row-btn" onclick="addCurriculumWeek()">+ Add week</button>
       </div>
 
+      <div class="admin-card" style="padding:0.9rem;margin-top:1rem;background:var(--gray-50);">
+        <label style="display:block;margin-bottom:0.5rem;">Publish to</label>
+        <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+          <label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="c-show-members" ${c.showInMembers !== false ? 'checked' : ''}> 👥 Members section <span class="gk-hint" style="margin:0;">(dashboard, included in membership)</span></label>
+          <label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="c-show-shop" ${c.showInShop ? 'checked' : ''} onchange="document.getElementById('c-shop-wrap').style.display=this.checked?'':'none'"> 🛒 Shop <span class="gk-hint" style="margin:0;">(sold as a one-time purchase)</span></label>
+        </div>
+        <div id="c-shop-wrap" style="${c.showInShop ? '' : 'display:none;'}margin-top:0.9rem;">
+          <div class="gk-grid2">
+            <div class="gk-field"><label>Shop price (USD $)</label><input type="text" id="c-shop-price" value="${esc(c.shopPriceUSD ?? '')}" placeholder="29.99"></div>
+            <div class="gk-field"><label>Compare-at price ($, optional)</label><input type="text" id="c-shop-compare" value="${esc(c.shopCompareAtUSD || '')}"></div>
+          </div>
+          <div class="gk-field"><label>Short blurb (shown on the shop card)</label><input type="text" id="c-shop-blurb" value="${esc(c.shopBlurb || '')}"></div>
+          <div class="gk-field"><label>What's included — one item per line</label><textarea id="c-shop-features" style="min-height:80px;">${esc((c.shopFeatures || []).join('\n'))}</textarea></div>
+          <label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="c-shop-featured" ${c.shopFeatured ? 'checked' : ''}> Featured / bestseller</label>
+          <p class="gk-hint" style="margin:0.6rem 0 0;">Saving creates (or updates) a matching product in the <strong>Shop</strong> tab with the same title, cover, description and files. Buyers get every file in this curriculum. Untick Shop to hide that product again — existing orders keep working.</p>
+        </div>
+      </div>
+
       <div class="gk-grid2" style="margin-top:1rem;">
         <div class="gk-field" style="display:flex;gap:0.5rem;align-items:center;">
           <label style="margin:0;"><input type="checkbox" id="c-published" ${c.published ? 'checked' : ''}> Published</label>
         </div>
         <div class="gk-field"><label>Go live at (leave blank = immediately)</label><input type="datetime-local" id="c-publishat" value="${dtLocal}"></div>
       </div>
-      <p class="gk-hint" style="margin:0 0 1rem;">Tick <strong>Published</strong> and set a future date to schedule the monthly drop — it stays hidden from members until then.</p>
+      <p class="gk-hint" style="margin:0 0 1rem;">Tick <strong>Published</strong> and set a future date to schedule the monthly drop — it stays hidden from members (and the Shop) until then.</p>
 
       <div style="display:flex;gap:0.75rem;">
         <button class="row-btn row-btn--primary" onclick="saveCurriculumForm('${id || ''}')">Save curriculum</button>
@@ -3311,18 +3334,74 @@ async function saveCurriculumForm(id) {
     files: type === 'pack' ? cPack.slice() : [],
     weeks: type === 'series' ? cWeeks.map(w => ({ title: w.title, description: w.description, files: (w.files || []).slice() })) : [],
     published: document.getElementById('c-published').checked,
-    publishAt: publishAtStr ? new Date(publishAtStr).getTime() : null
+    publishAt: publishAtStr ? new Date(publishAtStr).getTime() : null,
+    showInMembers: document.getElementById('c-show-members').checked,
+    showInShop: document.getElementById('c-show-shop').checked,
+    shopPriceUSD: Number(g('c-shop-price')) || 0,
+    shopCompareAtUSD: Number(g('c-shop-compare')) || 0,
+    shopBlurb: g('c-shop-blurb'),
+    shopFeatures: g('c-shop-features').split('\n').map(s => s.trim()).filter(Boolean),
+    shopFeatured: document.getElementById('c-shop-featured').checked
   };
+  if (rec.showInShop && !(rec.shopPriceUSD > 0)) { status.textContent = 'Enter a Shop price, or untick Shop'; return; }
+  if (rec.showInShop && !rec.files.length && !rec.weeks.some(w => w.files.length)) { status.textContent = 'Add at least one file before publishing to the Shop'; return; }
+  const existing = id ? gkCurriculum.find(x => x.id === id) : null;
+  if (existing && existing.productId) rec.productId = existing.productId;
   if (id) rec.id = id;
   try {
-    await GK.saveCurriculum(rec);
+    const productId = await syncCurriculumProduct(rec, existing);
+    if (productId) rec.productId = productId;
+    const savedC = await GK.saveCurriculum(rec);
+    if (productId && !id && savedC && savedC.id) await GK.patchProduct(productId, { curriculumId: savedC.id });
     document.getElementById('curriculum-editor').style.display = 'none';
     renderCurriculum();
   } catch (e) { status.textContent = 'Error: ' + e.message; }
 }
 
+/* Mirror a curriculum into the Shop as a product. Returns the product id
+   (or the existing one when Shop is off — that product is just hidden). */
+async function syncCurriculumProduct(rec, existing) {
+  const pid = existing && existing.productId;
+  if (!rec.showInShop) {
+    if (pid) await GK.patchProduct(pid, { active: false });
+    return pid || null;
+  }
+  const files = rec.type === 'series'
+    ? rec.weeks.flatMap((w, wi) => w.files.map(f => {
+        const wk = w.title || ('Week ' + (wi + 1));
+        const ext = (/\.[a-z0-9]{2,5}$/i.exec(f.path) || [''])[0];
+        return { path: f.path, name: f.name ? `${wk} - ${f.name}` : wk + ext };
+      }))
+    : rec.files.slice();
+  const prev = pid ? await GK.getProduct(pid) : null;
+  const esc2 = s => String(s).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+  const product = {
+    title: rec.title, slug: rec.title, category: 'curriculum',
+    priceUSD: rec.shopPriceUSD, compareAtUSD: rec.shopCompareAtUSD,
+    blurb: rec.shopBlurb || rec.description.split('\n')[0].slice(0, 160),
+    descriptionHtml: rec.description.split(/\n{2,}/).map(p => `<p>${esc2(p.trim())}</p>`).join(''),
+    features: rec.shopFeatures,
+    ageRange: rec.ageGroups.join(', '),
+    weeks: rec.type === 'series' ? `${rec.weeks.length} Week${rec.weeks.length === 1 ? '' : 's'}` : '',
+    files,
+    // keep extra gallery images added in the Shop tab; cover goes first
+    images: [rec.coverImage, ...((prev && prev.images) || []).filter(u => u && u !== rec.coverImage)].filter(Boolean),
+    active: rec.published,
+    publishAt: rec.publishAt || null,
+    featured: rec.shopFeatured,
+    curriculumId: rec.id || null
+  };
+  if (prev) product.id = pid;
+  else product.sortOrder = gkProducts.length || 999;
+  const saved = await GK.saveProduct(product);
+  try { localStorage.removeItem('gk_site_settings_v1'); } catch (e) {}
+  return saved.id;
+}
+
 async function removeCurriculum(id) {
-  if (!confirm('Delete this curriculum? Members will lose access to it.')) return;
+  const c = gkCurriculum.find(x => x.id === id);
+  if (!confirm('Delete this curriculum? Members will lose access to it.' + (c && c.productId ? ' Its Shop product will be hidden (existing orders keep working).' : ''))) return;
+  if (c && c.productId) { try { await GK.patchProduct(c.productId, { active: false }); } catch (e) {} }
   await GK.deleteCurriculum(id);
   renderCurriculum();
 }
