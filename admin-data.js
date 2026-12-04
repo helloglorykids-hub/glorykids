@@ -578,6 +578,9 @@
     return { id: ref.id, ...rec };
   }
   async function deleteCurriculum(id) { await curriculumCol().doc(id).delete(); }
+  async function patchCurriculum(id, fields) {
+    await curriculumCol().doc(id).set({ ...fields, updatedAt: Date.now() }, { merge: true });
+  }
 
   /* ── Membership: subscriptions & church orgs (admin view) ────────── */
   async function listSubscriptions() {
@@ -690,7 +693,7 @@
     getNavMenu, saveNavMenu,
     bumpAnalytics, getAnalyticsRange,
     listProducts, listActiveProducts, getProduct, getProductBySlug, relatedProducts, saveProduct, patchProduct, deleteProduct,
-    listCurriculum, getCurriculum, saveCurriculum, deleteCurriculum,
+    listCurriculum, getCurriculum, saveCurriculum, deleteCurriculum, patchCurriculum,
     listSubscriptions, listOrgs,
     listOrders, getOrder, updateOrder, listMyOrders,
     listDiscountCodes, saveDiscountCode, deleteDiscountCode,

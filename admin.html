@@ -2920,7 +2920,7 @@ async function renderProducts() {
       <div class="post-card__thumb">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : '📦'}</div>
       <div class="post-card__body">
         <div class="post-card__title">${esc(p.title)}</div>
-        <div class="post-card__meta">$${Number(p.priceUSD ?? p.priceZAR ?? 0).toFixed(2)} · ${esc(p.category || '—')} · ${(p.files && p.files.length) || (p.storagePath ? 1 : 0)} file(s) ${p.active ? '' : '· <span style="color:var(--rose)">hidden</span>'}</div>
+        <div class="post-card__meta">$${Number(p.priceUSD ?? p.priceZAR ?? 0).toFixed(2)} · ${esc(p.category || '—')} · ${(p.files && p.files.length) || (p.storagePath ? 1 : 0)} file(s) ${p.active ? '' : '· <span style="color:var(--rose)">hidden</span>'}${(p.memberCurriculumId && p.inMembers !== false) || p.curriculumId ? ' · 👥 Members' : ''}</div>
         <div style="margin-top:0.5rem;display:flex;gap:0.4rem;">
           <button class="row-btn" onclick="editProduct('${p.id}')">Edit</button>
           <button class="row-btn row-btn--danger" onclick="removeProduct('${p.id}')">Delete</button>
@@ -2985,8 +2985,17 @@ function editProduct(id) {
         <ul id="p-files-list" style="list-style:none;padding:0;margin:0.5rem 0 0;"></ul>
       </div>
 
+      <div class="admin-card" style="padding:0.9rem;margin:0 0 1rem;background:var(--gray-50);">
+        <label style="display:block;margin-bottom:0.5rem;">Publish to</label>
+        <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;">
+          <label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="p-active" ${p.active !== false ? 'checked' : ''}> 🛒 Shop <span class="gk-hint" style="margin:0;">(sold as a one-time purchase)</span></label>
+          ${p.curriculumId
+            ? `<span class="gk-hint" style="margin:0;">👥 Members section — managed in the 📚 Curriculum tab</span>`
+            : `<label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="p-members" ${p.memberCurriculumId && p.inMembers !== false ? 'checked' : ''}> 👥 Members section <span class="gk-hint" style="margin:0;">(free for members on their dashboard)</span></label>`}
+        </div>
+        <p class="gk-hint" style="margin:0.6rem 0 0;">Members section: members can download these same files from their dashboard at no extra cost. Untick it to take it off the dashboard again.</p>
+      </div>
       <div class="gk-field" style="display:flex;gap:1.5rem;align-items:center;">
-        <label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="p-active" ${p.active !== false ? 'checked' : ''}> Visible in shop</label>
         <label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="p-featured" ${p.featured ? 'checked' : ''}> Featured / bestseller</label>
       </div>
       <div style="display:flex;gap:0.75rem;">
@@ -3071,16 +3080,64 @@ async function saveProductForm(id) {
     active: document.getElementById('p-active').checked,
     featured: document.getElementById('p-featured').checked
   };
+  const membersBox = document.getElementById('p-members');
+  if (membersBox && membersBox.checked && !rec.files.length) { status.textContent = 'Add at least one file before publishing to the Members section'; return; }
   if (id) rec.id = id;
   try {
-    await GK.saveProduct(rec);
+    const saved = await GK.saveProduct(rec);
+    if (membersBox) await syncProductMembers(saved.id || id, rec, membersBox.checked);
     try { localStorage.removeItem('gk_site_settings_v1'); } catch (e) {}
     document.getElementById('product-editor').style.display = 'none';
     renderProducts();
   } catch (e) { status.textContent = 'Error: ' + e.message; }
 }
+/* Shop product -> Members section. Keeps a linked `curriculum` pack (same
+   title, cover, description, files) that members download from their
+   dashboard. The product stays the source of truth: the Curriculum tab
+   shows it as "from a Shop product". */
+async function syncProductMembers(productId, rec, on) {
+  const prev = gkProducts.find(x => x.id === productId) || {};
+  const cid = prev.memberCurriculumId || null;
+  if (!on) {
+    if (cid) {
+      await GK.patchCurriculum(cid, { showInMembers: false });
+      await GK.patchProduct(productId, { inMembers: false });
+    }
+    return;
+  }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = rec.descriptionHtml || '';
+  const text = [...tmp.querySelectorAll('p,li,h2,h3,h4')].map(n => n.textContent.trim()).filter(Boolean).join('\n\n')
+    || tmp.textContent.trim() || rec.blurb;
+  const existing = cid ? await GK.getCurriculum(cid) : null;
+  const c = {
+    ...(existing || {}),
+    title: rec.title,
+    description: text,
+    coverImage: (rec.images || [])[0] || '',
+    ageGroups: rec.ageRange ? rec.ageRange.split(',').map(s => s.trim()).filter(Boolean) : ((existing && existing.ageGroups) || []),
+    topics: (existing && existing.topics) || [],
+    section: (existing && existing.section) || 'curriculum',
+    type: 'pack',
+    files: rec.files.slice(),
+    weeks: [],
+    published: true,
+    publishAt: (existing && existing.publishAt) || null,
+    sortOrder: (existing && existing.sortOrder) || 0,
+    showInMembers: true,
+    showInShop: false,
+    sourceProductId: productId
+  };
+  delete c.id;
+  if (existing) c.id = cid;
+  const saved = await GK.saveCurriculum(c);
+  await GK.patchProduct(productId, existing ? { inMembers: true } : { memberCurriculumId: saved.id, inMembers: true });
+}
+
 async function removeProduct(id) {
   if (!confirm('Delete this product? Existing orders keep working.')) return;
+  const p = gkProducts.find(x => x.id === id);
+  if (p && p.memberCurriculumId) { try { await GK.patchCurriculum(p.memberCurriculumId, { showInMembers: false }); } catch (e) {} }
   await GK.deleteProduct(id);
   renderProducts();
 }
@@ -3107,7 +3164,7 @@ async function renderCurriculum() {
     const count = c.type === 'series'
       ? `${(c.weeks || []).length} week(s)`
       : `${(c.files || []).length} file(s)`;
-    const where = [c.showInMembers !== false ? 'Members' : '', c.showInShop ? `Shop $${Number(c.shopPriceUSD || 0).toFixed(2)}` : '']
+    const where = [c.showInMembers !== false ? 'Members' : '', c.showInShop ? `Shop $${Number(c.shopPriceUSD || 0).toFixed(2)}` : '', c.sourceProductId ? 'Shop (from a Shop product)' : '']
       .filter(Boolean).join(' + ') || '<span style="color:var(--rose)">not shown anywhere</span>';
     return `
     <div class="post-card">
@@ -3142,6 +3199,7 @@ function editCurriculum(id) {
   box.innerHTML = `
     <div class="admin-card">
       <div class="admin-card__title">${id ? 'Edit curriculum' : 'New curriculum'}</div>
+      ${c.sourceProductId ? `<p class="gk-hint" style="margin:0 0 1rem;padding:0.6rem 0.8rem;background:var(--gray-50);border-radius:8px;">🔗 This comes from a product in the <strong>🛒 Shop</strong> tab. Edit its title, files and Members toggle there — changes here are overwritten when that product is saved.</p>` : ''}
       <div class="gk-field"><label>Title</label><input type="text" id="c-title" value="${esc(c.title || '')}" placeholder="God's Big Story — 12 Week Series"></div>
       <div class="gk-field"><label>Description</label><textarea id="c-desc" style="min-height:90px;">${esc(c.description || '')}</textarea></div>
       <div class="gk-grid2">
@@ -3191,7 +3249,7 @@ function editCurriculum(id) {
         <button type="button" class="row-btn" onclick="addCurriculumWeek()">+ Add week</button>
       </div>
 
-      <div class="admin-card" style="padding:0.9rem;margin-top:1rem;background:var(--gray-50);">
+      <div class="admin-card" style="padding:0.9rem;margin-top:1rem;background:var(--gray-50);${c.sourceProductId ? 'display:none;' : ''}">
         <label style="display:block;margin-bottom:0.5rem;">Publish to</label>
         <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
           <label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="c-show-members" ${c.showInMembers !== false ? 'checked' : ''}> 👥 Members section <span class="gk-hint" style="margin:0;">(dashboard, included in membership)</span></label>
