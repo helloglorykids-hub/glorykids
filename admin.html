@@ -2989,9 +2989,7 @@ function editProduct(id) {
         <label style="display:block;margin-bottom:0.5rem;">Publish to</label>
         <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;">
           <label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="p-active" ${p.active !== false ? 'checked' : ''}> 🛒 Shop <span class="gk-hint" style="margin:0;">(sold as a one-time purchase)</span></label>
-          ${p.curriculumId
-            ? `<span class="gk-hint" style="margin:0;">👥 Members section — managed in the 📚 Curriculum tab</span>`
-            : `<label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="p-members" ${p.memberCurriculumId && p.inMembers !== false ? 'checked' : ''}> 👥 Members section <span class="gk-hint" style="margin:0;">(free for members on their dashboard)</span></label>`}
+          <label style="display:flex;gap:0.5rem;align-items:center;margin:0;"><input type="checkbox" id="p-members" ${(p.memberCurriculumId || p.curriculumId) && p.inMembers !== false ? 'checked' : ''}> 👥 Members section <span class="gk-hint" style="margin:0;">(free for members on their dashboard)</span></label>
         </div>
         <p class="gk-hint" style="margin:0.6rem 0 0;">Members section: members can download these same files from their dashboard at no extra cost. Untick it to take it off the dashboard again.</p>
       </div>
@@ -3097,6 +3095,11 @@ async function saveProductForm(id) {
    shows it as "from a Shop product". */
 async function syncProductMembers(productId, rec, on) {
   const prev = gkProducts.find(x => x.id === productId) || {};
+  if (prev.curriculumId) {
+    await GK.patchCurriculum(prev.curriculumId, { showInMembers: !!on });
+    await GK.patchProduct(productId, { inMembers: !!on });
+    return;
+  }
   const cid = prev.memberCurriculumId || null;
   if (!on) {
     if (cid) {
@@ -3421,7 +3424,7 @@ async function saveCurriculumForm(id) {
 async function syncCurriculumProduct(rec, existing) {
   const pid = existing && existing.productId;
   if (!rec.showInShop) {
-    if (pid) await GK.patchProduct(pid, { active: false });
+    if (pid) await GK.patchProduct(pid, { active: false, inMembers: rec.showInMembers });
     return pid || null;
   }
   const files = rec.type === 'series'
@@ -3447,6 +3450,7 @@ async function syncCurriculumProduct(rec, existing) {
     active: rec.published,
     publishAt: rec.publishAt || null,
     featured: rec.shopFeatured,
+    inMembers: rec.showInMembers,
     curriculumId: rec.id || null
   };
   if (prev) product.id = pid;
