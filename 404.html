@@ -9,7 +9,9 @@
   <meta name="robots" content="noindex, follow" />
   <!-- SEO:end -->
   <link rel="stylesheet" href="styles.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" /></noscript>
   <style>
     .nf-wrap { max-width: 640px; margin: 0 auto; padding: 6rem 1.5rem; text-align: center; }
     .nf-code { font: 800 clamp(4rem, 18vw, 9rem)/1 Poppins, system-ui, sans-serif; color: var(--primary, #FF4B32); }
