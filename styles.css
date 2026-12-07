@@ -2069,6 +2069,10 @@ section { padding: 5rem 0; }
   transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 #page-loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+/* Pure-CSS cap: the overlay fades out by itself so a slow DOMContentLoaded
+   (deferred Firebase/third-party scripts) can't keep the page hidden. */
+#page-loader { animation: gkLoaderOut 0.35s ease 0.45s forwards; }
+@keyframes gkLoaderOut { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 .loader-content {
   text-align: center;
   color: var(--white);

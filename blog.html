@@ -343,7 +343,7 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
 <script src="site-settings.js" defer></script>
 <script src="gk-forms.js" defer></script>
 <script src="auth.js"></script>
-<script src="chatbot.js"></script>
+<script src="chatbot.js" defer></script>
 <script>
 (function () {
   const CAT_META = {
@@ -392,6 +392,7 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
     const PAGE_SIZE = 6;
     const allSorted = posts.slice().sort((a, b) => (b.publishAt || b.createdAt || 0) - (a.publishAt || a.createdAt || 0));
     const allGrid = document.getElementById('blog-grid-all');
+    if (allGrid) allGrid.innerHTML = ''; // drop the build-time (crawler) cards; JS paginates its own
     const loadMoreWrap = document.getElementById('blog-load-more-wrap');
     const loadMoreBtn = document.getElementById('blog-load-more');
     let shown = 0;
@@ -406,7 +407,9 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
 
     Object.entries(CAT_META).forEach(([cat, meta]) => {
       const catPosts = posts.filter(p => p.category === cat);
-      insertCards(document.getElementById(meta.gridId), catPosts);
+      const g = document.getElementById(meta.gridId);
+      if (g && catPosts.length) g.innerHTML = '';
+      insertCards(g, catPosts);
     });
 
     // Sidebar "Recent Posts" — real posts, newest first. (No public "most

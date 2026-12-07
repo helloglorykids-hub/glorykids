@@ -59,6 +59,22 @@
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"  # 1 day, refresh in bg for a week
 
+# Page templates are shells for the pre-rendered /free-bible-lessons, /blog and /pack pages — never index them.
+[[headers]]
+  for = "/blog-post.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
+
+[[headers]]
+  for = "/curriculum-pack.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
+
+[[headers]]
+  for = "/blog-post-template.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
+
 [[headers]]
   for = "*.css"
   [headers.values]
@@ -252,7 +268,7 @@
   force = true
 [[redirects]]
   from = "https://www.childrensministrylessons.com/christian-parenting-blogs/child-anxiety-christian-guide"
-  to = "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxietya-christian-parents-guide/"
+  to = "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
   status = 301
   force = true
 [[redirects]]
@@ -754,7 +770,7 @@
   force = true
 [[redirects]]
   from = "https://childrensministrylessons.com/christian-parenting-blogs/child-anxiety-christian-guide"
-  to = "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxietya-christian-parents-guide/"
+  to = "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
   status = 301
   force = true
 [[redirects]]
@@ -1254,7 +1270,7 @@
   force = true
 [[redirects]]
   from = "http://childrensministrylessons.com/christian-parenting-blogs/child-anxiety-christian-guide"
-  to = "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxietya-christian-parents-guide/"
+  to = "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
   status = 301
   force = true
 [[redirects]]
@@ -1754,7 +1770,7 @@
   force = true
 [[redirects]]
   from = "http://www.childrensministrylessons.com/christian-parenting-blogs/child-anxiety-christian-guide"
-  to = "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxietya-christian-parents-guide/"
+  to = "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
   status = 301
   force = true
 [[redirects]]
@@ -2486,7 +2502,7 @@
   force = true
 [[redirects]]
   from = "/christian-parenting-blogs/child-anxiety-christian-guide"
-  to = "/blog/parents/when-your-child-has-anxietya-christian-parents-guide/"
+  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
   status = 301
   force = true
 [[redirects]]
@@ -2501,7 +2517,7 @@
 # leftover placeholder/draft slugs) with the blog listing fallback.
 [[redirects]]
   from = "/for-parents/child-anxiety-christian-guide"
-  to = "/blog/parents/when-your-child-has-anxietya-christian-parents-guide/"
+  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
   status = 301
   force = true
 [[redirects]]
@@ -2693,18 +2709,68 @@
   force = true
   [redirects.query]
     slug = ":slug"
+# Slug typo fix (anxietya -> anxiety-a)
 [[redirects]]
+  from = "/blog/parents/when-your-child-has-anxietya-christian-parents-guide/"
+  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/blog/parents/when-your-child-has-anxietya-christian-parents-guide"
+  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/blog/when-your-child-has-anxietya-christian-parents-guide"
+  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
+  status = 301
+  force = true
+
+# Legacy standalone blog pages that duplicate newer posts — consolidate to the post.
+[[redirects]]
+  from = "/blog-family-devotions.html"
+  to = "/blog/parents/family-devotions-that-stick-5-minute-routines-that-keep-kids-actually-engaged/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/blog-family-devotions"
+  to = "/blog/parents/family-devotions-that-stick-5-minute-routines-that-keep-kids-actually-engaged/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/blog-kids-engagement.html"
+  to = "/blog/kidmin/interactive-bible-lessons-that-keep-kids-engaged/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/blog-kids-engagement"
+  to = "/blog/kidmin/interactive-bible-lessons-that-keep-kids-engaged/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/blog-teach-child-prayer.html"
+  to = "/blog/parents/how-to-teach-your-child-about-prayer/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/blog-teach-child-prayer"
+  to = "/blog/parents/how-to-teach-your-child-about-prayer/"
+  status = 301
+  force = true
+
+[[redirects]]
+  # Unknown /blog/<slug> must NOT return 200 (soft-404 flagged by Google: every
+  # made-up slug rendered an empty "Loading…" shell). Serve the shell with a
+  # real 404 status so crawlers drop it; visitors still get the client render.
   from = "/blog/:slug"
   to = "/blog-post.html"
-  status = 200
+  status = 404
 [[redirects]]
-  # NOT 404: at least one live, sitemap-listed product (added via admin) has
-  # no pre-rendered /pack/<slug> directory yet, so this fallback is still its
-  # only route to a 200. Revisit once product pre-rendering always runs
-  # before a product goes live (see product-slug-backfill memory note).
+  # Same for /pack/<slug>: every real pack is pre-rendered at /pack/<slug>/
+  # (static files win over this rule); anything else is a genuine 404.
   from = "/pack/:slug"
   to = "/curriculum-pack.html"
-  status = 200
+  status = 404
 
 # free-lessons.html renamed to free-bible-lessons.html (stronger SEO match
 # for the "free bible lessons" head keyword) — preserve old bookmarks/links.

@@ -311,7 +311,7 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
     var was = (p.compareAtUSD && p.compareAtUSD > price) ? '<span class="pack-price-was">' + money(p.compareAtUSD) + '</span>' : '';
     var g = gradFor(p.title || p.id || '');
     var cover = (p.images && p.images[0])
-      ? '<img src="' + p.images[0] + '" alt="" loading="lazy">'
+      ? '<img src="' + p.images[0] + '" alt="' + String(p.title || '').replace(/"/g, '&quot;') + ' — cover" loading="lazy">'
       : '<div class="pack-ph"><span>' + (p.title || '') + '</span></div>';
     var badges = '';
     if (p.weeks) badges += '<span class="pack-weeks-badge">' + p.weeks + '</span>';

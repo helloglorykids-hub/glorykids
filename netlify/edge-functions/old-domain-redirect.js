@@ -56,7 +56,7 @@ const OLD_DOMAIN_MAP = {
   "/childrens-ministry-resources-for-pastors/how-to-teach-bible-lessons-kids": "https://www.glorykidsministry.com/blog/kidmin/how-to-teach-bible-lessons-to-kids-10-proven-strategies-that-work/",
   "/childrens-ministry-resources-for-pastors/how-to-volunteer-childrens-ministry": "https://www.glorykidsministry.com/blog/kidmin/how-to-volunteer-in-childrens-ministry-your-complete-guide-to-getting-started/",
   "/christian-parenting-blogs/blog-post-title-two-t5my5-k4xmd-h3ygn": "https://www.glorykidsministry.com/blog.html",
-  "/christian-parenting-blogs/child-anxiety-christian-guide": "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxietya-christian-parents-guide/",
+  "/christian-parenting-blogs/child-anxiety-christian-guide": "https://www.glorykidsministry.com/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/",
   "/christian-parenting-blogs/child-questions-about-god": "https://www.glorykidsministry.com/blog/parents/when-kids-ask-hard-questions-about-god-9-honest-answers-from-scripture/",
   "/christian-parenting-blogs/family-devotions-kids-engaged": "https://www.glorykidsministry.com/blog/parents/family-devotions-that-stick-5-minute-routines-that-keep-kids-actually-engaged/",
   "/church": "https://www.glorykidsministry.com/church.html",
@@ -199,4 +199,12 @@ export default async (request, context) => {
   }
 };
 
-export const config = { path: '/*' };
+export const config = {
+  path: '/*',
+  // Static assets never need the old-domain check — skipping them removes an
+  // edge-function invocation from every CSS/JS/image request.
+  excludedPath: [
+    '/.netlify/*', '/images/*', '/assets/*', '/made-to-encounter/assets/*',
+    '/*.js', '/*.css', '/*.png', '/*.jpg', '/*.jpeg', '/*.webp', '/*.gif', '/*.svg', '/*.ico', '/*.woff2'
+  ]
+};

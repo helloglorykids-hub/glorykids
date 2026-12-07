@@ -635,6 +635,10 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
   }
 
   function showNotFound() {
+    // Baked pages already hold the real, indexable content. A failed/slow
+    // Firestore fetch (e.g. in a crawler render) must NEVER flip them to
+    // 'not found' or add noindex.
+    if (document.body && document.body.hasAttribute('data-gk-baked')) return;
     document.getElementById('postLoading').style.display = 'none';
     document.getElementById('postNotFound').style.display = 'block';
     document.title = 'Lesson Not Found | Glory Kids Ministries';

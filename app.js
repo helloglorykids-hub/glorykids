@@ -16,7 +16,7 @@
     hideLoader();
   }
   // Failsafe: never let the overlay get stuck.
-  setTimeout(hideLoader, 2500);
+  setTimeout(hideLoader, 800);
 })();
 
 /* ─── SCROLL PROGRESS BAR ─────────────────────────────────────── */

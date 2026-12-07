@@ -331,6 +331,10 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
   }
 
   function showNotFound() {
+    // Baked pages already hold the real, indexable content. A failed/slow
+    // Firestore fetch (e.g. in a crawler render) must NEVER flip them to
+    // 'not found' or add noindex.
+    if (document.body && document.body.hasAttribute('data-gk-baked')) return;
     document.getElementById('pd-loading').style.display = 'none';
     document.getElementById('pd-notfound').style.display = 'block';
     document.title = 'Product Not Found | Glory Kids Ministries';
@@ -408,7 +412,7 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
     currentImageIndex = i;
     var content = document.getElementById('pd-gallery-content');
     var src = currentImages[i];
-    content.innerHTML = src ? '<img src="' + src + '" alt="" />' : '<div class="pack-ph"><span>' + galleryTitle + '</span></div>';
+    content.innerHTML = src ? '<img src="' + src + '" alt="' + String(galleryTitle).replace(/"/g, '&quot;') + ' — cover" />' : '<div class="pack-ph"><span>' + galleryTitle + '</span></div>';
     document.querySelectorAll('.pd-thumbs img').forEach(function (t, ti) {
       t.classList.toggle('is-active', ti === i);
     });
@@ -434,7 +438,7 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
     var thumbsEl = document.getElementById('pd-thumbs');
     if (currentImages.length > 1) {
       thumbsEl.innerHTML = currentImages.map(function (src, i) {
-        return '<img src="' + src + '" alt="" data-i="' + i + '" class="' + (i === 0 ? 'is-active' : '') + '" />';
+        return '<img src="' + src + '" alt="' + String(galleryTitle).replace(/"/g, '&quot;') + ' — preview ' + (i + 1) + '" data-i="' + i + '" class="' + (i === 0 ? 'is-active' : '') + '" />';
       }).join('');
       thumbsEl.querySelectorAll('img').forEach(function (img) {
         img.addEventListener('click', function () { showImage(Number(img.dataset.i)); });
@@ -487,7 +491,7 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
         var grid = document.getElementById('pd-related-grid');
         grid.innerHTML = related.map(function (r) {
           var rPrice = Number(r.priceUSD != null ? r.priceUSD : r.priceZAR || 0);
-          var cover = (r.images && r.images[0]) ? '<img src="' + r.images[0] + '" alt="" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;display:block;">' : '<div style="aspect-ratio:3/4;background:linear-gradient(140deg,#66249A,#00BFC4);"></div>';
+          var cover = (r.images && r.images[0]) ? '<img src="' + r.images[0] + '" alt="' + String(r.title || '').replace(/"/g, '&quot;') + ' — cover" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;display:block;">' : '<div style="aspect-ratio:3/4;background:linear-gradient(140deg,#66249A,#00BFC4);"></div>';
           return '<a href="/pack/' + encodeURIComponent(r.slug) + '" class="pack-card-full" style="text-decoration:none;">' +
             cover +
             '<div style="padding:1rem 1.1rem;">' +

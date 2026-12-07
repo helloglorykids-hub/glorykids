@@ -50,6 +50,10 @@ const SITEMAP_EXCLUDE = new Set([
   // here instead", which Search Console flags as a coverage issue
   'glory-kids-membership.html',
   'church-pricing.html',
+  // legacy standalone posts, 301'd to their /blog/<category>/<slug>/ equivalents in netlify.toml
+  'blog-family-devotions.html',
+  'blog-kids-engagement.html',
+  'blog-teach-child-prayer.html',
   // template, not a real page — individual posts are added from `posts` below
   'blog-post.html',
   // template, not a real page — individual packs are added from `products` below
@@ -513,6 +517,8 @@ function bakePostPage(template, post, allPosts, allProducts) {
   // page that demonstrably exists — a crawler that reads raw HTML text
   // should never see "Loading article…" or "We couldn't find that post" for
   // a real, published post.
+  html = html.replace('<body>', '<body data-gk-baked="1">');
+  html = html.replace('<meta id="metaRobotsTag" name="robots" content="" />', '<meta id="metaRobotsTag" name="robots" content="index, follow" />');
   html = setDisplayById(html, 'postLoading', 'none');
   html = setHtmlById(html, 'postLoading', 'div', '');
   html = setHtmlById(html, 'postNotFound', 'div', '');
@@ -989,7 +995,7 @@ function bakePackPage(template, prod, allProducts, allPosts) {
   if (prod.featured) badgesHtml += '<span class="pd-bestseller-badge">⭐ Bestseller</span>';
   const galleryImg = (prod.images && prod.images[0]) || '';
   const galleryHtml = galleryImg
-    ? `<img src="${esc(galleryImg)}" alt="" />`
+    ? `<img src="${esc(galleryImg)}" alt="${esc((prod.title || 'Glory Kids curriculum') + ' — cover')}" />`
     : `<div class="pack-ph"><span>${esc(prod.title || '')}</span></div>`;
 
   const ageRangeDisplay = normalizeAgeRange(prod.ageRange, prod.slug === 'preschool-bible-curriculum-15-complete-lessons-ages-3-5' ? 'Ages 3-5' : null);
@@ -1027,6 +1033,8 @@ function bakePackPage(template, prod, allProducts, allPosts) {
   // Same cleanup as bakePostPage: clear (not just hide) the loading text, and
   // the not-found state's own hardcoded <h1> — left in place, every pack page
   // would carry two H1s ("We couldn't find that pack." plus the real title).
+  html = html.replace('<body>', '<body data-gk-baked="1">');
+  html = html.replace('<meta id="metaRobotsTag" name="robots" content="" />', '<meta id="metaRobotsTag" name="robots" content="index, follow" />');
   html = setDisplayById(html, 'pd-loading', 'none');
   html = setHtmlById(html, 'pd-loading', 'div', '');
   html = setHtmlById(html, 'pd-notfound', 'div', '');
@@ -1206,7 +1214,7 @@ function packCardHtml(p) {
   const was = (p.compareAtUSD && p.compareAtUSD > price) ? `<span class="pack-price-was">${esc(money(p.compareAtUSD))}</span>` : '';
   const g = gradFor(p.title || p.id || '');
   const cover = (p.images && p.images[0])
-    ? `<img src="${esc(p.images[0])}" alt="" loading="lazy">`
+    ? `<img src="${esc(p.images[0])}" alt="${esc((p.title || 'Glory Kids curriculum') + ' — cover')}" loading="lazy">`
     : `<div class="pack-ph"><span>${esc(p.title || '')}</span></div>`;
   let badges = '';
   if (p.weeks) badges += `<span class="pack-weeks-badge">${esc(p.weeks)}</span>`;
@@ -1338,6 +1346,70 @@ function bakeFreeLessonsGrid(html, posts) {
   );
 }
 
+
+/* Blog index + shop used to ship as empty grids filled only by client-side
+   Firestore calls, so crawlers saw no links to any article/pack from them.
+   These write real, crawlable cards between markers; the page scripts replace
+   them with the interactive version once they load. */
+const BLOG_CAT_LABEL = { parents: 'For Parents', pastors: 'For Pastors', kidmin: 'For Kidmin' };
+function blogCardBaked(p) {
+  const words = String(p.bodyHtml || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+  const min = Math.max(1, Math.round(words / 200));
+  const img = p.featuredImage
+    ? `<img src="${esc(p.featuredImage)}" alt="${esc(p.title || '')}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;" />`
+    : (p.icon || '📖');
+  return `<div class="blog-card"><div class="blog-card__img">${img}</div><div class="blog-card__body">` +
+    `<div class="blog-card__meta"><span>${esc(BLOG_CAT_LABEL[p.category] || 'For Parents')}</span><span>•</span><span>${min} min</span></div>` +
+    `<h4 class="blog-card__title">${esc(p.title || '')}</h4><p class="blog-card__excerpt">${esc(p.excerpt || '')}</p>` +
+    `<a href="${esc(postPath(p))}/" class="blog-card__link">Read Article →</a></div></div>`;
+}
+function bakeBlogIndex(html, posts) {
+  const rows = posts.filter(p => p.category !== 'free_lessons' && p.slug)
+    .sort((a, b) => (b.publishAt || b.createdAt || 0) - (a.publishAt || a.createdAt || 0));
+  const sets = { all: rows, parents: rows.filter(p => p.category === 'parents'), pastors: rows.filter(p => p.category === 'pastors'), kidmin: rows.filter(p => p.category === 'kidmin') };
+  Object.keys(sets).forEach(k => {
+    if (!sets[k].length) return;
+    const re = new RegExp('(<div class="blog-grid" id="blog-grid-' + k + '">)(<!--gk:b-' + k + '-->[\\s\\S]*?<!--/gk:b-' + k + '-->)?');
+    const body = `<!--gk:b-${k}-->${sets[k].map(blogCardBaked).join('')}<!--/gk:b-${k}-->`;
+    html = html.replace(re, (m, open) => open + body);
+  });
+  // Replace the "articles on the way" placeholder once real pastor posts exist.
+  if (sets.pastors.length) html = html.replace(/<div class="blog-empty-state[^>]*>[\s\S]*?<\/p>\s*<\/div>/, '');
+  return html;
+}
+function bakeShopList(html, products) {
+  const rows = products.filter(p => p.active && p.slug);
+  if (!rows.length) return html;
+  const money = n => '$' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
+  const list = rows.map(p => {
+    const price = Number(p.priceUSD != null ? p.priceUSD : p.priceZAR || 0);
+    return `<li style="margin:0 0 1rem;"><a href="${esc('/pack/' + encodeURIComponent(p.slug) + '/')}"><strong>${esc(p.title || '')}</strong></a> — ${esc(money(price))}` +
+      (p.blurb ? `<br>${esc(p.blurb)}` : '') + '</li>';
+  }).join('');
+  const block = `<!--gk:shop-baked--><ul id="shop-baked" style="list-style:none;padding:0;max-width:820px;margin:0 auto;">${list}</ul><!--/gk:shop-baked-->`;
+  return html.replace(/(<div id="shop-loading"[^>]*>[^<]*<\/div>)(\s*<!--gk:shop-baked-->[\s\S]*?<!--\/gk:shop-baked-->)?/, (m, loading) => loading + '\n    ' + block);
+}
+
+/* Build-time SEO guard. Writes docs/seo/build-report.md every build so thin
+   or badly-titled content is flagged automatically instead of discovered in
+   Search Console months later. Never fails the deploy by itself. */
+function writeSeoReport(pages, posts, products) {
+  const wc = h => String(h || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+  const out = ['# SEO build report', '', `Generated ${new Date().toISOString()} — ${posts.length} posts, ${products.length} products.`, ''];
+  const thin = posts.map(p => ({ p, w: wc(p.bodyHtml) })).filter(x => x.w < (x.p.category === 'free_lessons' ? 1000 : 900)).sort((a, b) => a.w - b.w);
+  out.push(`## Thin content (${thin.length}) — lessons < 1000 words, blog posts < 900`, '', ...thin.map(x => `- ${x.w} words — ${x.p.category} — ${x.p.title} (${x.p.slug})`), '');
+  const longT = posts.filter(p => (p.seoTitle || p.title || '').length > 65).map(p => `- ${(p.seoTitle || p.title).length} chars — ${p.slug}: ${p.seoTitle || p.title}`);
+  out.push(`## Titles over 65 chars (${longT.length})`, '', ...longT, '');
+  const longD = posts.filter(p => (p.seoDescription || p.excerpt || '').length > 160 || !(p.seoDescription || p.excerpt)).map(p => `- ${(p.seoDescription || p.excerpt || '').length} chars — ${p.slug}`);
+  out.push(`## Meta descriptions missing or over 160 (${longD.length})`, '', ...longD, '');
+  const noImg = products.filter(p => !(p.images && p.images[0])).map(p => `- ${p.slug}`);
+  out.push(`## Products with no image (${noImg.length})`, '', ...noImg, '');
+  const noEx = posts.filter(p => !p.excerpt).map(p => `- ${p.slug}`);
+  out.push(`## Posts with no excerpt (${noEx.length})`, '', ...noEx, '');
+  try { fs.mkdirSync(path.join(DIR, 'docs', 'seo'), { recursive: true }); fs.writeFileSync(path.join(DIR, 'docs', 'seo', 'build-report.md'), out.join('\n') + '\n'); } catch (e) {}
+  console.log(`SEO report: ${thin.length} thin, ${longT.length} long titles, ${longD.length} bad descriptions, ${noImg.length} products w/o image.`);
+}
+
 (async function main() {
   let [cfg, pages, redirects, posts, products] = await Promise.all([
     getDoc('site/config'), getCol('pages'), getCol('redirects'),
@@ -1390,6 +1462,8 @@ function bakeFreeLessonsGrid(html, posts) {
     if (CONTENT_PAGE_IDS[f]) after = applyContent(after, contentDocs[CONTENT_PAGE_IDS[f]]);
     if (f === 'free-bible-lessons.html') after = bakeFreeLessonsGrid(after, livePosts);
     if (f === 'curriculum-packs.html') after = bakePacksGrid(after, products);
+    if (f === 'blog.html') after = bakeBlogIndex(after, livePosts);
+    if (f === 'shop.html') after = bakeShopList(after, products);
     if (f === 'index.html') after = bakeHomepageSchema(after);
     if (f === 'faq/index.html') after = bakeFaqPageSchema(after);
     if (after !== before) { fs.writeFileSync(full, after); changed++; }
@@ -1421,13 +1495,18 @@ function bakeFreeLessonsGrid(html, posts) {
     if (page && (page.visible === false || page.noindex)) return;
     if (/template/.test(f)) return;
     if (SITEMAP_EXCLUDE.has(f)) return;
-    urls.push(SITE_ORIGIN + '/' + urlPathFor(f));
+    // Pages that declare their own noindex (quiz/result/thank-you funnel pages)
+    // must not be advertised in the sitemap.
+    try { if (/<meta[^>]+name=["']robots["'][^>]*noindex/i.test(fs.readFileSync(path.join(DIR, f), 'utf8'))) return; } catch (e) {}
+    urls.push({ loc: SITE_ORIGIN + '/' + urlPathFor(f) });
   });
-  livePosts.forEach(p => urls.push(postUrl(p)));
-  products.filter(p => p.active && p.slug).forEach(p => urls.push(packUrl(p)));
+  const isoDay = t => { const n = Number(t); return n > 1e9 ? new Date(n < 1e12 ? n * 1000 : n).toISOString().slice(0, 10) : ''; };
+  livePosts.forEach(p => urls.push({ loc: postUrl(p), lastmod: isoDay(p.updatedAt || p.publishAt || p.createdAt) }));
+  products.filter(p => p.active && p.slug).forEach(p => urls.push({ loc: packUrl(p), lastmod: isoDay(p.updatedAt || p.createdAt) }));
   fs.writeFileSync(path.join(DIR, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    urls.map(u => `  <url><loc>${esc(u)}</loc></url>`).join('\n') + `\n</urlset>\n`);
+    urls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n') + `\n</urlset>\n`);
+  writeSeoReport(pages, livePosts, products);
 
   /* _redirects (Netlify) */
   const rlines = [];
@@ -1435,7 +1514,7 @@ function bakeFreeLessonsGrid(html, posts) {
     .forEach(r => rlines.push(`${r.from}  ${r.to}  ${r.code || 301}`));
   htmlFiles.forEach(f => {
     const page = pageByPath[f];
-    if (page && page.visible === false) rlines.push(`/${f}  /  302`);
+    if (page && page.visible === false) rlines.push(`/${f}  /  302!`);
   });
   /* Collapse Netlify's automatic extensionless duplicate: every top-level
      *.html file is ALSO served at its extension-less path with its own 200
@@ -1451,7 +1530,7 @@ function bakeFreeLessonsGrid(html, posts) {
     const page = pageByPath[f];
     if (page && (page.visible === false || page.noindex)) return;
     if (f.includes('/') || f === 'index.html' || /template/.test(f) || SITEMAP_EXCLUDE.has(f)) return;
-    rlines.push(`/${f.slice(0, -'.html'.length)}  /${f}  301`);
+    rlines.push(`/${f.slice(0, -'.html'.length)}  /${f}  301!`); // '!' = force: without it Netlify serves the extensionless shadow (pretty URLs) instead of redirecting
   });
   fs.writeFileSync(path.join(DIR, '_redirects'), rlines.join('\n') + '\n');
 
