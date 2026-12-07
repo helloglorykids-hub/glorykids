@@ -382,6 +382,25 @@ function postPath(p) {
 // this file exists to make — so every public-facing URL gets the slash;
 // postPath()/the pack slug stay bare for internal path building.
 function postUrl(p) { return SITE_ORIGIN + postPath(p) + '/'; }
+/* Shared Merchant-listings fields for every Product offer (Search Console
+   flagged these as missing, Dec 2026). Digital delivery: $0 shipping,
+   0-day handling/transit. Returns: none, matching refund-policy.html
+   (digital sales final). */
+var GK_SHIP_COUNTRIES = ['US', 'ZA', 'GB', 'CA', 'AU', 'NZ'];
+var GK_DAY0 = { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' };
+var GK_SHIPPING_DETAILS = {
+  '@type': 'OfferShippingDetails',
+  shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'USD' },
+  shippingDestination: GK_SHIP_COUNTRIES.map(function (c) { return { '@type': 'DefinedRegion', addressCountry: c }; }),
+  deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: GK_DAY0, transitTime: GK_DAY0 }
+};
+var GK_RETURN_POLICY = {
+  '@type': 'MerchantReturnPolicy',
+  applicableCountry: GK_SHIP_COUNTRIES,
+  returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+  merchantReturnLink: 'https://www.glorykidsministry.com/refund-policy.html'
+};
+
 function packUrl(prod) { return SITE_ORIGIN + '/pack/' + encodeURIComponent(prod.slug) + '/'; }
 
 /* Google Merchant Center product feed (RSS 2.0 + g: namespace) for the
@@ -1018,10 +1037,13 @@ function bakePackPage(template, prod, allProducts, allPosts) {
     name: prod.title, description: desc,
     image: (prod.images && prod.images.length) ? prod.images : [image],
     brand: { '@type': 'Brand', name: 'Glory Kids Ministries' },
+    sku: prod.slug, mpn: prod.slug,
     offers: {
       '@type': 'Offer', url, priceCurrency: 'USD',
       price: Number(prod.priceUSD != null ? prod.priceUSD : prod.priceZAR || 0),
-      availability: 'https://schema.org/InStock'
+      availability: 'https://schema.org/InStock',
+      shippingDetails: GK_SHIPPING_DETAILS,
+      hasMerchantReturnPolicy: GK_RETURN_POLICY
     }
     // No aggregateRating/review here — none of these products have real,
     // attributable review data (see Item 3's testimonials findings), and

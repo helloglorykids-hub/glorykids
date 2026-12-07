@@ -301,6 +301,24 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
 <script>
 (function () {
   var SITE_ORIGIN = 'https://www.glorykidsministry.com';
+  /* Shared Merchant-listings fields for every Product offer (Search Console
+     flagged these as missing, Dec 2026). Digital delivery: $0 shipping,
+     0-day handling/transit. Returns: none, matching refund-policy.html
+     (digital sales final). */
+  var GK_SHIP_COUNTRIES = ['US', 'ZA', 'GB', 'CA', 'AU', 'NZ'];
+  var GK_DAY0 = { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' };
+  var GK_SHIPPING_DETAILS = {
+    '@type': 'OfferShippingDetails',
+    shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'USD' },
+    shippingDestination: GK_SHIP_COUNTRIES.map(function (c) { return { '@type': 'DefinedRegion', addressCountry: c }; }),
+    deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: GK_DAY0, transitTime: GK_DAY0 }
+  };
+  var GK_RETURN_POLICY = {
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: GK_SHIP_COUNTRIES,
+    returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+    merchantReturnLink: 'https://www.glorykidsministry.com/refund-policy.html'
+  };
   var money = function (n) { return '$' + Number(n || 0).toFixed(2).replace(/\.00$/, ''); };
 
   function getSlug() {
@@ -361,12 +379,15 @@ src="https://www.facebook.com/tr?id=1155899703565548&ev=PageView&noscript=1"
       description: desc,
       image: (p.images && p.images.length) ? p.images : [image],
       brand: { '@type': 'Brand', name: 'Glory Kids Ministries' },
+      sku: p.slug, mpn: p.slug,
       offers: {
         '@type': 'Offer',
         url: url,
         priceCurrency: 'USD',
         price: Number(p.priceUSD != null ? p.priceUSD : p.priceZAR || 0),
-        availability: 'https://schema.org/InStock'
+        availability: 'https://schema.org/InStock',
+        shippingDetails: GK_SHIPPING_DETAILS,
+        hasMerchantReturnPolicy: GK_RETURN_POLICY
       }
     });
     document.getElementById('ldBreadcrumb').textContent = JSON.stringify({
