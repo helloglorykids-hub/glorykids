@@ -2447,6 +2447,22 @@
 # header instead of a soft-404 200 — the real content comes from
 # blog-post.html, which reads the slug from the URL path.
 # ─────────────────────────────────────────────────────────────
+# Slug typo fix (anxietya -> anxiety-a)
+[[redirects]]
+  from = "/blog/parents/when-your-child-has-anxietya-christian-parents-guide/"
+  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/blog/parents/when-your-child-has-anxietya-christian-parents-guide"
+  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/blog/when-your-child-has-anxietya-christian-parents-guide"
+  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
+  status = 301
+  force = true
 [[redirects]]
   from = "/free-bible-lessons/:slug"
   to = "/blog-post.html"
@@ -2709,23 +2725,6 @@
   force = true
   [redirects.query]
     slug = ":slug"
-# Slug typo fix (anxietya -> anxiety-a)
-[[redirects]]
-  from = "/blog/parents/when-your-child-has-anxietya-christian-parents-guide/"
-  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
-  status = 301
-  force = true
-[[redirects]]
-  from = "/blog/parents/when-your-child-has-anxietya-christian-parents-guide"
-  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
-  status = 301
-  force = true
-[[redirects]]
-  from = "/blog/when-your-child-has-anxietya-christian-parents-guide"
-  to = "/blog/parents/when-your-child-has-anxiety-a-christian-parents-guide/"
-  status = 301
-  force = true
-
 # Legacy standalone blog pages that duplicate newer posts — consolidate to the post.
 [[redirects]]
   from = "/blog-family-devotions.html"
