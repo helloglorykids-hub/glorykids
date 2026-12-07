@@ -465,12 +465,14 @@ function buildShoppingFeed(products) {
    non-JS fetch (or a crawler that times out before hydration) sees. */
 function bakePostPage(template, post, allPosts, allProducts) {
   const url = postUrl(post);
-  const seoTitle = (post.seoTitle || post.title) + ' | Glory Kids Ministries';
+  const seoTitle = (post.seoTitle || post.title) + ' | Glory Kids';
   const desc = post.seoDescription || post.excerpt || '';
   const image = post.featuredImage || '';
 
   let html = template;
   html = setTextById(html, 'metaTitleTag', 'title', seoTitle);
+  // LCP: start fetching the hero image during head parsing instead of after the body is parsed.
+  if (image) html = html.replace('</head>', `<link rel="preload" as="image" href="${esc(image)}" fetchpriority="high">\n</head>`);
   html = setAttrById(html, 'metaDescriptionTag', 'content', desc);
   html = setAttrById(html, 'metaKeywordsTag', 'content', post.seoKeywords || '');
   html = setAttrById(html, 'metaCanonicalTag', 'href', url);
@@ -968,7 +970,7 @@ function bakePackPage(template, prod, allProducts, allPosts) {
   // copy.metaTitle is already a complete, under-60-char title on its own
   // (keyword first) - appending " | Glory Kids Ministries" would blow past
   // 60 chars, so that suffix is only for packs with no PACK_COPY entry yet.
-  const title = copy ? copy.metaTitle : (prod.title + ' | Glory Kids Ministries');
+  const title = copy ? copy.metaTitle : (prod.title + ' | Glory Kids');
   const desc = (copy ? copy.metaDesc : null) || (prod.blurb || '').slice(0, 160) || (`Complete children's ministry resource — ${prod.title}. Instant download, ready to teach.`);
   const image = (prod.images && prod.images[0]) || (SITE_ORIGIN + '/images/glory-kids-logo.png');
   const parent = (prod.category === 'curriculum' || prod.category === 'bundle')

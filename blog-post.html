@@ -634,7 +634,7 @@
 
   function renderPost(post) {
     const baseUrl = 'https://www.glorykidsministry.com' + canonicalPathFor(post);
-    const seoTitle = (post.seoTitle || post.title) + " | Glory Kids Ministries";
+    const seoTitle = (post.seoTitle || post.title) + " | Glory Kids";
     const seoDesc = post.seoDescription || post.excerpt || '';
     const dateStr = new Date(post.publishAt || post.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const readTime = estimateReadTime(post.bodyHtml);
