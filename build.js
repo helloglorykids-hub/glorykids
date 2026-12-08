@@ -463,6 +463,29 @@ function buildShoppingFeed(products) {
    "Duplicate without user-selected canonical"). The client's loadPost() still
    runs on visit and re-renders the same markup — this only changes what a
    non-JS fetch (or a crawler that times out before hydration) sees. */
+
+/* Blog articles (not lessons): every Firebase SDK + site script used to load
+   and run before the page was interactive (~300 KB JS + an auth iframe) —
+   Lighthouse mobile ~62-68, LCP ~7s. Article text is fully baked, so those
+   scripts only power comments, sign-in UI, chat and the consent banner.
+   Rewrite them to inert <script type="text/gk-lazy"> tags and replay them in
+   the original order on the first scroll/tap/keypress (or 4s after load, so
+   crawlers and idle readers still get everything). app.js (nav menu, loader)
+   keeps loading normally. DOMContentLoaded/load listeners registered during
+   the replay fire immediately, since those events have already happened. */
+function lazyLoadArticleScripts(html) {
+  const start = html.indexOf('<script src="https://www.gstatic.com/firebasejs/');
+  const end = html.lastIndexOf('</body>');
+  if (start < 0 || end < 0) return html;
+  let tail = html.slice(start, end);
+  tail = tail.replace(/<script src="\/app\.js"><\/script>/, '<script src="/app.js" defer></script>');
+  tail = tail.replace(/<script src="([^"]+)"( defer)?><\/script>/g, (m, src) =>
+    src === '/app.js' ? m : `<script type="text/gk-lazy" data-src="${src}"></script>`);
+  tail = tail.replace(/<script>/g, '<script type="text/gk-lazy">');
+  const loader = `<script>(function(){var done=false,ev=['scroll','pointerdown','keydown','touchstart','mousemove'];function go(){if(done)return;done=true;ev.forEach(function(e){removeEventListener(e,go,{passive:true})});var L=[].slice.call(document.querySelectorAll('script[type="text/gk-lazy"]')),dA=document.addEventListener,wA=window.addEventListener;document.addEventListener=function(t,f,o){if(t==='DOMContentLoaded'){setTimeout(f,0);return}return dA.call(document,t,f,o)};window.addEventListener=function(t,f,o){if(t==='load'||t==='DOMContentLoaded'){setTimeout(f,0);return}return wA.call(window,t,f,o)};(function n(i){if(i>=L.length){document.addEventListener=dA;window.addEventListener=wA;return}var o=L[i],s=document.createElement('script');if(o.getAttribute('data-src')){s.src=o.getAttribute('data-src');s.async=false;s.onload=s.onerror=function(){n(i+1)};document.body.appendChild(s)}else{s.text=o.text;document.body.appendChild(s);n(i+1)}})(0)}ev.forEach(function(e){addEventListener(e,go,{passive:true})});if(document.readyState==='complete')setTimeout(go,4000);else addEventListener('load',function(){setTimeout(go,4000)})})();</script>\n`;
+  return html.slice(0, start) + tail + loader + html.slice(end);
+}
+
 function bakePostPage(template, post, allPosts, allProducts) {
   const url = postUrl(post);
   const seoTitle = (post.seoTitle || post.title) + ' | Glory Kids';
@@ -595,6 +618,7 @@ function bakePostPage(template, post, allPosts, allProducts) {
     }
   }
 
+  if (post.category !== 'free_lessons') html = lazyLoadArticleScripts(html);
   return html;
 }
 
