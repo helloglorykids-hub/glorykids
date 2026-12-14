@@ -126,13 +126,9 @@
           <span class="tm-badge">Original worship</span>
           <span class="tm-badge">Parent take-home</span>
         </div>
-        <!-- No live annual PayPal Plan ID yet (church_annual/church_annual_founding
-             both 503 in paypal-subscription-start.js) - this links to Contact
-             instead of a buy button that would fail. Revert to the button once
-             the real Plan ID exists. -->
         <div class="hero-ctas">
-          <a href="contact.html" class="cta-primary" style="text-decoration:none;">Contact us for annual church billing →</a>
-          <a href="#buy" class="cta-secondary">See All Options</a>
+          <button type="button" class="cta-primary" data-checkout-plan="individual_monthly" style="border:none;cursor:pointer;">Join for $29.99/month →</button>
+          <a href="#buy" class="cta-secondary">What's Included</a>
         </div>
       </div>
       <div class="tm-cover">
@@ -268,53 +264,28 @@
   <div class="container">
     <div class="pricing-hero">
       <h2 class="section-title">Get This Pack</h2>
-      <p class="section-subtitle">Choose the option that fits your ministry or family.</p>
+      <p class="section-subtitle">Teach this pack now, and get every new pack as it releases.</p>
     </div>
-    <div id="foundingBannerBuy" class="church-founding-banner" style="display:none;margin:0 auto 1.5rem;max-width:620px;text-align:center;background:linear-gradient(135deg,#FFB000,#FF4B32);color:#17191C;font-weight:800;font-size:0.9rem;padding:0.8rem 1.25rem;border-radius:999px;">
-      🔥 Founding Church rate: <strong>$399/year</strong>, locked for 2 years. First 25 churches.
-    </div>
-    <div class="pricing-cards-premium-wrapper">
-      <div class="pricing-card-premium pricing-card--highlighted-premium pricing-card--church">
-        <div class="card-badge-premium">Most Popular</div>
-        <div class="card-label-premium">Church License</div>
-        <div class="card-price-premium">
-          <span class="price-amt" id="buyChurchPrice">$499</span>
-          <span class="price-period">/year</span>
-          <span class="price-alt">or $59/month</span>
-        </div>
-        <ul class="card-features-premium">
-          <li><span class="check">✓</span>Unlimited leaders &amp; volunteers, one location</li>
-          <li><span class="check">✓</span>Every pack, original worship &amp; take-homes</li>
-        </ul>
-        <a href="contact.html" class="card-cta-premium card-cta-primary" style="text-decoration:none;text-align:center;display:block;">Contact us for annual church billing →</a>
-        <p class="card-footer-premium"><a href="church.html#pricing" style="color:inherit;">Full church pricing →</a></p>
-      </div>
-
-      <div class="pricing-card-premium pricing-card--secondary">
-        <div class="card-label-premium">Individual Membership</div>
+    <div class="pricing-cards-premium-wrapper" style="min-height:0;max-width:440px;">
+      <div class="pricing-card-premium pricing-card--highlighted-premium">
+        <div class="card-badge-premium">Every Pack Included</div>
+        <div class="card-label-premium">Glory Kids Membership</div>
         <div class="card-price-premium">
           <span class="price-amt">$29.99</span>
           <span class="price-period">/month</span>
         </div>
         <ul class="card-features-premium">
+          <li><span class="check">✓</span>This Christmas pack, plus every new monthly pack</li>
+          <li><span class="check">✓</span>Original worship &amp; parent take-homes</li>
           <li><span class="check">✓</span>Licensed for 1 teacher/classroom</li>
-          <li><span class="check">✓</span>Every pack, original worship &amp; take-homes</li>
         </ul>
-        <button type="button" class="card-cta-premium card-cta-secondary" data-checkout-plan="individual_monthly" style="border:none;cursor:pointer;width:100%;">Join as an Individual</button>
+        <button type="button" class="card-cta-premium card-cta-primary" data-checkout-plan="individual_monthly" style="border:none;cursor:pointer;width:100%;">Join for $29.99/month →</button>
         <p class="card-footer-premium">Cancel anytime.</p>
       </div>
-
-      <div class="pricing-card-premium pricing-card--teaser-premium">
-        <div class="card-label-premium">Single Pack</div>
-        <div class="card-price-premium">
-          <span class="price-amt">$59</span>
-          <span class="price-period">one-time</span>
-        </div>
-        <p class="card-desc-premium">Licensed for one teacher/classroom — this pack only.</p>
-        <a href="curriculum-packs.html" class="card-cta-premium card-cta-secondary">Buy This Pack →</a>
-        <p class="card-footer-premium">One-time purchase, instant download.</p>
-      </div>
     </div>
+    <p style="text-align:center;margin:1.5rem auto 0;font-size:0.95rem;opacity:0.8;">
+      Leading a whole church team? <a href="church.html" style="color:inherit;">See church options →</a>
+    </p>
   </div>
 </section>
 
@@ -360,7 +331,7 @@
   <div class="container gk-center">
     <h2 class="gk-h2 gk-h2--white">Ready to Teach This Month?</h2>
     <div class="gk-final-cta__buttons">
-      <a href="contact.html" class="gk-btn gk-btn--cta gk-btn--lg" style="text-decoration:none;">Contact us for annual church billing →</a>
+      <button type="button" class="gk-btn gk-btn--cta gk-btn--lg" data-checkout-plan="individual_monthly" style="border:none;cursor:pointer;">Join for $29.99/month →</button>
       <a href="free-bible-lessons.html" class="gk-btn gk-btn--outline-white gk-btn--lg">Start With 35 Free Lessons</a>
     </div>
   </div>
@@ -436,21 +407,6 @@
       if (pack && pack.samplePdfUrl) {
         document.getElementById('tmSampleSection').style.display = '';
       }
-      var founding = window.GK_PRICING.isFoundingActive();
-      var price = window.GK_PRICING.churchAnnualDisplayUsd();
-      ['foundingBannerBuy'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.style.display = founding ? 'block' : 'none';
-      });
-      var priceEl = document.getElementById('buyChurchPrice');
-      if (priceEl) priceEl.textContent = '$' + price;
-      // buyChurchCta and the other church_annual CTAs on this page are now
-      // plain links to Contact (no live annual PayPal Plan ID yet) - nothing
-      // left here to set a checkout plan on. Restore this block once the
-      // real Plan IDs exist and the buttons come back.
-      document.querySelectorAll('[data-checkout-plan="church_annual"]').forEach(function (el) {
-        if (founding) el.setAttribute('data-checkout-plan', 'church_annual_founding');
-      });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
     else setup();
