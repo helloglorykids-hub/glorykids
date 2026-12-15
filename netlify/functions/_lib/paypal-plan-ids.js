@@ -18,9 +18,19 @@
 // pricing (tier 1: qty 1 @ $59; tier 2: qty 2+ @ $20/unit) so the total
 // comes out to $59/$79/$99/$119/$139 for 1-5 locations, scaling the same
 // way beyond that. Old $79-tier plan ID retired 2026-10-08.
+const MONTHLY = 'P-5HJ38241B3561884DNKUWMCA';
+const CHURCH = 'P-1SD13426PP891502SNLD2S3Q';
+
+// Every plan key paypal-subscription-start.js accepts MUST have an entry
+// here, aliases included: paypal-subscription-confirm.js looks up the
+// expected PayPal plan by the subscription's planKey, and a missing alias
+// made every paid "individual_monthly" checkout (this-month.html) fail
+// confirmation and sit at status:'pending' (fixed 2026-12-15).
 module.exports = {
-  monthly: 'P-5HJ38241B3561884DNKUWMCA',
-  church: 'P-1SD13426PP891502SNLD2S3Q',
+  monthly: MONTHLY,
+  individual_monthly: MONTHLY,
+  church: CHURCH,
+  church_monthly: CHURCH,
 
   // Church ANNUAL billing (incl. the limited-time Founding rate) — added for
   // the $499/yr church license + $399/yr founding offer. These Plan IDs

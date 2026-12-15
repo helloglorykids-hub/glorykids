@@ -3509,10 +3509,10 @@ async function renderSubscriptions() {
       <td>${nameCell}<div class="post-row__meta">${esc(s.email || '')}${s.orgName ? ' · ' + esc(s.orgName) : ''}</div></td>
       <td>${esc(s.planKey || '—')}<div class="post-row__meta">${esc(s.frequency || '')}</div></td>
       <td>R${Number(s.priceZAR || 0).toFixed(2)}</td>
-      <td><span class="badge badge--${s.status === 'active' ? 'active' : (s.status === 'cancelled' ? 'cancelled' : 'paused')}">${esc(s.status || '')}</span>${pendingDays != null ? `<div class="post-row__meta">stuck ${pendingDays === 0 ? 'today' : pendingDays + 'd ago'}</div>` : ''}${s.ppRealStatus && s.ppRealStatus !== 'ACTIVE' && (s.status === 'active' || s.status === 'past_due') ? `<div class="post-row__meta" style="color:var(--rose);font-weight:700;">⚠️ PayPal says ${esc(s.ppRealStatus)}</div>` : ''}</td>
+      <td><span class="badge badge--${s.status === 'active' ? 'active' : (s.status === 'cancelled' ? 'cancelled' : 'paused')}">${s.status === 'pending' ? 'not paid' : esc(s.status || '')}</span>${pendingDays != null ? `<div class="post-row__meta">checkout not finished · ${pendingDays === 0 ? 'today' : pendingDays + 'd ago'}</div>` : ''}${s.ppRealStatus && s.ppRealStatus !== 'ACTIVE' && (s.status === 'active' || s.status === 'past_due') ? `<div class="post-row__meta" style="color:var(--rose);font-weight:700;">⚠️ PayPal says ${esc(s.ppRealStatus)}</div>` : ''}</td>
       <td>${provider}</td>
       <td>${s.lastPaymentAt ? new Date(s.lastPaymentAt).toLocaleDateString() : '—'}</td>
-      <td style="text-align:right;">${s.status === 'pending' ? `<button class="row-btn row-btn--primary" onclick="adminActivateSub('${s.id}')">Activate</button>` : ''}${(s.status === 'active' || s.status === 'past_due') && (s.pfToken || s.ppSubscriptionId) ? `<button class="row-btn row-btn--danger" onclick="adminCancelSub('${s.id}')">Cancel</button>` : ''}</td>
+      <td style="text-align:right;">${s.status === 'pending' ? `<button class="row-btn" onclick="adminActivateSub('${s.id}')" title="Only if this person paid on PayPal and still has no access">Link payment</button>` : ''}${(s.status === 'active' || s.status === 'past_due') && (s.pfToken || s.ppSubscriptionId) ? `<button class="row-btn row-btn--danger" onclick="adminCancelSub('${s.id}')">Cancel</button>` : ''}</td>
     </tr>`;
   }).join('') : '<tr><td colspan="7" class="empty-state">No subscriptions yet.</td></tr>';
 
@@ -3561,17 +3561,29 @@ async function checkSubsAgainstPaypal() {
 }
 
 async function adminActivateSub(id) {
-  const ppSubscriptionId = prompt('Stuck-checkout fix: this grants membership access immediately, as if PayPal had confirmed it.\n\nOptional — paste the PayPal subscription ID (starts with "I-") to link this record to the real payment. Leave blank to activate without linking one.', '') || '';
-  if (!confirm('Activate this membership now? The member gets instant access.')) return;
+  // "Pending" usually means they clicked Join and never paid — PayPal
+  // payments activate members automatically. This is only for the rare
+  // case where someone DID pay but the site never heard about it. The
+  // server checks the PayPal ID with PayPal before granting anything.
+  const ppSubscriptionId = (prompt(
+    'Only use this if this person actually PAID on PayPal and still has no access.\n\n' +
+    'Paste their PayPal subscription ID (starts with "I-", found in PayPal → Subscriptions or on their payment). ' +
+    'We check it with PayPal before giving access.\n\n' +
+    'Leave blank only to give FREE access with no payment (e.g. a gifted membership).', '') || '').trim();
+  let comp = false;
+  if (!ppSubscriptionId) {
+    if (!confirm('No PayPal ID entered.\n\nThis gives this person FREE membership with NO payment. Are you sure?')) return;
+    comp = true;
+  }
   try {
     const idToken = await auth.currentUser.getIdToken();
     const res = await fetch('/api/admin-activate-subscription', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idToken },
-      body: JSON.stringify({ subId: id, ppSubscriptionId: ppSubscriptionId.trim() || undefined })
+      body: JSON.stringify({ subId: id, ppSubscriptionId: ppSubscriptionId || undefined, comp })
     });
     const d = await res.json();
-    alert(res.ok ? 'Activated — the member now has access.' : (d.error || 'Could not activate.'));
+    alert(res.ok ? (comp ? 'Free membership given — the member now has access.' : 'Payment verified with PayPal — the member now has access.') : (d.error || 'Could not activate.'));
     renderSubscriptions();
     renderOverview();
   } catch (e) { alert(e.message); }

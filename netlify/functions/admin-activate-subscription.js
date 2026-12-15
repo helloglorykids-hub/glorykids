@@ -16,6 +16,8 @@
 'use strict';
 const { admin, db, configured } = require('./_lib/firebase');
 const { activateSubscription } = require('./_lib/paypal-fulfill');
+const { api } = require('./_lib/paypal');
+const EXPECTED_PP_PLAN_ID = require('./_lib/paypal-plan-ids');
 const { json, parseBody } = require('./_lib/http');
 
 exports.handler = async (event) => {
@@ -38,18 +40,40 @@ exports.handler = async (event) => {
 
   const { json: body } = parseBody(event);
   const subId = body && body.subId;
-  const ppSubscriptionId = body && body.ppSubscriptionId;
+  const ppSubscriptionId = body && body.ppSubscriptionId ? String(body.ppSubscriptionId).trim() : '';
+  const comp = body && body.comp === true;
   if (!subId) return json(400, { error: 'Missing subId.' });
+  // Without a PayPal ID this is a free (comped) membership — the admin UI
+  // asks for explicit confirmation of that. Never activate silently.
+  if (!ppSubscriptionId && !comp) return json(400, { error: 'Paste the PayPal subscription ID (starts with "I-"), or confirm a free membership.' });
 
   const subRef = db.collection('subscriptions').doc(String(subId));
   const subSnap = await subRef.get();
   if (!subSnap.exists) return json(404, { error: 'Subscription not found.' });
+  const sub = subSnap.data();
 
+  let amountUSD;
   if (ppSubscriptionId) {
-    await subRef.set({ ppSubscriptionId: String(ppSubscriptionId) }, { merge: true });
+    // Verify with PayPal before granting access: the ID must exist, be
+    // ACTIVE, and be for the plan this checkout was started on.
+    const { ok, data: ppSub } = await api('GET', `/v1/billing/subscriptions/${encodeURIComponent(ppSubscriptionId)}`);
+    if (!ok) return json(400, { error: 'PayPal has no subscription with that ID — check it and try again.' });
+    if (ppSub.status !== 'ACTIVE') return json(400, { error: `PayPal says this subscription is ${ppSub.status}, not ACTIVE — no payment to link.` });
+    const expectedPlanId = EXPECTED_PP_PLAN_ID[sub.planKey];
+    if (expectedPlanId && ppSub.plan_id !== expectedPlanId) return json(400, { error: 'That PayPal subscription is for a different plan.' });
+    if (ppSub.custom_id && ppSub.custom_id !== String(subId)) {
+      // Paid through another of this member's checkout attempts — that
+      // record is the one to activate (the webhook normally does it).
+      return json(400, { error: 'That PayPal payment belongs to a different checkout record (' + ppSub.custom_id + '). Activate that row instead.' });
+    }
+    const lastPayment = ppSub.billing_info && ppSub.billing_info.last_payment;
+    amountUSD = lastPayment && lastPayment.amount ? Number(lastPayment.amount.value) : undefined;
+    await subRef.set({ ppSubscriptionId, ppPlanId: ppSub.plan_id || null }, { merge: true });
+  } else {
+    await subRef.set({ comped: true, compedBy: adminUid, compedAt: Date.now() }, { merge: true });
   }
 
-  const result = await activateSubscription({ subId, ppEventId: 'manual:' + adminUid + ':' + Date.now() });
+  const result = await activateSubscription({ subId, ppEventId: 'manual:' + adminUid + ':' + Date.now(), amountUSD });
   if (!result.ok) return json(500, { error: result.reason || 'Activation failed.' });
 
   return json(200, { ok: true });

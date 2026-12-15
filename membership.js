@@ -204,20 +204,30 @@
         },
         onApprove: function (data) {
           body().innerHTML = '<h3>Confirming your payment…</h3><p>One moment — almost done.</p>';
-          fetch('/api/paypal-subscription-confirm', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idToken },
-            body: JSON.stringify({ subId: subId, ppSubscriptionId: data.subscriptionID })
-          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-            .then(function (res2) {
-              if (res2.ok && res2.d.ok) {
-                location.href = 'dashboard.html?welcome=member';
-              } else {
-                body().innerHTML = '<h3>Almost there</h3><p>Your payment is processing — this can take a minute. Check your <a href="dashboard.html">dashboard</a> shortly; if it hasn’t unlocked in a few minutes, contact us and we’ll sort it out.</p>';
-              }
-            }).catch(function () {
-              body().innerHTML = '<h3>Almost there</h3><p>Your payment is processing — check your <a href="dashboard.html">dashboard</a> shortly.</p>';
-            });
+          // PayPal often reports a just-approved subscription as APPROVED for
+          // a few seconds before it turns ACTIVE (202 from confirm), so retry
+          // for ~30s before falling back to the "processing" message. The
+          // PayPal webhook still activates it later if this window passes.
+          var attempts = 0;
+          function confirmOnce() {
+            attempts++;
+            return user.getIdToken().then(function (tok) {
+              return fetch('/api/paypal-subscription-confirm', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+                body: JSON.stringify({ subId: subId, ppSubscriptionId: data.subscriptionID })
+              });
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
+              .catch(function () { return { ok: false, status: 0, d: {} }; })
+              .then(function (res2) {
+                if (res2.ok && res2.d.ok) { location.href = 'dashboard.html?welcome=member'; return; }
+                var retryable = res2.status === 202 || res2.status === 502 || res2.status === 0 || res2.status >= 500;
+                if (retryable && attempts < 10) { return new Promise(function (r) { setTimeout(r, 3000); }).then(confirmOnce); }
+                body().innerHTML = '<h3>Almost there</h3><p>Your payment went through and your membership is being switched on — this can take a few minutes. Check your <a href="dashboard.html">dashboard</a> shortly. If it hasn’t unlocked within 15 minutes, email <a href="mailto:hello.glorykids@gmail.com">hello.glorykids@gmail.com</a> with your PayPal receipt and we’ll sort it out right away.</p>';
+                console.error('membership confirm failed', res2.status, res2.d, 'subscription', data.subscriptionID);
+              });
+          }
+          confirmOnce();
         },
         onError: function (err) {
           console.error('PayPal button error', err);
