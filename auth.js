@@ -37,11 +37,22 @@ onFirebaseReady(() => {
     // Redirect away from login/signup if already signed in
     const isAuthPage = document.body.dataset.authPage === 'true';
     if (isAuthPage && user) {
-      const params = new URLSearchParams(window.location.search);
-      window.location.href = params.get('redirect') || 'dashboard.html';
+      window.location.href = postAuthRedirect();
     }
   });
 });
+
+/* Where to go after signing in/up. Only same-site paths are honoured, so a
+   crafted ?redirect=https://evil.example link can't bounce people off-site. */
+function postAuthRedirect() {
+  const r = new URLSearchParams(window.location.search).get('redirect');
+  if (!r) return 'dashboard.html';
+  try {
+    const u = new URL(r, window.location.href);
+    if (u.origin === window.location.origin) return u.pathname + u.search + u.hash;
+  } catch (e) {}
+  return 'dashboard.html';
+}
 
 /* ─── UPDATE NAV BASED ON AUTH STATE ───────────────────────── */
 // The homepage has its own on-page pricing section (#pricing-premium) —
@@ -140,13 +151,21 @@ function friendlyError(code) {
   const map = {
     'auth/user-not-found':        'No account found with that email address.',
     'auth/wrong-password':        'Incorrect password. Please try again.',
-    'auth/email-already-in-use':  'An account with this email already exists.',
+    'auth/email-already-in-use':  'An account with this email already exists. Sign in instead, or use "Forgot password?" on the sign-in page to reset it.',
     'auth/invalid-email':         'Please enter a valid email address.',
     'auth/weak-password':         'Password must be at least 6 characters.',
     'auth/popup-closed-by-user':  'Google sign-in was cancelled.',
     'auth/network-request-failed':'Network error. Please check your connection.',
     'auth/too-many-requests':     'Too many attempts. Please try again later.',
     'auth/invalid-credential':    'Invalid email or password. Please try again.',
+    'auth/invalid-login-credentials': 'Invalid email or password. Please try again.',
+    'auth/missing-password':      'Please enter your password.',
+    'auth/user-disabled':         'This account has been disabled. Please contact us for help.',
+    'auth/popup-blocked':         'Your browser blocked the Google sign-in window. Please allow pop-ups and try again.',
+    'auth/cancelled-popup-request': 'Google sign-in was cancelled.',
+    'auth/operation-not-allowed': 'This sign-in method is not available right now. Please use email and password.',
+    'auth/expired-action-code':   'This reset link has expired. Please request a new one.',
+    'auth/invalid-action-code':   'This reset link is invalid or was already used. Please request a new one.',
   };
   return map[code] || 'Something went wrong. Please try again.';
 }
@@ -212,11 +231,14 @@ async function handleSignup(e) {
 
   try {
     const cred = await auth.createUserWithEmailAndPassword(email, password);
-    await cred.user.updateProfile({ displayName: name });
-    await GK.ensureUserRecord(cred.user, { displayName: name });
-    // Trigger state change manually since profile update doesn't fire it
-    const params = new URLSearchParams(window.location.search);
-    window.location.href = params.get('redirect') || 'dashboard.html';
+    // The account exists from this point on. Name + profile record are
+    // best-effort: if either hiccups, still send them in (dashboard.html
+    // re-runs ensureUserRecord) rather than show an error for an account
+    // that was actually created, which made people try to sign up again
+    // and hit "email already in use".
+    try { await cred.user.updateProfile({ displayName: name }); } catch (e) { console.warn('updateProfile failed', e); }
+    try { await GK.ensureUserRecord(cred.user, { displayName: name }); } catch (e) { console.warn('ensureUserRecord failed', e); }
+    window.location.href = postAuthRedirect();
   } catch (err) {
     setLoading('signup-btn', false);
     showAuthError('signup-error', friendlyError(err.code));
@@ -224,19 +246,28 @@ async function handleSignup(e) {
 }
 
 /* ─── GOOGLE SIGN IN ─────────────────────────────────────────── */
-// Redirect-based rather than a popup: signInWithPopup gets silently
-// blocked by browser/extension popup blockers with no visible error,
-// which looked like "the button does nothing." A redirect can't be
-// popup-blocked — it navigates the whole page to Google and back.
-// Completion (creating the user record, first-time free-lesson signup,
-// and getting them off the login/signup page) happens in
-// completeGoogleRedirect() below, once the page reloads after Google.
+// Popup first, redirect only as a fallback. Redirect sign-in alone broke on
+// Safari (all iPhones) and Firefox: the site lives on glorykidsministry.com
+// but Firebase's auth handler is on firebaseapp.com, and those browsers
+// block the cross-site storage the redirect round-trip relies on. People
+// came back from Google still signed out. A popup started straight from
+// the button click isn't popup-blocked; if a browser blocks it anyway
+// (auth/popup-blocked), fall back to the redirect, which still works in
+// Chrome/Edge.
 async function signInWithGoogle() {
   clearAuthError('login-error');
   clearAuthError('signup-error');
   try {
-    await auth.signInWithRedirect(googleProvider);
+    const result = await auth.signInWithPopup(googleProvider);
+    if (result && result.user) {
+      try { await GK.ensureUserRecord(result.user); } catch (e) { console.warn('ensureUserRecord failed', e); }
+      window.location.href = postAuthRedirect();
+    }
   } catch (err) {
+    if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+      try { await auth.signInWithRedirect(googleProvider); return; } catch (e) { err = e; }
+    }
+    if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
     showAuthError('login-error', friendlyError(err.code));
     showAuthError('signup-error', friendlyError(err.code));
   }
@@ -255,39 +286,125 @@ async function completeGoogleRedirect() {
     return;
   }
   if (!result || !result.user) return;
-  await GK.ensureUserRecord(result.user);
+  try { await GK.ensureUserRecord(result.user); } catch (e) { console.warn('ensureUserRecord failed', e); }
   // Navigation off login.html/signup.html is handled by the
   // onAuthStateChanged "isAuthPage && user" redirect below — no need to
   // duplicate it here.
 }
 
-/* ─── PASSWORD RESET ─────────────────────────────────────────── */
+/* ─── PASSWORD RESET (request) ──────────────────────────────── */
+// Asks our own /api/password-reset to email the link (sent from the Glory
+// Kids Gmail address, so it actually reaches inboxes). If the server can't
+// send for any reason, fall back to Firebase's built-in reset email so a
+// reset is never blocked.
+//
+// No account enumeration: apart from a malformed address or rate limiting,
+// every outcome shows the same "check your email" screen, so the form
+// never reveals whether an address has an account.
 async function handlePasswordReset(e) {
   e.preventDefault();
   clearAuthError('reset-error');
   const email = document.getElementById('reset-email').value.trim();
+  const hp = document.getElementById('reset-hp');
   const btn = document.getElementById('reset-btn');
-  btn.dataset.original = btn.innerHTML;
+  if (!btn.dataset.original) btn.dataset.original = btn.innerHTML;
   setLoading('reset-btn', true, 'Sending...');
+
+  let handled = false;
   try {
-    await auth.sendPasswordResetEmail(email);
-    document.getElementById('reset-form').style.display  = 'none';
-    document.getElementById('reset-success').style.display = 'block';
-  } catch (err) {
-    // Security audit finding: auth/user-not-found used to show
-    // "No account found with that email address" here, which lets anyone
-    // test any address against this form and learn whether it has a Glory
-    // Kids account. Only a genuinely malformed email gets its own message
-    // now; every other case (including "no such account") shows the same
-    // success screen a real account would get, so the response never
-    // reveals whether the address is registered.
-    if (err.code === 'auth/invalid-email') {
+    const res = await fetch('/api/password-reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, _hp: hp ? hp.value : '' })
+    });
+    if (res.ok) handled = true;
+    else if (res.status === 400 || res.status === 429) {
       setLoading('reset-btn', false);
-      showAuthError('reset-error', friendlyError(err.code));
+      showAuthError('reset-error', friendlyError(res.status === 400 ? 'auth/invalid-email' : 'auth/too-many-requests'));
       return;
     }
-    document.getElementById('reset-form').style.display  = 'none';
-    document.getElementById('reset-success').style.display = 'block';
+  } catch (err) { /* network / function unavailable: fall back below */ }
+
+  if (!handled) {
+    try {
+      await auth.sendPasswordResetEmail(email);
+    } catch (err) {
+      if (err.code === 'auth/invalid-email' || err.code === 'auth/too-many-requests' || err.code === 'auth/network-request-failed') {
+        setLoading('reset-btn', false);
+        showAuthError('reset-error', friendlyError(err.code));
+        return;
+      }
+      // anything else (incl. user-not-found): same success screen, see above
+    }
+  }
+
+  setLoading('reset-btn', false);
+  const shown = document.getElementById('reset-sent-to');
+  if (shown) shown.textContent = email;
+  const sender = document.getElementById('reset-sender');
+  if (sender) sender.textContent = handled ? 'hello.glorykids@gmail.com' : 'noreply@glorykidsministries-3d279.firebaseapp.com';
+  document.getElementById('reset-form').style.display  = 'none';
+  document.getElementById('reset-success').style.display = 'block';
+}
+
+function resetTryAgain() {
+  document.getElementById('reset-success').style.display = 'none';
+  document.getElementById('reset-form').style.display = 'block';
+  setLoading('reset-btn', false);
+  const input = document.getElementById('reset-email');
+  if (input) input.focus();
+}
+
+/* ─── PASSWORD RESET (choose new password) — reset-password.html ── */
+let _resetCode = null;
+let _resetEmail = '';
+
+async function initResetPasswordPage() {
+  const show = id => ['rp-loading', 'rp-form', 'rp-invalid', 'rp-done']
+    .forEach(x => { const el = document.getElementById(x); if (el) el.style.display = x === id ? 'block' : 'none'; });
+  _resetCode = new URLSearchParams(window.location.search).get('oobCode');
+  if (!_resetCode) return show('rp-invalid');
+  try {
+    _resetEmail = await auth.verifyPasswordResetCode(_resetCode);
+    document.getElementById('rp-email').textContent = _resetEmail;
+    document.getElementById('rp-username').value = _resetEmail;
+    show('rp-form');
+    document.getElementById('rp-password').focus();
+  } catch (err) {
+    show('rp-invalid');
+  }
+}
+
+async function handleNewPassword(e) {
+  e.preventDefault();
+  clearAuthError('rp-error');
+  const pw = document.getElementById('rp-password').value;
+  const confirm = document.getElementById('rp-confirm').value;
+  if (pw.length < 6) return showAuthError('rp-error', 'Password must be at least 6 characters.');
+  if (pw !== confirm) return showAuthError('rp-error', 'Passwords do not match.');
+
+  setLoading('rp-btn', true, 'Saving...');
+  try {
+    await auth.confirmPasswordReset(_resetCode, pw);
+  } catch (err) {
+    setLoading('rp-btn', false);
+    if (err.code === 'auth/expired-action-code' || err.code === 'auth/invalid-action-code') {
+      document.getElementById('rp-form').style.display = 'none';
+      document.getElementById('rp-invalid').style.display = 'block';
+      return;
+    }
+    return showAuthError('rp-error', friendlyError(err.code));
+  }
+
+  document.getElementById('rp-form').style.display = 'none';
+  document.getElementById('rp-done').style.display = 'block';
+  try {
+    await auth.signInWithEmailAndPassword(_resetEmail, pw);
+    document.getElementById('rp-done-msg').textContent = 'You\'re signed in. Taking you to your library…';
+    document.getElementById('rp-done-btn').style.display = 'none';
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+  } catch (err) {
+    document.getElementById('rp-done-msg').textContent = 'You can now sign in with your new password.';
   }
 }
 

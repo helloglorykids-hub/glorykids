@@ -37,6 +37,7 @@ const SITEMAP_EXCLUDE = new Set([
   'login.html',
   'signup.html',
   'forgot-password.html',
+  'reset-password.html',
   'dashboard.html',
   'shop-thankyou.html',
   'glory-kids-membership-preview.html',

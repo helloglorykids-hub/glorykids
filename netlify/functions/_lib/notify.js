@@ -60,4 +60,23 @@ async function sendMail({ to, subject, html, text }) {
   }
 }
 
-module.exports = { notifyAdmin, sendMail };
+/* Same as sendMail, but tells the caller whether it actually went out
+   (true/false) instead of swallowing the outcome — for flows like password
+   reset that must fall back to another sender when Gmail isn't available. */
+async function trySendMail({ to, subject, html, text, fromName }) {
+  try {
+    const t = getTransporter();
+    if (!t) {
+      console.error('trySendMail: GMAIL_USER/GMAIL_APP_PASSWORD not set');
+      return false;
+    }
+    const from = fromName ? { name: fromName, address: GMAIL_USER } : GMAIL_USER;
+    await t.sendMail({ from, to, replyTo: GMAIL_USER, subject, html, text });
+    return true;
+  } catch (e) {
+    console.error('trySendMail failed:', e && e.message);
+    return false;
+  }
+}
+
+module.exports = { notifyAdmin, sendMail, trySendMail };
