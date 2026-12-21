@@ -157,6 +157,21 @@ const OLD_DOMAIN_MAP = {
   "/shop": "https://www.glorykidsministry.com/shop.html",
   "/terms-of-use": "https://www.glorykidsministry.com/terms-of-use.html",
   "/this-month": "https://www.glorykidsministry.com/this-month.html",
+  // Zero-click Squarespace hubs/pages from old-pages.csv, mapped so none fall through to a 404.
+  "/bible-activities-for-kids": "https://www.glorykidsministry.com/free-bible-lessons.html",
+  "/bible-lessons-by-age": "https://www.glorykidsministry.com/free-bible-lessons.html",
+  "/freelessons": "https://www.glorykidsministry.com/free-bible-lessons.html",
+  "/kids-bible-lessons": "https://www.glorykidsministry.com/free-bible-lessons.html",
+  "/library": "https://www.glorykidsministry.com/free-bible-lessons.html",
+  "/home": "https://www.glorykidsministry.com/",
+  "/store": "https://www.glorykidsministry.com/shop.html",
+  "/christian-parenting-blogs": "https://www.glorykidsministry.com/blog.html",
+  "/christian-parenting-blogs/teach-child-prayer": "https://www.glorykidsministry.com/blog/parents/how-to-teach-your-child-about-prayer/",
+  "/free-bible-lessons/kids-ministry-lesson-on-prayer-teaching-children-the-lords-prayer": "https://www.glorykidsministry.com/free-bible-lessons/the-lords-prayer-learning-how-to-pray-kids-bible-lesson/",
+  "/free-bible-lessons/the-good-samaritan": "https://www.glorykidsministry.com/free-bible-lessons/the-good-samaritan-teaching-kids-to-love-like-jesus-kids-bible-lesson-luke-103037/",
+  "/free-bible-lessons/fruits-of-evangelism-teaching-kids-to-share-gods-love-matthew-93738": "https://www.glorykidsministry.com/free-bible-lessons/fruits-of-evangelism-teaching-kids-to-share-gods-love-matthew-93738/",
+  "/kids-bible-lessons/harvest-time-gathering-gods-goodness": "https://www.glorykidsministry.com/free-bible-lessons/harvest-time-gods-harvest-is-ready-kids-bible-lesson-matthew-93738/",
+  "/store/p/free-thanksgiving-kids-bible-craft-thankful-garland": "https://www.glorykidsministry.com/free-bible-lessons/thanks-giving-bible-lesson-on-gratitude-and-generosity-for-kids/",
 };
 
 export default async (request, context) => {
