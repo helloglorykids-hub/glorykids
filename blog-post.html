@@ -246,7 +246,7 @@
             <h2 class="text-white font-bold text-xl mb-2">Ready to put this into practice?</h2>
             <p class="text-slate-300 text-sm mb-5">Get 10 free, ready-to-teach Bible lessons — no credit card required.</p>
             <a href="/free-bible-lessons.html" class="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors">
-              Browse Free Lessons →
+              Browse Free Bible Lessons for Kids →
             </a>
           </div>
 
@@ -659,7 +659,7 @@
     document.getElementById('postBreadcrumbTitle').textContent = post.title;
     const sectionLink = document.getElementById('postSectionLink');
     if (post.category === 'free_lessons') {
-      sectionLink.textContent = 'Free Lessons';
+      sectionLink.textContent = 'Free Bible Lessons for Kids';
       sectionLink.href = '/free-bible-lessons.html';
     } else if (BLOG_CATEGORIES.indexOf(post.category) !== -1) {
       sectionLink.textContent = CATEGORY_LABELS[post.category];
@@ -681,7 +681,9 @@
       : (post.icon || '📖');
 
     const contentEl = document.getElementById('postContent');
-    contentEl.innerHTML = post.bodyHtml || '';
+    contentEl.innerHTML = (post.bodyHtml || '') + (post.category === 'free_lessons'
+      ? '<p class="gk-lesson-hub-link" style="margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12);">Looking for more? Browse all our <a href="/free-bible-lessons.html">free Bible lessons for kids</a>, or find lessons by age: <a href="/preschool-sunday-school-lessons.html">preschool (3–5)</a>, <a href="/sunday-school-lessons-for-ages-6-9.html">ages 6–9</a> and <a href="/sunday-school-lessons-for-preteens.html">preteens (10–13)</a>.</p>'
+      : '');
 
     const isLesson = post.category === 'free_lessons';
     // Every free_lessons post unlocks the same way now: a free account, no
@@ -853,7 +855,7 @@
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.glorykidsministry.com/index.html' },
         post.category === 'free_lessons'
-          ? { '@type': 'ListItem', position: 2, name: 'Free Lessons', item: 'https://www.glorykidsministry.com/free-bible-lessons.html' }
+          ? { '@type': 'ListItem', position: 2, name: 'Free Bible Lessons for Kids', item: 'https://www.glorykidsministry.com/free-bible-lessons.html' }
           : { '@type': 'ListItem', position: 2, name: CATEGORY_LABELS[post.category] || 'Blog', item: 'https://www.glorykidsministry.com/blog.html' },
         { '@type': 'ListItem', position: 3, name: post.title, item: baseUrl }
       ]

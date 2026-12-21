@@ -70,10 +70,15 @@ const GENERATED_DETAIL_PAGE = /^(free-bible-lessons|blog\/(parents|pastors|kidmi
 /* Directories never walked for HTML files (build tooling, VCS, dependencies). */
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.netlify', 'functions', '.claude']);
 
+// Closing internal link on every free lesson (anchor = the hub's target query).
+// Keep in sync with blog-post.html renderPost().
+const LESSON_HUB_LINK_HTML = '<p class="gk-lesson-hub-link" style="margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12);">Looking for more? Browse all our <a href="/free-bible-lessons.html">free Bible lessons for kids</a>, or find lessons by age: <a href="/preschool-sunday-school-lessons.html">preschool (3–5)</a>, <a href="/sunday-school-lessons-for-ages-6-9.html">ages 6–9</a> and <a href="/sunday-school-lessons-for-preteens.html">preteens (10–13)</a>.</p>';
+
 /* Recursively collect every *.html file under `dir`, returning paths relative
    to the project root with forward slashes (e.g. "faq/index.html"). Runs at
    any depth so pages that live in subfolders (free-bible-lessons/<slug>/,
    faq/) get the same baked-in SEO as the top-level pages. */
+
 function listHtmlFiles(dir, base) {
   base = base || '';
   let out = [];
@@ -513,7 +518,7 @@ function bakePostPage(template, post, allPosts, allProducts) {
   const dateStr = new Date(post.publishAt || post.createdAt || Date.now())
     .toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const isFreeLesson = post.category === 'free_lessons';
-  const sectionLabel = isFreeLesson ? 'Free Lessons' : (CATEGORY_LABELS[post.category] || 'Blog');
+  const sectionLabel = isFreeLesson ? 'Free Bible Lessons for Kids' : (CATEGORY_LABELS[post.category] || 'Blog');
   const sectionHref = isFreeLesson ? '/free-bible-lessons.html' : ('/blog.html#' + (BLOG_CATEGORIES.includes(post.category) ? post.category : 'parents'));
   const badgesHtml = [`<span class="post-cat-badge">${esc(CATEGORY_LABELS[post.category] || post.category || '')}</span>`]
     .concat((post.tags || []).slice(0, 3).map(t => `<span class="post-cat-badge post-cat-badge--secondary">${esc(t)}</span>`))
@@ -532,7 +537,7 @@ function bakePostPage(template, post, allPosts, allProducts) {
   html = setTextById(html, 'postReadTime', 'span', '⏱ ' + estimateReadTime(post.bodyHtml) + ' min read');
   html = setHtmlById(html, 'postBadges', 'div', badgesHtml);
   html = setHtmlById(html, 'postFeaturedImage', 'div', featuredImageHtml);
-  html = setHtmlById(html, 'postContent', 'div', post.bodyHtml || '');
+  html = setHtmlById(html, 'postContent', 'div', (post.bodyHtml || '') + (isFreeLesson ? LESSON_HUB_LINK_HTML : ''));
   if (isFreeLesson && post.excerpt) {
     html = setTextById(html, 'postDescription', 'p', post.excerpt);
     html = setDisplayById(html, 'postDescription', 'block');
@@ -569,7 +574,7 @@ function bakePostPage(template, post, allPosts, allProducts) {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_ORIGIN + '/index.html' },
       post.category === 'free_lessons'
-        ? { '@type': 'ListItem', position: 2, name: 'Free Lessons', item: SITE_ORIGIN + '/free-bible-lessons.html' }
+        ? { '@type': 'ListItem', position: 2, name: 'Free Bible Lessons for Kids', item: SITE_ORIGIN + '/free-bible-lessons.html' }
         : { '@type': 'ListItem', position: 2, name: CATEGORY_LABELS[post.category] || 'Blog', item: SITE_ORIGIN + '/blog.html' },
       { '@type': 'ListItem', position: 3, name: post.title, item: url }
     ]

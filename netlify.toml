@@ -2572,6 +2572,26 @@
   to = "/delivery-policy.html"
   status = 301
   force = true
+[[redirects]]
+  from = "/preschool-sunday-school-lessons"
+  to = "/preschool-sunday-school-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/sunday-school-lessons-for-ages-6-9"
+  to = "/sunday-school-lessons-for-ages-6-9.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/sunday-school-lessons-for-preteens"
+  to = "/sunday-school-lessons-for-preteens.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/30-minute-sunday-school-lessons"
+  to = "/30-minute-sunday-school-lessons.html"
+  status = 301
+  force = true
 
 # --- collection / structural pages ---
 [[redirects]]
