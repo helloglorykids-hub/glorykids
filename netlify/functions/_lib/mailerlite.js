@@ -120,7 +120,13 @@ async function upsert(action, input = {}) {
   if (groupId) payload.groups = [groupId];
 
   // upsert subscriber (also (re)assigns groups → fires MailerLite automations)
-  const r = await ml('/subscribers', 'POST', payload);
+  let r = await ml('/subscribers', 'POST', payload);
+  // If the MailerLite account has no `role` custom field yet, never lose the
+  // signup over it: retry once without the role.
+  if (!r.ok && r.status === 422 && fields.role) {
+    delete fields.role;
+    r = await ml('/subscribers', 'POST', payload);
+  }
   if (!r.ok) {
     console.error('mailerlite upsert failed', action, r.status);
     return { ok: false, status: r.status, already };
