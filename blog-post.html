@@ -191,13 +191,6 @@
             <h2 class="text-white font-bold text-lg mb-3">📥 Get This as a Free PDF</h2>
             <div id="mailerliteEmbedTargetTop"></div>
           </div>
-          <div id="membershipLockWrapTop" class="mailerlite-box mailerlite-box--locked" style="display:none;">
-            <h2 class="text-white font-bold text-lg mb-2">🔒 This Lesson Is Part of Glory Kids Membership</h2>
-            <p class="text-slate-300 text-sm mb-4">This lesson is part of Glory Kids Membership. It isn't in our 10 free downloads, but you can unlock it — along with hundreds more lessons, crafts, and activities — with a membership.</p>
-            <a href="/glory-kids-curriculum.html#pricing" class="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors">
-              Join Membership →
-            </a>
-          </div>
           <div id="signupLockWrapTop" class="mailerlite-box mailerlite-box--signup" style="display:none;">
             <h2 class="signupLockHeading text-white font-bold text-lg mb-2">📥 Download the Printable Lesson Pack (Free PDF)</h2>
             <p class="signupLockDesc text-slate-300 text-sm mb-4">The whole lesson ready to print: coloring pages, games and activities, the craft, the Holy Spirit activation and small group questions. Your name and email unlocks this pack and all 35+ free lesson PDFs.</p>
@@ -214,6 +207,16 @@
             <div id="memberDownloadBody"></div>
           </div>
 
+          <!-- Membership offer: shown only after a visitor has unlocked the free
+               lesson PDFs (setupMemberDownload → showMember), right after they
+               get the download. -->
+          <div id="lessonMembershipUpsell" class="mailerlite-box" style="display:none;">
+            <h2 class="text-white font-bold text-lg mb-2">✨ Want the next series ready for you?</h2>
+            <p class="text-slate-300 text-sm mb-3">Glory Kids Membership gives you complete multi-week curriculum series, fully designed and ready to teach. Every week has games, crafts, worship, small groups and a Holy Spirit activation where kids meet with Jesus, plus an original music album with each series.</p>
+            <p class="text-slate-300 text-sm mb-4"><strong class="text-white">$29.99/month</strong> for teachers and parents. Church plans for whole teams. Cancel anytime.</p>
+            <a href="/glory-kids-curriculum.html#pricing" class="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors" onclick="window.gtag&amp;&amp;gtag('event','membership_cta_clicked',{placement:'lesson_after_download'})">See Membership →</a>
+          </div>
+
           <!-- Membership waitlist opt-in — non-lesson blog posts only, since
                every lesson now unlocks via the signup-lock box instead. -->
           <div id="mailerliteWrap" class="mailerlite-box" style="display:none;">
@@ -221,14 +224,6 @@
             <div id="mailerliteEmbedTarget"></div>
           </div>
 
-          <!-- Membership-required box (shown instead of the MailerLite signup for lessons not in the free 10) -->
-          <div id="membershipLockWrap" class="mailerlite-box mailerlite-box--locked" style="display:none;">
-            <h2 class="text-white font-bold text-lg mb-2">🔒 This Lesson Is Part of Glory Kids Membership</h2>
-            <p class="text-slate-300 text-sm mb-4">This lesson is part of Glory Kids Membership. It isn't in our 10 free downloads, but you can unlock it — along with hundreds more lessons, crafts, and activities — with a membership.</p>
-            <a href="/glory-kids-curriculum.html#pricing" class="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors">
-              Join Membership →
-            </a>
-          </div>
 
           <!-- Free-with-account box (shown instead of both boxes above for
                lessons flagged freeWithAccount — free to any signed-in user) -->
@@ -920,6 +915,8 @@
         var el = document.getElementById(id); if (el) el.style.display = 'none';
       });
       blurb.textContent = 'Everything you need to teach this lesson, ready to print.';
+      var upsell = document.getElementById('lessonMembershipUpsell');
+      if (upsell && post.category === 'free_lessons') upsell.style.display = 'block';
       bodyEl.innerHTML = '<button id="memberDlBtn" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base px-7 py-3.5 rounded-xl transition-colors">⬇ Get download links</button><div id="memberDlLinks" class="mt-4 space-y-2"></div>';
       document.getElementById('memberDlBtn').addEventListener('click', fetchLinks);
     }
