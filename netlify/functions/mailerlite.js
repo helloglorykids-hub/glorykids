@@ -19,7 +19,7 @@
 'use strict';
 const { json, parseBody } = require('./_lib/http');
 const { db, configured: firebaseConfigured } = require('./_lib/firebase');
-const { upsert, isPublicAction, isKnownAction } = require('./_lib/mailerlite');
+const { upsert, isPublicAction, isKnownAction, roleLabel } = require('./_lib/mailerlite');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'POST only' });
@@ -35,7 +35,8 @@ exports.handler = async (event) => {
     email: body.email,
     name: body.name,
     source: body.source,
-    redirect: body.redirect
+    redirect: body.redirect,
+    role: body.role
   });
   if (r.status === 400) return json(400, { error: r.error });
   if (r.skipped) return json(200, { skipped: r.skipped });
@@ -54,6 +55,7 @@ exports.handler = async (event) => {
         email,
         name: String(body.name || (snap.exists ? snap.data().name : '') || '').slice(0, 100),
         source: String(body.source || (snap.exists ? snap.data().source : '') || '').slice(0, 250),
+        role: roleLabel(body.role) || (snap.exists ? snap.data().role || '' : ''),
         lastSeenAt: Date.now(),
         createdAt: snap.exists ? snap.data().createdAt : Date.now()
       }, { merge: true });

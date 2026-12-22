@@ -86,14 +86,15 @@ exports.handler = async (event) => {
       action: formId,
       email,
       name: data.firstName || data.name || '',
-      source: rec.pageUrl
+      source: rec.pageUrl,
+      role: data.role
     });
     return json(200, { ok: true, id: submissionId, already: !!j.already });
   }
 
   // Newsletter opt-in
   if ((body.newsletter || formId === 'newsletter') && email) {
-    await subscribeMailerLite({ action: 'subscribe', email, name: data.firstName || data.name || '' });
+    await subscribeMailerLite({ action: 'subscribe', email, name: data.firstName || data.name || '', role: data.role });
   }
 
   return json(200, { ok: true, id: submissionId, logged: dbOk });

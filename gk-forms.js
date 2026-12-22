@@ -127,7 +127,7 @@
       var utm = window.GK_UTM || {};
       var url = isOptin ? '/api/mailerlite' : '/api/form-submit';
       var body = isOptin
-        ? { action: formId, email: data.email || '', name: data.firstName || data.name || '', source: location.href, redirect: data.redirect || '', utm_source: utm.utm_source || '', utm_medium: utm.utm_medium || '', utm_campaign: utm.utm_campaign || '' }
+        ? { action: formId, email: data.email || '', name: data.firstName || data.name || '', role: data.role || '', source: location.href, redirect: data.redirect || '', utm_source: utm.utm_source || '', utm_medium: utm.utm_medium || '', utm_campaign: utm.utm_campaign || '' }
         : {
             formId: formId,
             data: data,
@@ -156,7 +156,38 @@
     });
   }
 
-  function init() { document.querySelectorAll('form[data-gk-form]').forEach(wire); }
+  /* "I am a…" dropdown, added to every opt-in / newsletter form so Robert can
+     see who signs up (parents, homeschoolers, church leaders, volunteers…).
+     Keys must match ROLES in netlify/functions/_lib/mailerlite.js. */
+  var ROLE_OPTIONS = [
+    ['parent', 'Parent or grandparent'],
+    ['homeschool', 'Homeschool parent'],
+    ['church_leader', "Children's pastor / ministry leader"],
+    ['volunteer', 'Sunday School teacher / volunteer'],
+    ['school', 'Christian school teacher'],
+    ['other', 'Other']
+  ];
+  var ROLE_FORMS = { 'newsletter': 1, 'free-lessons': 1, 'waitlist': 1, 'signup-nudge': 1, 'book-waitlist': 1 };
+  function roleSelectHtml() {
+    return '<option value="" disabled selected>I am a…</option>' +
+      ROLE_OPTIONS.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+  }
+  window.GK_ROLE_OPTIONS_HTML = roleSelectHtml();
+  function addRoleSelect(form) {
+    if (!ROLE_FORMS[form.getAttribute('data-gk-form')] || form.querySelector('select[name="role"]')) return;
+    var sel = document.createElement('select');
+    sel.name = 'role'; sel.required = true; sel.className = 'gk-role-select';
+    sel.setAttribute('aria-label', 'I am a…');
+    sel.innerHTML = roleSelectHtml();
+    var email = form.querySelector('input[type="email"]');
+    if (email && email.parentNode === form) email.insertAdjacentElement('afterend', sel);
+    else {
+      var btn = form.querySelector('button[type="submit"], button:not([type])');
+      if (btn && btn.parentNode) btn.parentNode.insertBefore(sel, btn); else form.appendChild(sel);
+    }
+  }
+
+  function init() { document.querySelectorAll('form[data-gk-form]').forEach(function (f) { addRoleSelect(f); wire(f); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 

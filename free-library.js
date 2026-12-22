@@ -43,6 +43,15 @@ window.GKFreeLibrary = (function () {
           '<div class="gkfl-error" style="display:none;"></div>' +
           '<input type="text" name="firstName" placeholder="First name" autocomplete="given-name" required />' +
           '<input type="email" name="email" placeholder="you@example.com" autocomplete="email" required />' +
+          '<select name="role" required aria-label="I am a…">' +
+            '<option value="" disabled selected>I am a…</option>' +
+            '<option value="parent">Parent or grandparent</option>' +
+            '<option value="homeschool">Homeschool parent</option>' +
+            '<option value="church_leader">Children&rsquo;s pastor / ministry leader</option>' +
+            '<option value="volunteer">Sunday School teacher / volunteer</option>' +
+            '<option value="school">Christian school teacher</option>' +
+            '<option value="other">Other</option>' +
+          '</select>' +
           '<button type="submit">GET THE FREE PDF →</button>' +
         '</form>' +
         '<p class="gkfl-fine">Instant download. No credit card required.</p>' +
@@ -62,6 +71,7 @@ window.GKFreeLibrary = (function () {
       '#gkflModal .gkfl-form{display:flex;flex-direction:column;gap:12px;}' +
       '#gkflModal .gkfl-form input{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#fff;font-size:0.95rem;}' +
       '#gkflModal .gkfl-form input::placeholder{color:#6b7280;}' +
+      '#gkflModal .gkfl-form select{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:#2a2d33;color:#fff;font-size:0.95rem;}' +
       '#gkflModal .gkfl-form button{margin-top:4px;padding:13px 16px;border:0;border-radius:10px;background:#FF4B32;color:#fff;font-weight:700;font-size:0.95rem;cursor:pointer;transition:background 0.15s ease;}' +
       '#gkflModal .gkfl-form button:hover{background:#e6421f;}' +
       '#gkflModal .gkfl-form button:disabled{opacity:0.6;cursor:default;}' +
@@ -92,9 +102,10 @@ window.GKFreeLibrary = (function () {
     var form = e.target;
     var name = form.firstName.value.trim();
     var email = form.email.value.trim();
+    var role = form.role ? form.role.value : '';
     var errEl = form.querySelector('.gkfl-error');
     if (errEl) { errEl.style.display = 'none'; }
-    if (!name || !email) return;
+    if (!name || !email || !role) return;
 
     var btn = form.querySelector('button[type="submit"]');
     var original = btn.textContent;
@@ -104,7 +115,7 @@ window.GKFreeLibrary = (function () {
     fetch('/api/mailerlite', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'signup-nudge', email: email, name: name, source: location.href, redirect: location.pathname })
+      body: JSON.stringify({ action: 'signup-nudge', email: email, name: name, role: role, source: location.href, redirect: location.pathname })
     }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) { return { httpOk: r.ok, data: data }; });
       })
@@ -112,7 +123,7 @@ window.GKFreeLibrary = (function () {
         var res = result.data;
         if (!result.httpOk || !res || res.ok !== true) throw new Error((res && res.error) || 'Something went wrong — please try again.');
         lsSet(EMAIL_KEY, email);
-        track('free_library_signup_completed', { email_domain: (email.split('@')[1] || '') });
+        track('free_library_signup_completed', { email_domain: (email.split('@')[1] || ''), signup_role: role });
         // generate_lead is already a GA4 key event, so free-library signups show up as conversions.
         track('generate_lead', { method: 'free_library', page_path: location.pathname });
         btn.disabled = false;

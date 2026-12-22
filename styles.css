@@ -3331,3 +3331,16 @@ section { padding: 5rem 0; }
     animation: none !important;
   }
 }
+
+/* "I am a…" role dropdown injected by gk-forms.js into opt-in/newsletter forms */
+.newsletter-form { flex-wrap: wrap; }
+.gk-role-select {
+  flex: 1 1 100%; width: 100%; box-sizing: border-box;
+  padding: 0.7rem 1rem; margin: 0.5rem 0;
+  border-radius: var(--radius, 10px);
+  border: 1px solid rgba(127,127,127,0.35);
+  background: rgba(255,255,255,0.08); color: inherit;
+  font-family: var(--font-body, inherit); font-size: 0.875rem;
+}
+.newsletter-form .gk-role-select { order: -1; margin: 0; }
+.gk-role-select option { color: #17191C; }

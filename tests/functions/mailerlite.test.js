@@ -98,3 +98,11 @@ test('invalid email is rejected before any MailerLite call', async () => {
   assert.equal(res.statusCode, 400);
   assert.equal(calls.length, 0);
 });
+
+test('signup role: known key stored as label in fields.role; unknown key dropped', async () => {
+  await post({ action: 'signup-nudge', email: 'a@example.com', name: 'A', role: 'homeschool' });
+  assert.equal(upserts()[0].body.fields.role, 'Homeschool parent');
+  calls = [];
+  await post({ action: 'signup-nudge', email: 'b@example.com', name: 'B', role: '<script>' });
+  assert.ok(!('role' in upserts()[0].body.fields));
+});

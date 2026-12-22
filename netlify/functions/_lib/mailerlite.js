@@ -42,6 +42,19 @@ const ACTIONS = Object.freeze({
   'membership-cancelled':      { group: 'members', internal: true, membership: 'cancelled' },
 });
 
+/* Who signed up — the "I am a…" dropdown on every opt-in form. Keys come from
+   the browser; only these keys are accepted, and MailerLite stores the label
+   in the custom field `role`. Keep in sync with ROLE_OPTIONS in gk-forms.js. */
+const ROLES = Object.freeze({
+  parent: 'Parent or grandparent',
+  homeschool: 'Homeschool parent',
+  church_leader: "Children's pastor / ministry leader",
+  volunteer: 'Sunday School teacher / volunteer',
+  school: 'Christian school teacher',
+  other: 'Other'
+});
+const roleLabel = r => (Object.hasOwn(ROLES, String(r || '')) ? ROLES[r] : '');
+
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const isPublicAction = a => Object.hasOwn(ACTIONS, a) && !ACTIONS[a].internal;
 const isKnownAction = a => Object.hasOwn(ACTIONS, a);
@@ -90,6 +103,7 @@ async function upsert(action, input = {}) {
   const fields = {};
   if (input.name) fields.name = String(input.name).slice(0, 100);
   if (input.source) fields.opt_in_source = String(input.source).slice(0, 250);
+  if (roleLabel(input.role)) fields.role = roleLabel(input.role);
   if (action === 'signup-nudge') {
     const path = safePath(input.redirect);
     fields.unlock_url = SITE_ORIGIN + (path || '/free-bible-lessons.html');
@@ -114,4 +128,4 @@ async function upsert(action, input = {}) {
   return { ok: true, already, id: r.data && r.data.data && r.data.data.id };
 }
 
-module.exports = { ACTIONS, upsert, isPublicAction, isKnownAction, safePath };
+module.exports = { ACTIONS, ROLES, roleLabel, upsert, isPublicAction, isKnownAction, safePath };
