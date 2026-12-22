@@ -72,7 +72,7 @@ const SKIP_DIRS = new Set(['.git', 'node_modules', '.netlify', 'functions', '.cl
 
 // Closing internal link on every free lesson (anchor = the hub's target query).
 // Keep in sync with blog-post.html renderPost().
-const LESSON_HUB_LINK_HTML = '<p class="gk-lesson-hub-link" style="margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12);">Looking for more? Browse all our <a href="/free-bible-lessons.html">free Bible lessons for kids</a>, or find lessons by age: <a href="/preschool-sunday-school-lessons.html">preschool (3–5)</a>, <a href="/sunday-school-lessons-for-ages-6-9.html">ages 6–9</a> and <a href="/sunday-school-lessons-for-preteens.html">preteens (10–13)</a>.</p>';
+const LESSON_HUB_LINK_HTML = '<p class="gk-lesson-hub-link" style="margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12);">Looking for more? Browse all our <a href="/free-bible-lessons.html">free Bible lessons for kids</a>, or find lessons by age: <a href="/preschool-sunday-school-lessons.html">preschool (3–5)</a>, <a href="/sunday-school-lessons-for-ages-6-9.html">ages 6–9</a> and <a href="/sunday-school-lessons-for-preteens.html">preteens (10–13)</a>. Want a complete multi-week series? See our <a href="/curriculum-packs.html">curriculum packs</a>.</p>';
 
 /* Recursively collect every *.html file under `dir`, returning paths relative
    to the project root with forward slashes (e.g. "faq/index.html"). Runs at

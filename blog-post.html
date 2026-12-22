@@ -199,10 +199,10 @@
             </a>
           </div>
           <div id="signupLockWrapTop" class="mailerlite-box mailerlite-box--signup" style="display:none;">
-            <h2 class="signupLockHeading text-white font-bold text-lg mb-2">🔓 Get All 35+ Free Bible Lessons</h2>
-            <p class="signupLockDesc text-slate-300 text-sm mb-4">Get instant access to our complete library of free children’s ministry lessons.</p>
-            <button type="button" class="signupLockCta inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors">Get All 35+ Free Bible Lessons →</button>
-            <p class="text-slate-400 text-xs mt-3">Free access. No credit card required.</p>
+            <h2 class="signupLockHeading text-white font-bold text-lg mb-2">📥 Download the Printable Lesson Pack (Free PDF)</h2>
+            <p class="signupLockDesc text-slate-300 text-sm mb-4">The whole lesson ready to print: coloring pages, games and activities, the craft, the Holy Spirit activation and small group questions. Your name and email unlocks this pack and all 35+ free lesson PDFs.</p>
+            <button type="button" class="signupLockCta inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors">Get the Free PDF →</button>
+            <p class="text-slate-400 text-xs mt-3">Instant download. No credit card required.</p>
           </div>
 
           <div id="postContent" class="prose prose-invert prose-lg max-w-none post-prose"></div>
@@ -233,10 +233,10 @@
           <!-- Free-with-account box (shown instead of both boxes above for
                lessons flagged freeWithAccount — free to any signed-in user) -->
           <div id="signupLockWrap" class="mailerlite-box mailerlite-box--signup" style="display:none;">
-            <h2 class="signupLockHeading text-white font-bold text-lg mb-2">🔓 Get All 35+ Free Bible Lessons</h2>
-            <p class="signupLockDesc text-slate-300 text-sm mb-4">Get instant access to our complete library of free children’s ministry lessons.</p>
-            <button type="button" class="signupLockCta inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors">Get All 35+ Free Bible Lessons →</button>
-            <p class="text-slate-400 text-xs mt-3">Free access. No credit card required.</p>
+            <h2 class="signupLockHeading text-white font-bold text-lg mb-2">📥 Download the Printable Lesson Pack (Free PDF)</h2>
+            <p class="signupLockDesc text-slate-300 text-sm mb-4">The whole lesson ready to print: coloring pages, games and activities, the craft, the Holy Spirit activation and small group questions. Your name and email unlocks this pack and all 35+ free lesson PDFs.</p>
+            <button type="button" class="signupLockCta inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors">Get the Free PDF →</button>
+            <p class="text-slate-400 text-xs mt-3">Instant download. No credit card required.</p>
           </div>
 
           <!-- CTA box — hidden for locked lessons; the membership lock box above
@@ -682,8 +682,28 @@
 
     const contentEl = document.getElementById('postContent');
     contentEl.innerHTML = (post.bodyHtml || '') + (post.category === 'free_lessons'
-      ? '<p class="gk-lesson-hub-link" style="margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12);">Looking for more? Browse all our <a href="/free-bible-lessons.html">free Bible lessons for kids</a>, or find lessons by age: <a href="/preschool-sunday-school-lessons.html">preschool (3–5)</a>, <a href="/sunday-school-lessons-for-ages-6-9.html">ages 6–9</a> and <a href="/sunday-school-lessons-for-preteens.html">preteens (10–13)</a>.</p>'
+      ? '<p class="gk-lesson-hub-link" style="margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12);">Looking for more? Browse all our <a href="/free-bible-lessons.html">free Bible lessons for kids</a>, or find lessons by age: <a href="/preschool-sunday-school-lessons.html">preschool (3–5)</a>, <a href="/sunday-school-lessons-for-ages-6-9.html">ages 6–9</a> and <a href="/sunday-school-lessons-for-preteens.html">preteens (10–13)</a>. Want a complete multi-week series? See our <a href="/curriculum-packs.html">curriculum packs</a>.</p>'
       : '');
+
+    // Mid-lesson PDF offer: a copy of the signup box placed right before the
+    // Holy Spirit activation (or the middle heading), where readers decide
+    // whether to print. Filled and hidden through the same id lists as the
+    // top and bottom boxes.
+    if (post.category === 'free_lessons') {
+      try {
+        var oldMid = document.getElementById('signupLockWrapMid'); if (oldMid) oldMid.remove();
+        var srcBox = document.getElementById('signupLockWrap');
+        var heads = Array.prototype.slice.call(contentEl.querySelectorAll('h2, h3'));
+        var target = heads.find(function (h) { return /holy spirit/i.test(h.textContent); }) || heads[Math.floor(heads.length / 2)];
+        if (srcBox && target && heads.indexOf(target) > 0) {
+          var midBox = srcBox.cloneNode(true);
+          midBox.id = 'signupLockWrapMid';
+          midBox.style.display = 'none';
+          midBox.style.margin = '2rem 0';
+          target.parentNode.insertBefore(midBox, target);
+        }
+      } catch (e) {}
+    }
 
     const isLesson = post.category === 'free_lessons';
     // Every free_lessons post unlocks the same way now: a free account, no
@@ -763,8 +783,8 @@
         if (heading) heading.textContent = '⭐ Premium Curriculum Preview';
         if (desc) desc.textContent = 'This lesson is a free sample from our paid Membership curriculum. Get instant access to it — plus all 35 free lessons — free.';
       } else {
-        if (heading) heading.textContent = '🔓 Get All 35+ Free Bible Lessons';
-        if (desc) desc.textContent = 'Get instant access to our complete library of free children’s ministry lessons.';
+        if (heading) heading.textContent = '📥 Download the Printable Lesson Pack (Free PDF)';
+        if (desc) desc.textContent = 'The whole lesson ready to print: coloring pages, games and activities, the craft, the Holy Spirit activation and small group questions. Your name and email unlocks this pack and all 35+ free lesson PDFs.';
       }
       var cta = wrap.querySelector('.signupLockCta');
       if (cta) cta.addEventListener('click', function () { GKFreeLibrary.requireAccess(onUnlocked); });
@@ -774,7 +794,7 @@
 
     // Reset to a known state each render — the branches below only turn
     // things on, so a stale value could otherwise leak across renders.
-    ['membershipLockWrap', 'membershipLockWrapTop', 'signupLockWrap', 'signupLockWrapTop', 'mailerliteWrap', 'mailerliteWrapTop'].forEach(function (id) {
+    ['membershipLockWrap', 'membershipLockWrapTop', 'signupLockWrap', 'signupLockWrapTop', 'signupLockWrapMid', 'mailerliteWrap', 'mailerliteWrapTop'].forEach(function (id) {
       var el = document.getElementById(id); if (el) el.style.display = 'none';
     });
     var ctaBoxEl = document.getElementById('postCtaBox');
@@ -786,10 +806,10 @@
       // Shown by default (we don't know unlock state synchronously yet);
       // setupMemberDownload() hides these once we confirm the visitor has
       // unlocked the free library and shows the real download box instead.
-      ['signupLockWrap', 'signupLockWrapTop'].forEach(function (id) {
+      ['signupLockWrap', 'signupLockWrapTop', 'signupLockWrapMid'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) fillSignupLockBox(el, function () {
-          ['signupLockWrap', 'signupLockWrapTop'].forEach(function (lid) {
+          ['signupLockWrap', 'signupLockWrapTop', 'signupLockWrapMid'].forEach(function (lid) {
             var lel = document.getElementById(lid); if (lel) lel.style.display = 'none';
           });
           if (downloadCtrl && downloadCtrl.unlock) downloadCtrl.unlock();
@@ -896,7 +916,7 @@
       wrap.style.display = 'block';
       wrap.classList.remove('mailerlite-box--locked');
       // Old lock/signup boxes are redundant once we show a real download.
-      ['membershipLockWrap', 'membershipLockWrapTop', 'signupLockWrap', 'signupLockWrapTop'].forEach(function (id) {
+      ['membershipLockWrap', 'membershipLockWrapTop', 'signupLockWrap', 'signupLockWrapTop', 'signupLockWrapMid'].forEach(function (id) {
         var el = document.getElementById(id); if (el) el.style.display = 'none';
       });
       blurb.textContent = 'Everything you need to teach this lesson, ready to print.';

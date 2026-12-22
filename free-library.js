@@ -37,15 +37,15 @@ window.GKFreeLibrary = (function () {
       '<div class="gkfl-box" role="dialog" aria-modal="true" aria-labelledby="gkflTitle">' +
         '<button type="button" class="gkfl-close" aria-label="Close">&times;</button>' +
         '<div class="gkfl-icon">📖</div>' +
-        '<h3 id="gkflTitle">Get Instant Access to 35+ Free Bible Lessons</h3>' +
-        '<p class="gkfl-sub">Enter your details below to unlock our complete library of free Spirit-filled children’s ministry lessons.</p>' +
+        '<h3 id="gkflTitle">Get Your Free Printable Lesson Pack</h3>' +
+        '<p class="gkfl-sub">Enter your name and email to download the PDF: the full lesson, coloring pages, activities and Holy Spirit activation. It also unlocks all 35+ free lesson packs.</p>' +
         '<form class="gkfl-form">' +
           '<div class="gkfl-error" style="display:none;"></div>' +
           '<input type="text" name="firstName" placeholder="First name" autocomplete="given-name" required />' +
           '<input type="email" name="email" placeholder="you@example.com" autocomplete="email" required />' +
-          '<button type="submit">GET FREE ACCESS →</button>' +
+          '<button type="submit">GET THE FREE PDF →</button>' +
         '</form>' +
-        '<p class="gkfl-fine">Free access. No credit card required.</p>' +
+        '<p class="gkfl-fine">Instant download. No credit card required.</p>' +
       '</div>';
     document.body.appendChild(modalEl);
 
@@ -113,6 +113,8 @@ window.GKFreeLibrary = (function () {
         if (!result.httpOk || !res || res.ok !== true) throw new Error((res && res.error) || 'Something went wrong — please try again.');
         lsSet(EMAIL_KEY, email);
         track('free_library_signup_completed', { email_domain: (email.split('@')[1] || '') });
+        // generate_lead is already a GA4 key event, so free-library signups show up as conversions.
+        track('generate_lead', { method: 'free_library', page_path: location.pathname });
         btn.disabled = false;
         btn.textContent = original;
         var cb = pendingCallback;
