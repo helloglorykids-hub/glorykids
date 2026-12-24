@@ -61,6 +61,11 @@
 
 # Page templates are shells for the pre-rendered /free-bible-lessons, /blog and /pack pages — never index them.
 [[headers]]
+  for = "/tmp-uploads/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
   for = "/blog-post.html"
   [headers.values]
     X-Robots-Tag = "noindex, follow"
