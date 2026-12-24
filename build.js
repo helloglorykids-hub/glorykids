@@ -372,6 +372,21 @@ function estimateReadTime(bodyHtml) {
   const words = stripHtml(bodyHtml).split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
+/* Question/answer pairs from a post's visible FAQ section (see bakePostPage). */
+function postFaqPairs(bodyHtml) {
+  const body = String(bodyHtml || '');
+  const m = body.match(/<h[23][^>]*>(?:(?!<\/h[23]>)[\s\S])*FAQ(?:(?!<\/h[23]>)[\s\S])*<\/h[23]>([\s\S]*?)(?=<h[23][^>]*>|$)/i);
+  if (!m) return [];
+  const pairs = [];
+  const re = /<p[^>]*>\s*<strong>([^<]{5,200}\?)\s*<\/strong>([\s\S]*?)<\/p>/gi;
+  let x;
+  while ((x = re.exec(m[1]))) {
+    const a = stripHtml(x[2]).trim();
+    if (a) pairs.push([stripHtml(x[1]).trim(), a]);
+  }
+  return pairs;
+}
+
 function stripHtml(html) { return String(html || '').replace(/<[^>]+>/g, ' ').trim(); }
 
 const BLOG_CATEGORIES = ['parents', 'pastors', 'kidmin'];
@@ -580,6 +595,18 @@ function bakePostPage(template, post, allPosts, allProducts) {
     ]
   };
   html = html.replace(/(<script id="ldBreadcrumb"[^>]*>)[\s\S]*?(<\/script>)/, (m, open, close) => open + JSON.stringify(breadcrumb) + close);
+
+  // FAQPage JSON-LD from the post's own visible FAQ section: the questions
+  // under a heading containing "FAQ", written as <p><strong>Question?</strong>
+  // Answer</p>. Built only from text that is on the page.
+  const faqPairs = postFaqPairs(post.bodyHtml);
+  if (faqPairs.length >= 2) {
+    const faqLd = {
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: faqPairs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+    };
+    html = html.replace('</head>', '<script type="application/ld+json" id="ldFaq">' + JSON.stringify(faqLd).replace(/</g, '\\u003c') + '</script>\n</head>');
+  }
 
   // Internal linking: #relatedPostsGrid was 100% client-rendered
   // (GK.relatedPosts(...).then(renderRelated)) - a crawler reading raw HTML
