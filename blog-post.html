@@ -803,6 +803,9 @@
       // unlocked the free library and shows the real download box instead.
       ['signupLockWrap', 'signupLockWrapTop', 'signupLockWrapMid'].forEach(function (id) {
         var el = document.getElementById(id);
+        // Already unlocked (signed in, or signed up on this browser before):
+        // the download box is showing, so the signup offer stays hidden.
+        if (el && downloadCtrl && downloadCtrl.isShown && downloadCtrl.isShown()) { el.style.display = 'none'; return; }
         if (el) fillSignupLockBox(el, function () {
           ['signupLockWrap', 'signupLockWrapTop', 'signupLockWrapMid'].forEach(function (lid) {
             var lel = document.getElementById(lid); if (lel) lel.style.display = 'none';
@@ -907,7 +910,9 @@
       wrap.style.display = 'none';
     }
 
+    var memberShown = false;
     function showMember() {
+      memberShown = true;
       wrap.style.display = 'block';
       wrap.classList.remove('mailerlite-box--locked');
       // Old lock/signup boxes are redundant once we show a real download.
@@ -965,7 +970,7 @@
       auth.onAuthStateChanged(function (u) { clearTimeout(t); decide(u); });
     }
 
-    return { unlock: showMember };
+    return { unlock: showMember, isShown: function () { return memberShown; } };
   }
 
   onFirebaseReady(loadPost);
