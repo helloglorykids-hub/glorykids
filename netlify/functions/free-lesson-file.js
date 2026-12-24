@@ -30,7 +30,9 @@ exports.handler = async (event) => {
   if (!postSnap.exists) return json(404, { error: 'Lesson not found.' });
   const post = postSnap.data();
   if (!post.published) return json(403, { error: 'This lesson isn’t published.' });
-  if (post.category !== 'free_lessons') return json(403, { error: 'Not a free lesson.' });
+  // free_lessons, plus blog posts flagged freePrintable (e.g. the back to
+  // school prayer + verse cards) that use the same email-capture unlock.
+  if (post.category !== 'free_lessons' && !post.freePrintable) return json(403, { error: 'Not a free lesson.' });
 
   const title = post.title || 'lesson';
   const files = Array.isArray(post.files) ? post.files.filter(f => f && f.path) : [];

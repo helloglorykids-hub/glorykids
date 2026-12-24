@@ -684,7 +684,7 @@
     // Holy Spirit activation (or the middle heading), where readers decide
     // whether to print. Filled and hidden through the same id lists as the
     // top and bottom boxes.
-    if (post.category === 'free_lessons') {
+    if (post.category === 'free_lessons' || post.freePrintable) {
       try {
         var oldMid = document.getElementById('signupLockWrapMid'); if (oldMid) oldMid.remove();
         var srcBox = document.getElementById('signupLockWrap');
@@ -701,6 +701,8 @@
     }
 
     const isLesson = post.category === 'free_lessons';
+    // Blog posts flagged freePrintable use the same free-PDF signup + membership flow.
+    const hasPdfOffer = isLesson || !!post.freePrintable;
     // Every free_lessons post unlocks the same way now: a free account, no
     // payment — the old split (10 lessons by email only / 25 more by
     // account) was retired in favor of one consistent "35 free lessons"
@@ -777,6 +779,9 @@
       if (isPremiumSample) {
         if (heading) heading.textContent = '⭐ Premium Curriculum Preview';
         if (desc) desc.textContent = 'This lesson is a free sample from our paid Membership curriculum. Get instant access to it — plus all 35 free lessons — free.';
+      } else if (!isLesson) {
+        if (heading) heading.textContent = '📥 Download the Free Printable (PDF)';
+        if (desc) desc.textContent = 'Get this printable free. Your name and email also unlock all 35+ free Bible lesson PDFs.';
       } else {
         if (heading) heading.textContent = '📥 Download the Printable Lesson Pack (Free PDF)';
         if (desc) desc.textContent = 'The whole lesson ready to print: coloring pages, games and activities, the craft, the Holy Spirit activation and small group questions. Your name and email unlocks this pack and all 35+ free lesson PDFs.';
@@ -797,7 +802,7 @@
 
     var downloadCtrl = setupMemberDownload(post, lessonFiles);
 
-    if (isLesson) {
+    if (hasPdfOffer) {
       // Shown by default (we don't know unlock state synchronously yet);
       // setupMemberDownload() hides these once we confirm the visitor has
       // unlocked the free library and shows the real download box instead.
@@ -921,7 +926,7 @@
       });
       blurb.textContent = 'Everything you need to teach this lesson, ready to print.';
       var upsell = document.getElementById('lessonMembershipUpsell');
-      if (upsell && post.category === 'free_lessons') upsell.style.display = 'block';
+      if (upsell && (post.category === 'free_lessons' || post.freePrintable)) upsell.style.display = 'block';
       bodyEl.innerHTML = '<button id="memberDlBtn" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base px-7 py-3.5 rounded-xl transition-colors">⬇ Get download links</button><div id="memberDlLinks" class="mt-4 space-y-2"></div>';
       document.getElementById('memberDlBtn').addEventListener('click', fetchLinks);
     }
