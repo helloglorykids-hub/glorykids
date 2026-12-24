@@ -35,3 +35,4 @@ images/_originals_uncompressed/
 
 # Private working docs (blueprint, copy, gaps, mockups) — publish = "." would make them public
 docs/
+/tmp-uploads/
