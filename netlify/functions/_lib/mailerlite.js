@@ -105,8 +105,12 @@ async function upsert(action, input = {}) {
   if (input.source) fields.opt_in_source = String(input.source).slice(0, 250);
   if (roleLabel(input.role)) fields.role = roleLabel(input.role);
   if (action === 'signup-nudge') {
+    // Signing up on the homepage means "show me the lessons", so send those to
+    // the library. ?unlocked=1 lets free-library.js skip the form when the email
+    // is opened on a different device.
     const path = safePath(input.redirect);
-    fields.unlock_url = SITE_ORIGIN + (path || '/free-bible-lessons.html');
+    const isHome = path === '/' || path === '/index.html';
+    fields.unlock_url = SITE_ORIGIN + (path && !isHome ? path : '/free-bible-lessons.html') + '?unlocked=1';
   }
   if (def.membership) {
     fields.membership_status = def.membership;

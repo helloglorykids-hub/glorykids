@@ -78,10 +78,15 @@ test('every public action maps to exactly its own group, never Members', async (
 
 test('signup-nudge unlock_url only accepts a same-site path', async () => {
   await post({ action: 'signup-nudge', email: 'a@example.com', redirect: '//evil.example/phish' });
-  assert.equal(upserts()[0].body.fields.unlock_url, 'https://www.glorykidsministry.com/free-bible-lessons.html');
+  assert.equal(upserts()[0].body.fields.unlock_url, 'https://www.glorykidsministry.com/free-bible-lessons.html?unlocked=1');
   calls = [];
   await post({ action: 'signup-nudge', email: 'a@example.com', redirect: '/free-bible-lessons/noah/' });
-  assert.equal(upserts()[0].body.fields.unlock_url, 'https://www.glorykidsministry.com/free-bible-lessons/noah/');
+  assert.equal(upserts()[0].body.fields.unlock_url, 'https://www.glorykidsministry.com/free-bible-lessons/noah/?unlocked=1');
+  for (const home of ['/', '/index.html']) {
+    calls = [];
+    await post({ action: 'signup-nudge', email: 'a@example.com', redirect: home });
+    assert.equal(upserts()[0].body.fields.unlock_url, 'https://www.glorykidsministry.com/free-bible-lessons.html?unlocked=1');
+  }
 });
 
 test('server code can still run membership actions in-process', async () => {

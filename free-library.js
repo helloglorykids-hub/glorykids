@@ -14,11 +14,32 @@
    ============================================================ */
 window.GKFreeLibrary = (function () {
   var EMAIL_KEY = 'gk_free_library_email';
+  var LINK_KEY = 'gk_free_library_link';
+  var linkUnlocked = false;
 
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
 
-  function isUnlocked() { return !!lsGet(EMAIL_KEY); }
+  // Emails link back with ?unlocked=1 (see unlock_url in _lib/mailerlite.js), so
+  // a subscriber who opens the email on another phone or computer isn't asked to
+  // sign up again. utm_medium=email covers links sent before that was added.
+  // The flag is then removed from the address bar so a copied link doesn't carry it.
+  (function unlockFromEmailLink() {
+    try {
+      var q = new URLSearchParams(window.location.search);
+      var flagged = q.get('unlocked') === '1';
+      if (!flagged && (q.get('utm_medium') || '').toLowerCase() !== 'email') return;
+      lsSet(LINK_KEY, '1');
+      linkUnlocked = true;
+      if (flagged) {
+        q.delete('unlocked');
+        var rest = q.toString();
+        window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
+      }
+    } catch (e) {}
+  })();
+
+  function isUnlocked() { return linkUnlocked || !!lsGet(EMAIL_KEY) || !!lsGet(LINK_KEY); }
   function unlockedEmail() { return lsGet(EMAIL_KEY) || ''; }
 
   function track(name, params) {
@@ -38,7 +59,7 @@ window.GKFreeLibrary = (function () {
         '<button type="button" class="gkfl-close" aria-label="Close">&times;</button>' +
         '<div class="gkfl-icon">📖</div>' +
         '<h3 id="gkflTitle">Get Your Free Printable Lesson Pack</h3>' +
-        '<p class="gkfl-sub">Enter your name and email to download the PDF: the full lesson, coloring pages, activities and Holy Spirit activation. It also unlocks all 35+ free lesson packs.</p>' +
+        '<p class="gkfl-sub">Enter your name and email to download the PDF: a timed plan, game, Bible story, Holy Spirit activation, small group questions and a prayer. It also unlocks all 35+ free lessons.</p>' +
         '<form class="gkfl-form">' +
           '<div class="gkfl-error" style="display:none;"></div>' +
           '<input type="text" name="firstName" placeholder="First name" autocomplete="given-name" required />' +

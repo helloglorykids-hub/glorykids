@@ -688,14 +688,13 @@ const PACK_COPY = {
     cardTitle: '6-Week Encounter Series — Holy Spirit Curriculum',
     cardBlurb: 'A Holy Spirit curriculum for kids church — 6 weeks of worship, activations and crafts.',
     metaTitle: '6 Week Kids Church Curriculum | Encounter Series',
-    metaDesc: 'A 6-week Holy Spirit curriculum for kids church: worship, activations, crafts and parent take-home pages. Weeks 1-4 ready now.',
+    metaDesc: 'A 6-week Holy Spirit curriculum for kids church: worship, activations, crafts and parent take-home pages. All 6 weeks ready now.',
     desc: [
       "The 6-Week Encounter Series is a kids encounter series built around one goal: helping children ages 3-13 recognize God's voice and encounter Jesus for themselves, not just hear about Him secondhand. Each week pairs a Holy Spirit activation with games, crafts and a parent take-home page, so what happens in kids church keeps going at home.",
       "This is a Holy Spirit curriculum for kids in the fullest sense — every week is built around giving children a real, guided encounter, not just a Bible story with an activity bolted on. Leaders get everything scripted: teaching notes, age adaptations, and activities that work whether you're running a 30-minute kids church slot or a longer midweek program."
     ],
-    gapNote: "Weeks 1-4 are available for instant download now. Weeks 5-6 are being finished and will be added to the same download — no repurchase needed once they're ready.",
     howTo: [
-      'Download all 4 available weekly guides right after purchase (weeks 5-6 arrive in the same download once finished).',
+      'Download all 6 weekly guides right after purchase.',
       'Read through one week at a time — each guide includes teaching notes, so about 15-20 minutes of prep covers a full session.',
       'Works for a group of 5 or 50: the games and activations scale to your room size and volunteer count.',
       'Use it in kids church, a midweek program, or a homeschool co-op — nothing here assumes a Sunday-only schedule.',
@@ -703,7 +702,7 @@ const PACK_COPY = {
       "Mix and match ages: the included age adaptations flex each week's Holy Spirit activation for preschool through preteen."
     ],
     faqExtra: [
-      ['Are all 6 weeks included right now?', "Weeks 1-4 are ready to download the moment you purchase. Weeks 5-6 are still being finished and will be added to the same product — your original download link will include them automatically, at no extra cost."],
+      ['Are all 6 weeks included right now?', "Yes. All 6 weeks are ready to download the moment you purchase."],
     ],
     freePreview: 'pentecost-bible-lesson-for-kids-holy-spirit-activity-crafts',
     relatedPacks: ['armor-of-god-kids-bible-curriculum', 'heroes-of-faith-8-week-kids-church-bible-curriculum', 'generous-hearts-4-week-thanksgiving-bible-curriculum-for-kids'],

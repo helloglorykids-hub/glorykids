@@ -193,7 +193,7 @@
           </div>
           <div id="signupLockWrapTop" class="mailerlite-box mailerlite-box--signup" style="display:none;">
             <h2 class="signupLockHeading text-white font-bold text-lg mb-2">📥 Download the Printable Lesson Pack (Free PDF)</h2>
-            <p class="signupLockDesc text-slate-300 text-sm mb-4">The whole lesson ready to print: coloring pages, games and activities, the craft, the Holy Spirit activation and small group questions. Your name and email unlocks this pack and all 35+ free lesson PDFs.</p>
+            <p class="signupLockDesc text-slate-300 text-sm mb-4">The whole lesson, ready to teach: a timed plan, game, Bible story, Holy Spirit activation, small group questions and a prayer. Your name and email unlocks this lesson and all 35+ free lesson PDFs.</p>
             <button type="button" class="signupLockCta inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors">Get the Free PDF →</button>
             <p class="text-slate-400 text-xs mt-3">Instant download. No credit card required.</p>
           </div>
@@ -229,7 +229,7 @@
                lessons flagged freeWithAccount — free to any signed-in user) -->
           <div id="signupLockWrap" class="mailerlite-box mailerlite-box--signup" style="display:none;">
             <h2 class="signupLockHeading text-white font-bold text-lg mb-2">📥 Download the Printable Lesson Pack (Free PDF)</h2>
-            <p class="signupLockDesc text-slate-300 text-sm mb-4">The whole lesson ready to print: coloring pages, games and activities, the craft, the Holy Spirit activation and small group questions. Your name and email unlocks this pack and all 35+ free lesson PDFs.</p>
+            <p class="signupLockDesc text-slate-300 text-sm mb-4">The whole lesson, ready to teach: a timed plan, game, Bible story, Holy Spirit activation, small group questions and a prayer. Your name and email unlocks this lesson and all 35+ free lesson PDFs.</p>
             <button type="button" class="signupLockCta inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-colors">Get the Free PDF →</button>
             <p class="text-slate-400 text-xs mt-3">Instant download. No credit card required.</p>
           </div>
@@ -784,7 +784,7 @@
         if (desc) desc.textContent = 'Get this printable free. Your name and email also unlock all 35+ free Bible lesson PDFs.';
       } else {
         if (heading) heading.textContent = '📥 Download the Printable Lesson Pack (Free PDF)';
-        if (desc) desc.textContent = 'The whole lesson ready to print: coloring pages, games and activities, the craft, the Holy Spirit activation and small group questions. Your name and email unlocks this pack and all 35+ free lesson PDFs.';
+        if (desc) desc.textContent = 'The whole lesson, ready to teach: a timed plan, game, Bible story, Holy Spirit activation, small group questions and a prayer. Your name and email unlocks this lesson and all 35+ free lesson PDFs.';
       }
       var cta = wrap.querySelector('.signupLockCta');
       if (cta) cta.addEventListener('click', function () { GKFreeLibrary.requireAccess(onUnlocked); });
