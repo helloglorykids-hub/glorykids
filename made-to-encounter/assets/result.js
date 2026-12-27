@@ -81,6 +81,7 @@ paint();
    age band, role or nickname — the server rejects any other key. */
 const MSG = { // copy v2, Phase 3 microcopy
   firstName: 'Please add your first name.',
+  surname: 'Please add your surname.',
   email: "That email address doesn't look right. Please check it and try again.",
   rate: 'Too many attempts. Please wait a few minutes and try again.',
   network: 'Something went wrong on our side. Please try again in a moment.',
@@ -88,8 +89,8 @@ const MSG = { // copy v2, Phase 3 microcopy
 };
 const form = document.getElementById('capture');
 const send = document.getElementById('send');
-const errs = { firstName: 'fn-err', email: 'em-err', guide: 'guide-err', form: 'form-err' };
-const inputs = { firstName: document.getElementById('fn'), email: document.getElementById('em') };
+const errs = { firstName: 'fn-err', surname: 'ln-err', email: 'em-err', guide: 'guide-err', form: 'form-err' };
+const inputs = { firstName: document.getElementById('fn'), surname: document.getElementById('ln'), email: document.getElementById('em') };
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const SENT_KEY = 'mte_sent'; // "email|slug" already requested in this tab → no second request
 
@@ -120,6 +121,7 @@ form.addEventListener('submit', async e => {
 
   const bad = [];
   if (!body.firstName) bad.push('firstName');
+  if (!body.surname) bad.push('surname');
   if (!EMAIL_RE.test(body.email)) bad.push('email');
   if (!body.guide) bad.push('guide');
   if (bad.length) return showFieldErrors(bad);

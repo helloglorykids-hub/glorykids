@@ -62,7 +62,10 @@ window.GKFreeLibrary = (function () {
         '<p class="gkfl-sub">Enter your name and email to download the PDF: a timed plan, game, Bible story, Holy Spirit activation, small group questions and a prayer. It also unlocks all 35+ free lessons.</p>' +
         '<form class="gkfl-form">' +
           '<div class="gkfl-error" style="display:none;"></div>' +
-          '<input type="text" name="firstName" placeholder="First name" autocomplete="given-name" required />' +
+          '<div class="gkfl-names">' +
+            '<input type="text" name="firstName" placeholder="First name" aria-label="First name" autocomplete="given-name" maxlength="60" required />' +
+            '<input type="text" name="lastName" placeholder="Last name" aria-label="Last name" autocomplete="family-name" maxlength="60" required />' +
+          '</div>' +
           '<input type="email" name="email" placeholder="you@example.com" autocomplete="email" required />' +
           '<select name="role" required aria-label="I am a…">' +
             '<option value="" disabled selected>I am a…</option>' +
@@ -90,6 +93,7 @@ window.GKFreeLibrary = (function () {
       '#gkflModal h3{color:#fff;font:800 1.3rem/1.3 Poppins,system-ui,sans-serif;margin:0 0 10px;}' +
       '#gkflModal .gkfl-sub{color:#a8b0c3;font-size:0.95rem;line-height:1.5;margin:0 0 20px;}' +
       '#gkflModal .gkfl-form{display:flex;flex-direction:column;gap:12px;}' +
+      '#gkflModal .gkfl-names{display:flex;gap:12px;}#gkflModal .gkfl-names input{min-width:0;}' +
       '#gkflModal .gkfl-form input{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#fff;font-size:0.95rem;}' +
       '#gkflModal .gkfl-form input::placeholder{color:#6b7280;}' +
       '#gkflModal .gkfl-form select{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:#2a2d33;color:#fff;font-size:0.95rem;}' +
@@ -122,11 +126,12 @@ window.GKFreeLibrary = (function () {
     e.preventDefault();
     var form = e.target;
     var name = form.firstName.value.trim();
+    var lastName = form.lastName ? form.lastName.value.trim() : '';
     var email = form.email.value.trim();
     var role = form.role ? form.role.value : '';
     var errEl = form.querySelector('.gkfl-error');
     if (errEl) { errEl.style.display = 'none'; }
-    if (!name || !email || !role) return;
+    if (!name || !lastName || !email || !role) return;
 
     var btn = form.querySelector('button[type="submit"]');
     var original = btn.textContent;
@@ -136,7 +141,7 @@ window.GKFreeLibrary = (function () {
     fetch('/api/mailerlite', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'signup-nudge', email: email, name: name, role: role, source: location.href, redirect: location.pathname })
+      body: JSON.stringify({ action: 'signup-nudge', email: email, name: name, lastName: lastName, role: role, source: location.href, redirect: location.pathname })
     }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) { return { httpOk: r.ok, data: data }; });
       })

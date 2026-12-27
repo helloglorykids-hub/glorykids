@@ -1,5 +1,5 @@
 /* POST /api/mailerlite — PUBLIC opt-in endpoint (browser forms).
-   Body: { action, email, name?, source?, redirect? }
+   Body: { action, email, name?, lastName?, source?, redirect? }
 
    Public actions only (allowlist in _lib/mailerlite.js):
      'subscribe'     → newsletter group
@@ -34,6 +34,7 @@ exports.handler = async (event) => {
   const r = await upsert(action, {
     email: body.email,
     name: body.name,
+    lastName: body.lastName,
     source: body.source,
     redirect: body.redirect,
     role: body.role
@@ -53,7 +54,7 @@ exports.handler = async (event) => {
       const snap = await ref.get();
       await ref.set({
         email,
-        name: String(body.name || (snap.exists ? snap.data().name : '') || '').slice(0, 100),
+        name: String([body.name, body.lastName].filter(Boolean).join(' ') || (snap.exists ? snap.data().name : '') || '').slice(0, 100),
         source: String(body.source || (snap.exists ? snap.data().source : '') || '').slice(0, 250),
         role: roleLabel(body.role) || (snap.exists ? snap.data().role || '' : ''),
         lastSeenAt: Date.now(),

@@ -213,10 +213,12 @@ async function handleSignup(e) {
   const hp = document.getElementById('signup-hp');
   if (hp && hp.value) return;
   clearAuthError('signup-error');
-  const name     = document.getElementById('signup-name').value.trim();
+  const name     = ['signup-first', 'signup-last'].map(id => document.getElementById(id).value.trim()).filter(Boolean).join(' ');
   const email    = document.getElementById('signup-email').value.trim();
   const password = document.getElementById('signup-password').value;
   const confirm  = document.getElementById('signup-confirm').value;
+  const roleEl   = document.getElementById('signup-role');
+  const role     = roleEl ? roleEl.value : '';
 
   if (password !== confirm) {
     return showAuthError('signup-error', 'Passwords do not match.');
@@ -224,6 +226,10 @@ async function handleSignup(e) {
   if (password.length < 6) {
     return showAuthError('signup-error', 'Password must be at least 6 characters.');
   }
+
+  // The page can redirect as soon as the account exists, before the profile
+  // is saved, so keep the answer where ensureUserRecord can pick it up.
+  try { if (role) localStorage.setItem('gk_signup_role', role); } catch (e) {}
 
   const btn = document.getElementById('signup-btn');
   btn.dataset.original = btn.innerHTML;

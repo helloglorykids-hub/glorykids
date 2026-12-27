@@ -270,17 +270,8 @@ if (contactForm) {
   });
 }
 
-/* ─── NEWSLETTER FORM ─────────────────────────────────────────── */
-document.querySelectorAll('.newsletter-form').forEach(form => {
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const btn = form.querySelector('button');
-    const input = form.querySelector('input');
-    btn.textContent = '✓ Subscribed!';
-    input.value = '';
-    setTimeout(() => { btn.textContent = 'Subscribe'; }, 3000);
-  });
-});
+/* Newsletter and opt-in forms are handled by gk-forms.js. Don't add a submit
+   handler here: the old one cleared the email before gk-forms.js could send it. */
 
 /* ─── CARD HOVER TILT ─────────────────────────────────────────── */
 document.querySelectorAll('.feature-card, .testimonial-card').forEach(card => {

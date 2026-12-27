@@ -3343,4 +3343,5 @@ section { padding: 5rem 0; }
   font-family: var(--font-body, inherit); font-size: 0.875rem;
 }
 .newsletter-form .gk-role-select { order: -1; margin: 0; }
+.newsletter-form .gk-name { order: -2; flex: 1 1 40%; min-width: 0; box-sizing: border-box; }
 .gk-role-select option { color: #17191C; }

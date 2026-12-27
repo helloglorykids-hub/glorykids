@@ -123,15 +123,13 @@
       <form id="signup-form" onsubmit="handleSignup(event)">
         <input type="text" id="signup-hp" name="_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
         <div class="auth-field">
-          <label class="auth-label" for="signup-name">Full name</label>
-          <input
-            type="text"
-            id="signup-name"
-            class="auth-input"
-            placeholder="Your full name"
-            autocomplete="name"
-            required
-          />
+          <label class="auth-label" for="signup-first">First name</label>
+          <input type="text" id="signup-first" class="auth-input" placeholder="Your first name" autocomplete="given-name" maxlength="60" required />
+        </div>
+
+        <div class="auth-field">
+          <label class="auth-label" for="signup-last">Last name</label>
+          <input type="text" id="signup-last" class="auth-input" placeholder="Your last name" autocomplete="family-name" maxlength="60" required />
         </div>
 
         <div class="auth-field">
@@ -144,6 +142,19 @@
             autocomplete="email"
             required
           />
+        </div>
+
+        <div class="auth-field">
+          <label class="auth-label" for="signup-role">I am a…</label>
+          <select id="signup-role" class="auth-input" required>
+            <option value="" disabled selected>Choose one</option>
+            <option>Parent or grandparent</option>
+            <option>Homeschool parent</option>
+            <option>Children's pastor / ministry leader</option>
+            <option>Sunday School teacher / volunteer</option>
+            <option>Christian school teacher</option>
+            <option>Other</option>
+          </select>
         </div>
 
         <div class="auth-field">

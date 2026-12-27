@@ -50,6 +50,8 @@
     const ref = usersCol().doc(user.uid);
     const existing = await ref.get();
     if (existing.exists) return { id: existing.id, ...existing.data() };
+    let role = '';
+    try { role = localStorage.getItem('gk_signup_role') || ''; } catch (e) {}
     const rec = {
       email: user.email || '',
       displayName: (extra && extra.displayName) || user.displayName || '',
@@ -58,9 +60,11 @@
       plan: 'free',
       planStatus: 'active',
       createdAt: Date.now(),
+      ...(role ? { role: role.slice(0, 60) } : {}),
       ...(extra || {})
     };
     await ref.set(rec);
+    try { localStorage.removeItem('gk_signup_role'); } catch (e) {}
     return { id: user.uid, ...rec };
   }
 

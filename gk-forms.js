@@ -127,7 +127,7 @@
       var utm = window.GK_UTM || {};
       var url = isOptin ? '/api/mailerlite' : '/api/form-submit';
       var body = isOptin
-        ? { action: formId, email: data.email || '', name: data.firstName || data.name || '', role: data.role || '', source: location.href, redirect: data.redirect || '', utm_source: utm.utm_source || '', utm_medium: utm.utm_medium || '', utm_campaign: utm.utm_campaign || '' }
+        ? { action: formId, email: data.email || '', name: data.firstName || data.name || '', lastName: data.lastName || '', role: data.role || '', source: location.href, redirect: data.redirect || '', utm_source: utm.utm_source || '', utm_medium: utm.utm_medium || '', utm_campaign: utm.utm_campaign || '' }
         : {
             formId: formId,
             data: data,
@@ -187,7 +187,25 @@
     }
   }
 
-  function init() { document.querySelectorAll('form[data-gk-form]').forEach(function (f) { addRoleSelect(f); wire(f); }); }
+  /* Every signup form asks for a first and last name. The welcome emails greet
+     people by first name; MailerLite stores the last name separately. */
+  function addNames(form) {
+    if (!ROLE_FORMS[form.getAttribute('data-gk-form')]) return;
+    var email = form.querySelector('input[type="email"]');
+    if (!email) return;
+    [['firstName', 'First name', 'given-name'], ['lastName', 'Last name', 'family-name']].forEach(function (n) {
+      if (form.querySelector('input[name="' + n[0] + '"]')) return;
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.name = n[0]; inp.required = true; inp.maxLength = 60;
+      inp.className = (email.className + ' gk-name').trim();
+      inp.style.cssText = email.style.cssText;
+      inp.placeholder = n[1]; inp.autocomplete = n[2];
+      inp.setAttribute('aria-label', n[1]);
+      email.insertAdjacentElement('beforebegin', inp);
+    });
+  }
+
+  function init() { document.querySelectorAll('form[data-gk-form]').forEach(function (f) { addNames(f); addRoleSelect(f); wire(f); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 

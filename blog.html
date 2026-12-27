@@ -211,9 +211,9 @@
           <div class="sidebar-card reveal">
             <div class="sidebar-card__title">📬 Free Weekly Tips</div>
             <p style="font-size:0.875rem; color:var(--gray-500); margin-bottom:1rem;">Get our best articles and free resources, as they're published.</p>
-            <form onsubmit="return false;" style="display:flex; flex-direction:column; gap:0.65rem;">
-              <input type="email" placeholder="Your email address" class="form-input" style="font-size:0.875rem;" />
-              <button class="btn btn--primary" style="width:100%; justify-content:center;">Subscribe Free</button>
+            <form data-gk-form="newsletter" style="display:flex; flex-direction:column; gap:0.65rem;">
+              <input type="email" name="email" required placeholder="Your email address" class="form-input" style="font-size:0.875rem;" />
+              <button type="submit" class="btn btn--primary" style="width:100%; justify-content:center;">Subscribe Free</button>
             </form>
           </div>
           <div class="sidebar-card reveal">

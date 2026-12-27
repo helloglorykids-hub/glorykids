@@ -86,15 +86,25 @@ exports.handler = async (event) => {
       action: formId,
       email,
       name: data.firstName || data.name || '',
+      lastName: data.lastName || '',
       source: rec.pageUrl,
       role: data.role
     });
     return json(200, { ok: true, id: submissionId, already: !!j.already });
   }
 
-  // Newsletter opt-in
+  // Newsletter opt-in → the same welcome funnel as free-lesson signups. The
+  // redirect gives the welcome email's button its link (the lesson library).
   if ((body.newsletter || formId === 'newsletter') && email) {
-    await subscribeMailerLite({ action: 'subscribe', email, name: data.firstName || data.name || '', role: data.role });
+    await subscribeMailerLite({
+      action: 'signup-nudge',
+      email,
+      name: data.firstName || data.name || '',
+      lastName: data.lastName || '',
+      source: rec.pageUrl,
+      redirect: '/free-bible-lessons.html',
+      role: data.role
+    });
   }
 
   return json(200, { ok: true, id: submissionId, logged: dbOk });

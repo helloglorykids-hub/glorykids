@@ -87,7 +87,7 @@ const safePath = p => (typeof p === 'string' && /^\/(?!\/)[\w\-./%]*$/.test(p) &
 
 /**
  * Upsert a subscriber for one allowlisted action.
- * input: { email, name?, source?, redirect?, membershipPlan? } — any other key is ignored.
+ * input: { email, name?, lastName?, source?, redirect?, membershipPlan? } — any other key is ignored.
  * Returns { ok, status?, already, id?, error? }.
  */
 async function upsert(action, input = {}) {
@@ -102,6 +102,7 @@ async function upsert(action, input = {}) {
 
   const fields = {};
   if (input.name) fields.name = String(input.name).slice(0, 100);
+  if (input.lastName) fields.last_name = String(input.lastName).trim().slice(0, 100);
   if (input.source) fields.opt_in_source = String(input.source).slice(0, 250);
   if (roleLabel(input.role)) fields.role = roleLabel(input.role);
   if (action === 'signup-nudge') {

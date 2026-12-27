@@ -279,6 +279,7 @@
 }
 .auth-input:focus { border-color: var(--primary); background: var(--color-card-hover); box-shadow: 0 0 0 3px rgba(123,94,167,0.1); }
 .auth-input::placeholder { color: var(--gray-400); }
+select.auth-input option { color: #17191C; background: #fff; }
 .auth-input-wrap .auth-input { padding-right: 3rem; }
 
 .auth-pw-toggle {

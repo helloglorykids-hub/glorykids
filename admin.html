@@ -2189,7 +2189,7 @@ async function renderMembers() {
     return `
       <tr>
         <td>${u.displayName || (u.email ? u.email.split('@')[0] : '(no email on file)')} ${adminBadge}</td>
-        <td>${u.email || '—'}</td>
+        <td>${u.email || '—'}${u.role ? `<br><small>${esc(u.role)}</small>` : ''}</td>
         <td>${planBadge}</td>
         <td>${statusBadge}</td>
         <td>${new Date(u.createdAt).toLocaleDateString()}</td>
