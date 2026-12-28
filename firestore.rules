@@ -26,12 +26,18 @@ service cloud.firestore {
     // status; only the admin account can do that (via the admin panel).
     match /users/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
-      allow create: if isSignedIn() && request.auth.uid == uid && request.resource.data.isAdmin == false;
+      allow create: if isSignedIn() && request.auth.uid == uid && request.resource.data.isAdmin == false &&
+        // A new account always starts free. Paid plans are set by PayPal's
+        // confirmation (Admin SDK) or by the admin, never by the browser.
+        request.resource.data.get('plan', 'free') == 'free' &&
+        !request.resource.data.keys().hasAny(['accessEndsAt', 'pastDueSince', 'orgId', 'isOrgOwner']);
       allow update: if isAdmin() || (
         isSignedIn() && request.auth.uid == uid &&
         request.resource.data.isAdmin == resource.data.isAdmin &&
         request.resource.data.plan == resource.data.plan &&
-        request.resource.data.planStatus == resource.data.planStatus
+        request.resource.data.planStatus == resource.data.planStatus &&
+        !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['accessEndsAt', 'pastDueSince', 'orgId', 'isOrgOwner', 'email'])
       );
       allow delete: if isAdmin();
     }
@@ -42,11 +48,11 @@ service cloud.firestore {
       allow create: if isAdmin();
     }
 
-    // Support tickets — anyone (including signed-out visitors) can submit
-    // one via the chatbot/contact form; only the admin can read/manage them.
+    // Support tickets — written only by our own server (/api/chat, /api/member
+    // and /api/form-submit), which checks who is sending and how often. Nobody
+    // can write one straight into the database.
     match /tickets/{id} {
-      allow create: if true;
-      allow read, update, delete: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     // Blog comments — anyone can submit one (always created unapproved, so
@@ -169,6 +175,16 @@ service cloud.firestore {
     match /lessonDownloads/{id} {
       allow read: if isAdmin();
       allow write: if false;
+    }
+
+    // Members' downloads and personal member-area state. Written only by
+    // /api/member and /api/member-file (Admin SDK, bypasses these rules).
+    match /memberDownloads/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /memberState/{uid} {
+      allow read, write: if false;
     }
 
     // Church organisations / team seats. Provisioned + mutated only by the

@@ -5,47 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Activities & Resources | Glory Kids Ministries</title>
   <meta name="description" content="Crafts, games, coloring pages, memory verse activities, object lessons, and more — all designed to make Bible truth stick for kids." />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="auth.css" />
-  <link rel="stylesheet" href="homepage.css" />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <style>
-    .resource-section { margin-bottom: 4rem; }
-    .resource-section__header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
-    .resource-section__title { font-size: 1.5rem; font-weight: 800; color: var(--white); display: flex; align-items: center; gap: 0.65rem; }
-    .resource-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
-    .resource-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-    @media(max-width:1024px) { .resource-grid-4 { grid-template-columns: repeat(2,1fr); } .resource-grid-3 { grid-template-columns: repeat(2,1fr); } }
-    @media(max-width:600px) { .resource-grid-4 { grid-template-columns: 1fr; } .resource-grid-3 { grid-template-columns: 1fr; } }
-    .res-card {
-      background: var(--color-card); border-radius: var(--radius-xl);
-      overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--gray-100);
-      transition: var(--transition); cursor: pointer;
-    }
-    .res-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
-    .res-card__img { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; position: relative; }
-    .res-card__free { position: absolute; top: 0.65rem; right: 0.65rem; background: var(--green); color: white; padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-family: var(--font-heading); font-size: 0.65rem; font-weight: 700; }
-    .res-card__member { position: absolute; top: 0.65rem; right: 0.65rem; background: var(--primary); color: white; padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-family: var(--font-heading); font-size: 0.65rem; font-weight: 700; }
-    .res-card__body { padding: 1.1rem; }
-    .res-card__title { font-family: var(--font-heading); font-weight: 700; font-size: 0.9rem; color: var(--white); margin-bottom: 0.3rem; }
-    .res-card__meta { font-size: 0.78rem; color: var(--gray-400); display: flex; gap: 0.65rem; }
-    .res-card__btn { display: block; text-align: center; padding: 0.55rem; font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700; background: var(--primary-lighter); color: var(--primary); transition: var(--transition); }
-    .res-card:hover .res-card__btn { background: var(--primary); color: white; }
-    .object-lesson-card {
-      display: grid; grid-template-columns: 80px 1fr; gap: 1.25rem;
-      background: var(--color-card); border-radius: var(--radius-lg); padding: 1.25rem;
-      box-shadow: var(--shadow); border: 1px solid var(--gray-100);
-      transition: var(--transition); align-items: start;
-    }
-    .object-lesson-card:hover { transform: translateX(4px); box-shadow: var(--shadow-md); }
-    .object-lesson-card__icon { width: 80px; height: 80px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; flex-shrink: 0; }
-    .object-lesson-card__title { font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; color: var(--white); margin-bottom: 0.3rem; }
-    .object-lesson-card__verse { font-size: 0.78rem; color: var(--primary); font-weight: 600; margin-bottom: 0.35rem; }
-    .object-lesson-card__desc { font-size: 0.82rem; color: var(--gray-500); line-height: 1.6; }
-    .download-row { display: flex; gap: 0.5rem; margin-top: 0.65rem; }
-  </style>
   <!-- gk:managed:start -->
   <link rel="icon" href="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/site-assets%2F1788629595584_Glory_Kids_Ministry_Favicon.png?alt=media&amp;token=83c6e1b8-c7af-4308-a5aa-d025d679360e">
   <link rel="canonical" href="https://www.glorykidsministry.com/activities.html">
@@ -68,359 +27,62 @@
   <!-- gk:head-code -->
 <meta name="p:domain_verify" content="f83fe9a5d725dc83211625f017a62206"/>
 <!-- /gk:head-code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DaRvzig.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/fraunces/v40/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92usiIk_WBq8U_9v0c2Wa0KxC9TeP2Xz5c.woff2" crossorigin><link rel="stylesheet" href="/gk-fonts.css">
+  <link rel="stylesheet" href="/gk-shell.css" />
+  <style>
+:root{--black:#17191C;--char:#24272C;--cream:#FFF9ED;--coral:#FF4B32;--gold:#FFB000;--navy:#06245A;--teal:#00BFC4;--purple:#66249A;--soft:#bdbbb5;--glow:#5aa9e6;
+  --font:'Figtree','Figtree Hold','Segoe UI',sans-serif;--disp:'Fraunces','Fraunces Hold',Georgia,serif;--soft-cut:'SOFT' 100,'opsz' 144;--small-cut:'SOFT' 100,'opsz' 40;--h1:clamp(2.6rem,min(4.7vw,8.6svh),5.2rem);--h2:clamp(1.95rem,3.1vw,3rem);--h3:clamp(1.2rem,1.5vw,1.4rem);--ease:cubic-bezier(.2,.75,.15,1)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:96px;background:var(--black)}
+body{margin:0;background:var(--black);color:var(--cream);font:450 1.0625rem/1.65 var(--font)}
+h1,h2,h3,p,ul,ol,figure{margin:0}ul,ol{padding:0;list-style:none}img{display:block;max-width:100%;height:auto}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3,.btn,.kick,summary,i{font-family:var(--disp)}h1,h2{font-variation-settings:var(--soft-cut);font-weight:800;line-height:1.08;letter-spacing:-.018em;text-wrap:balance}h3,.btn,summary{font-variation-settings:var(--small-cut)}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}:focus-visible{outline:3px solid var(--coral);outline-offset:4px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 24px;border-radius:99px;background:var(--coral);color:var(--black);font-weight:800;font-size:1.03rem;line-height:1.1;text-decoration:none;text-align:center;transition:transform .35s var(--ease),background .25s}.btn:hover{background:#ff6a54;transform:translateY(-2px)}.btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.btn.line:hover{background:var(--cream);color:var(--black)}
+[hidden]{display:none!important}
+.top{padding:28px 0;display:grid;align-content:center}.top .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(28px,4.4vw,64px);align-items:center}
+.crumb{color:var(--soft);font-size:.95rem;margin-bottom:16px}.crumb a{text-underline-offset:4px}h1{font-size:clamp(2.2rem,3.9vw,3.6rem)!important}.kw{display:block;font:700 1.05rem/1.4 var(--font);letter-spacing:0;color:var(--gold);margin-bottom:12px}
+.lead{font-size:1.15rem;line-height:1.55;margin-top:14px;max-width:36em}.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.top figure{border-radius:18px;overflow:hidden}.top figure img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 12%;animation:near 1.6s var(--ease)}@keyframes near{from{transform:scale(1.08)}}
+@media(min-width:901px){.top{min-height:clamp(600px,100svh - 70px,640px)}}@media(max-width:900px){.top .wrap{grid-template-columns:1fr;gap:22px}.top figure{order:-1}}
+.sec{padding:clamp(44px,5vw,76px) 0}.cream{background:var(--cream);color:var(--navy)}.gold{background:var(--gold);color:var(--navy)}.navyb{background:var(--navy);color:var(--cream)}h2{font-size:clamp(1.7rem,2.6vw,2.4rem)}h3{font-size:1.25rem;font-weight:800;line-height:1.2}
+details{background:#fff;color:var(--navy);border-radius:12px;padding:0 20px;margin-bottom:10px}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;font-weight:800;padding:15px 0;line-height:1.25}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:1.5rem;line-height:.8;color:var(--coral);transition:transform .3s var(--ease)}[open]>summary::after{transform:rotate(45deg)}details>:last-child{padding-bottom:16px}details ul{list-style:disc;padding-left:20px}
+.go{text-align:center}.go .lead{margin-inline:auto}.go .acts{justify-content:center}
+.fm label{display:block;font-weight:700;margin-top:14px}.fm :is(input:not([type=checkbox]),select){display:block;width:100%;height:52px;margin-top:5px;border:0;border-radius:12px;padding:0 15px;background:#fff;color:var(--navy);font:600 1.05rem/1.2 var(--font);box-shadow:inset 0 0 0 2px rgba(6,36,90,.32)}.fm .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.fm .btn{width:100%;margin-top:20px}.fm .tick{display:flex;gap:10px;align-items:flex-start;font-weight:500}.fm .tick input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--navy)}
+.mock{font-size:.97rem;margin-top:14px;font-weight:600}.tl{font-weight:700;text-underline-offset:4px}.btn.navy{background:var(--navy);color:var(--cream)}.btn.navy:hover{background:#0d3a8a}
+.seg{display:inline-flex;flex-wrap:wrap;background:rgba(6,36,90,.12);border-radius:26px;padding:4px}.seg button,.seg a{min-height:44px;padding:8px 18px;border-radius:99px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}.seg [aria-pressed=true],.seg [aria-current]{background:var(--navy);color:var(--cream)}
+@media(max-width:560px){.fm .two{grid-template-columns:1fr}.acts .btn{flex:1 1 auto}}
+.ac{display:grid;grid-template-columns:240px 1fr;gap:clamp(28px,5vw,70px);align-items:center}.ac+.ac{margin-top:56px;padding-top:56px;border-top:2px solid rgba(6,36,90,.15)}.ac>img{border-radius:10px;box-shadow:0 18px 40px rgba(6,36,90,.22);transform:rotate(-3deg);width:100%}.ac:nth-child(even)>img{transform:rotate(3deg)}.ac li{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 0;border-top:1px solid rgba(6,36,90,.2)}.ac ul{margin-top:14px}.ac .btn,.obs .btn{min-height:44px;font-size:1rem;flex:none}
+.obs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}.obs li{background:var(--cream);border-radius:16px;padding:24px;display:grid;gap:8px;align-content:start;justify-items:start}.obs .ref{font-weight:700}.obs .btn{margin-top:8px}@media(max-width:760px){.ac{grid-template-columns:1fr}.ac>img{width:150px;margin-inline:auto}.obs{grid-template-columns:1fr}}@media(max-width:420px){.ac li{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+  </style>
 </head>
 <body>
-<div id="page-loader"><div class="loader-content"><div class="loader-logo">🎨 Activities</div><div class="loader-bar"></div></div></div>
-<div id="progress-bar"></div>
-
-<nav class="nav" id="nav">
-  <div class="container">
-    <div class="nav__inner">
-      <a href="index.html" class="nav__logo">
-<img class="nav__logo-img" src="images/glory-kids-logo.png" alt="Glory Kids Ministries logo" width="42" height="42" />
-        <span class="nav__logo-text">Glory <span>Kids</span> Ministries</span>
-      </a>
-      <ul class="nav__links">
-        <li><a href="free-bible-lessons.html" class="nav__link">Free Lessons</a></li>
-        <li><a href="this-month.html" class="nav__link">This Month's Pack</a></li>
-        <li><a href="church.html" class="nav__link">For Churches</a></li>
-        <li><a href="shop.html" class="nav__link">Shop</a></li>
-        <li class="nav__dropdown">
-          <a href="blog.html" class="nav__link">Resources ▾</a>
-          <div class="nav__dropdown-menu">
-            <a href="blog.html#parents" class="nav__dropdown-item"><span>👨‍👩‍👧</span> For Parents</a>
-            <a href="blog.html#pastors" class="nav__dropdown-item"><span>⛪</span> For Pastors</a>
-            <a href="blog.html#kidmin" class="nav__dropdown-item"><span>🌟</span> For Kidmin Leaders</a>
-          </div>
-        </li>
-        <li><a href="about.html" class="nav__link">About</a></li>
-      </ul>
-      <div class="nav__actions">
-        <a href="login.html" class="gk-nav-btn gk-nav-btn--ghost">Login</a>
-        <a href="church.html" class="gk-nav-btn gk-nav-btn--cta">Get Church License →</a>
-      </div>
-      <button class="nav__hamburger" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav__inner">
+    <a href="/index.html" class="nav__logo"><img class="em" src="/images/rd/emblem.webp" alt="" width="46" height="46"><img class="wm" src="/images/rd/wordmark.webp" alt="Glory Kids" width="138"></a>
+    <ul class="nav__links"><li><a href="/free-bible-lessons.html" class="nav__link">Free Lessons</a></li><li><a href="/glory-kids-curriculum.html" class="nav__link">Curriculum</a></li><li><a href="/church.html" class="nav__link">For Churches</a></li><li><a href="/shop.html" class="nav__link">Shop</a></li><li><a href="/blog.html" class="nav__link">Resources</a></li><li><a href="/about.html" class="nav__link">About</a></li></ul>
+    <div class="nav__actions"><a href="/login.html" class="gk-nav-btn gk-nav-btn--ghost">Login</a><a href="/glory-kids-curriculum.html#pricing" class="gk-nav-btn gk-nav-btn--cta">Start Membership</a></div>
+    <button class="nav__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
-</nav>
-
-<!-- Mobile Nav -->
-<div class="nav__mobile">
-  <a href="index.html" class="nav__mobile-link">🏠 Home</a>
-  <a href="free-bible-lessons.html" class="nav__mobile-link">📖 Free Lessons</a>
-  <a href="this-month.html" class="nav__mobile-link">📦 This Month's Pack</a>
-  <a href="church.html" class="nav__mobile-link">⛪ For Churches</a>
-  <a href="shop.html" class="nav__mobile-link">🛒 Shop</a>
-  <a href="blog.html" class="nav__mobile-link">📝 Resources</a>
-  <a href="about.html" class="nav__mobile-link">ℹ️ About</a>
-  <a href="login.html" class="nav__mobile-link">👤 Login</a>
-  <div class="nav__mobile-cta">
-    <a href="church.html" class="gk-btn gk-btn--cta gk-btn--lg" style="width:100%;justify-content:center;">Get Church License →</a>
-  </div>
-</div>
-
-<section class="page-hero activities-header page-hero--flanked">
-  <div class="page-hero__fx" aria-hidden="true">
-    <span class="ph-orb ph-orb--a"></span>
-    <span class="ph-orb ph-orb--b"></span>
-    <span class="ph-orb ph-orb--c"></span>
-    <span class="ph-spark" style="top:14%;left:10%;animation-delay:0s">✨</span>
-    <span class="ph-spark" style="top:22%;left:88%;animation-delay:.6s">⭐</span>
-    <span class="ph-spark" style="top:68%;left:6%;animation-delay:1.1s">✨</span>
-    <span class="ph-spark" style="top:78%;left:92%;animation-delay:1.6s">⭐</span>
-    <span class="ph-spark" style="top:8%;left:52%;animation-delay:2s">✨</span>
-  </div>
-  <div class="container">
-    <div class="hero-flank-row">
-      <div class="hero-flank-side hero-flank-side--left" aria-hidden="true">
-        <img class="hero-flank-img hero-flank-img--back" src="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/post-images%2F1786637416732_featured.jpg?alt=media&token=877e030b-86dc-47fe-ab7d-530202991dfa" alt="The Lord's Prayer, Explained for Kids" loading="lazy" decoding="async">
-        <img class="hero-flank-img hero-flank-img--front" src="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/post-images%2F1786894478782_featured.jpg?alt=media&token=31f23597-4ab4-484c-ab00-16f55b3df25a" alt="The Nativity Story" loading="lazy" decoding="async">
-      </div>
-      <div class="hero-flank-text">
-    <h1>Activities &amp;<br><span style="color:var(--gold);">Resources</span></h1>
-    <p>Crafts, games, coloring pages, memory verse tools, and object lessons — everything to make Bible truth stick in kids' hearts.</p>
-    </div>
-      <div class="hero-flank-side hero-flank-side--right" aria-hidden="true">
-        <img class="hero-flank-img hero-flank-img--front" src="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/post-images%2F1786524910495_featured.jpg?alt=media&token=814095e5-63ba-49ba-928d-e74e3364b90b" alt="Noah's Ark" loading="lazy" decoding="async">
-        <img class="hero-flank-img hero-flank-img--back" src="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/post-images%2F1786636017417_featured.jpg?alt=media&token=50b2b70a-a7a6-4f62-b6cd-079e93166e9b" alt="Daniel in the Lion's Den" loading="lazy" decoding="async">
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CATEGORY QUICK LINKS -->
-<section class="gk-light-section" style="padding:2.5rem 0; position:relative; overflow:hidden;">
-  <svg style="position:absolute;left:0;right:0;top:-1px;width:100%;height:56px;z-index:1;pointer-events:none;" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 0H1440V33C1245 59 1090 14 760 31 470 46 245 9 0 30Z" fill="#101114"/>
-  </svg>
-  <div class="container" style="position:relative;z-index:2;">
-    <div class="activity-grid reveal">
-      <div class="activity-card" onclick="location.href='#crafts'">
-        <div class="activity-card__emoji">🎨</div>
-        <div class="activity-card__title">Crafts</div>
-        <div class="activity-card__count">85+ crafts</div>
-      </div>
-      <div class="activity-card" onclick="location.href='#games'">
-        <div class="activity-card__emoji">🎮</div>
-        <div class="activity-card__title">Games</div>
-        <div class="activity-card__count">60+ games</div>
-      </div>
-      <div class="activity-card" onclick="location.href='#coloring'">
-        <div class="activity-card__emoji">🖍️</div>
-        <div class="activity-card__title">Coloring Pages</div>
-        <div class="activity-card__count">120+ pages</div>
-      </div>
-      <div class="activity-card" onclick="location.href='#memory'">
-        <div class="activity-card__emoji">🧠</div>
-        <div class="activity-card__title">Memory Verses</div>
-        <div class="activity-card__count">200+ resources</div>
-      </div>
-      <div class="activity-card" onclick="location.href='#object'">
-        <div class="activity-card__emoji">🔬</div>
-        <div class="activity-card__title">Object Lessons</div>
-        <div class="activity-card__count">50+ lessons</div>
-      </div>
-      <div class="activity-card" onclick="location.href='#worship'">
-        <div class="activity-card__emoji">🎵</div>
-        <div class="activity-card__title">Worship Guides</div>
-        <div class="activity-card__count">30+ guides</div>
-      </div>
-      <div class="activity-card" onclick="location.href='#drama'">
-        <div class="activity-card__emoji">🎭</div>
-        <div class="activity-card__title">Drama Scripts</div>
-        <div class="activity-card__count">25+ scripts</div>
-      </div>
-      <div class="activity-card" onclick="location.href='#devotionals'">
-        <div class="activity-card__emoji">📬</div>
-        <div class="activity-card__title">Devotionals</div>
-        <div class="activity-card__count">Weekly</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-
-    <!-- CRAFTS -->
-    <div class="resource-section" id="crafts">
-      <div class="resource-section__header reveal">
-        <div class="resource-section__title">🎨 Bible Crafts</div>
-        <a href="glory-kids-curriculum.html#pricing" class="btn btn--outline btn--sm">View All 85+ →</a>
-      </div>
-      <div class="resource-grid-4">
-        <div class="res-card reveal reveal-delay-1">
-          <div class="res-card__img" style="background:linear-gradient(135deg,#FEF0D3,#FDEBD9);">⛵<span class="res-card__free">FREE</span></div>
-          <div class="res-card__body"><div class="res-card__title">Noah's Ark Paper Boat</div><div class="res-card__meta"><span>Ages 4–8</span><span>•</span><span>15 min</span></div></div>
-          <div class="res-card__btn">Download Free</div>
-        </div>
-        <div class="res-card reveal reveal-delay-2">
-          <div class="res-card__img" style="background:linear-gradient(135deg,#EDE7F6,#FDEBD9);">🌟<span class="res-card__member">MEMBER</span></div>
-          <div class="res-card__body"><div class="res-card__title">Star of Bethlehem Mobile</div><div class="res-card__meta"><span>Ages 5–10</span><span>•</span><span>20 min</span></div></div>
-          <div class="res-card__btn">Members Only ✨</div>
-        </div>
-        <div class="res-card reveal reveal-delay-3">
-          <div class="res-card__img" style="background:linear-gradient(135deg,#D9F0E1,#D6EDF9);">🦁<span class="res-card__free">FREE</span></div>
-          <div class="res-card__body"><div class="res-card__title">Daniel's Lion Paper Bag Puppet</div><div class="res-card__meta"><span>Ages 3–7</span><span>•</span><span>10 min</span></div></div>
-          <div class="res-card__btn">Download Free</div>
-        </div>
-        <div class="res-card reveal reveal-delay-1">
-          <div class="res-card__img" style="background:linear-gradient(135deg,#FDEBD9,#FEF0D3);">🍎<span class="res-card__member">MEMBER</span></div>
-          <div class="res-card__body"><div class="res-card__title">Fruit of the Spirit Tree</div><div class="res-card__meta"><span>Ages 3-13</span><span>•</span><span>25 min</span></div></div>
-          <div class="res-card__btn">Members Only ✨</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- COLORING PAGES -->
-    <div class="resource-section" id="coloring">
-      <div class="resource-section__header reveal">
-        <div class="resource-section__title">🖍️ Coloring Pages</div>
-        <a href="glory-kids-curriculum.html#pricing" class="btn btn--outline btn--sm">View All 120+ →</a>
-      </div>
-      <div class="resource-grid-4">
-        <div class="res-card reveal reveal-delay-1">
-          <div class="res-card__img" style="background:linear-gradient(135deg,#D6EDF9,#EDE7F6);">🕊️<span class="res-card__free">FREE</span></div>
-          <div class="res-card__body"><div class="res-card__title">Jesus Is Baptised</div><div class="res-card__meta"><span>All Ages</span><span>•</span><span>PDF</span></div></div>
-          <div class="res-card__btn">Download Free</div>
-        </div>
-        <div class="res-card reveal reveal-delay-2">
-          <div class="res-card__img" style="background:linear-gradient(135deg,#FEF0D3,#D9F0E1);">🌈<span class="res-card__free">FREE</span></div>
-          <div class="res-card__body"><div class="res-card__title">God's Promise Rainbow</div><div class="res-card__meta"><span>Ages 3–7</span><span>•</span><span>PDF</span></div></div>
-          <div class="res-card__btn">Download Free</div>
-        </div>
-        <div class="res-card reveal reveal-delay-3">
-          <div class="res-card__img" style="background:linear-gradient(135deg,#FDEBD9,#EDE7F6);">✝️<span class="res-card__member">MEMBER</span></div>
-          <div class="res-card__body"><div class="res-card__title">Easter Morning Scene</div><div class="res-card__meta"><span>All Ages</span><span>•</span><span>PDF</span></div></div>
-          <div class="res-card__btn">Members Only ✨</div>
-        </div>
-        <div class="res-card reveal reveal-delay-1">
-          <div class="res-card__img" style="background:linear-gradient(135deg,#FDEBD9,#FEF0D3);">⭐<span class="res-card__member">MEMBER</span></div>
-          <div class="res-card__body"><div class="res-card__title">Nativity Scene (Detailed)</div><div class="res-card__meta"><span>Ages 6–12</span><span>•</span><span>PDF</span></div></div>
-          <div class="res-card__btn">Members Only ✨</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- MEMORY VERSE RESOURCES -->
-    <div class="resource-section" id="memory" style="background:var(--primary-lighter); border-radius:var(--radius-xl); padding:2.5rem;">
-      <div class="resource-section__header reveal">
-        <div class="resource-section__title">🧠 Memory Verse Resources</div>
-        <a href="glory-kids-curriculum.html#pricing" class="btn btn--primary btn--sm">Unlock All →</a>
-      </div>
-      <div class="resource-grid-3">
-        <div class="res-card reveal reveal-delay-1">
-          <div class="res-card__img" style="background:linear-gradient(135deg,var(--primary-light),var(--gold-light));">🃏<span class="res-card__free">FREE</span></div>
-          <div class="res-card__body"><div class="res-card__title">John 3:16 Flashcard Set</div><div class="res-card__meta"><span>All Ages</span><span>•</span><span>12 cards</span></div></div>
-          <div class="res-card__btn">Download Free</div>
-        </div>
-        <div class="res-card reveal reveal-delay-2">
-          <div class="res-card__img" style="background:linear-gradient(135deg,var(--gold-light),var(--coral-light));">🧩<span class="res-card__member">MEMBER</span></div>
-          <div class="res-card__body"><div class="res-card__title">Psalm 23 Puzzle Game</div><div class="res-card__meta"><span>Ages 5–10</span><span>•</span><span>Printable</span></div></div>
-          <div class="res-card__btn">Members Only ✨</div>
-        </div>
-        <div class="res-card reveal reveal-delay-3">
-          <div class="res-card__img" style="background:linear-gradient(135deg,var(--teal-light),var(--green-light));">🎵<span class="res-card__member">MEMBER</span></div>
-          <div class="res-card__body"><div class="res-card__title">Memory Verse Song Bundle (×20)</div><div class="res-card__meta"><span>All Ages</span><span>•</span><span>MP3 + Lyrics</span></div></div>
-          <div class="res-card__btn">Members Only ✨</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- OBJECT LESSONS -->
-    <div class="resource-section" id="object" style="margin-top:2.5rem;">
-      <div class="resource-section__header reveal">
-        <div class="resource-section__title">🔬 Object Lessons</div>
-        <a href="glory-kids-curriculum.html#pricing" class="btn btn--outline btn--sm">Browse All →</a>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:1rem;">
-        <div class="object-lesson-card reveal">
-          <div class="object-lesson-card__icon" style="background:var(--primary-light);">🌊</div>
-          <div>
-            <div class="object-lesson-card__title">Walking on Water — Faith over Fear</div>
-            <div class="object-lesson-card__verse">Matthew 14:22–33 · Ages 3-13</div>
-            <div class="object-lesson-card__desc">Using a bowl of water and a small plastic figure, kids visually experience what it means to keep your eyes on Jesus — and what happens when you don't.</div>
-            <div class="download-row"><a href="#" class="btn btn--primary btn--sm">Free Download</a></div>
-          </div>
-        </div>
-        <div class="object-lesson-card reveal">
-          <div class="object-lesson-card__icon" style="background:var(--gold-light);">🕯️</div>
-          <div>
-            <div class="object-lesson-card__title">Let Your Light Shine — Be the Light</div>
-            <div class="object-lesson-card__verse">Matthew 5:14–16 · Ages 4–10</div>
-            <div class="object-lesson-card__desc">A simple candle demonstration that shows kids how one life shining for Jesus can light up the whole room — and why hiding our light makes no sense.</div>
-            <div class="download-row"><a href="#" class="btn btn--primary btn--sm">Free Download</a></div>
-          </div>
-        </div>
-        <div class="object-lesson-card reveal">
-          <div class="object-lesson-card__icon" style="background:var(--green-light);">🌱</div>
-          <div>
-            <div class="object-lesson-card__title">The Parable of the Sower — Good Soil</div>
-            <div class="object-lesson-card__verse">Mark 4:1–20 · Ages 6–12</div>
-            <div class="object-lesson-card__desc">Four cups with different "soil" types and seeds reveal which conditions allow God's Word to take root. A memorable, hands-on lesson kids won't forget.</div>
-            <div class="download-row"><a href="glory-kids-curriculum.html#pricing" class="btn btn--outline btn--sm">Members Only ✨</a></div>
-          </div>
-        </div>
-        <div class="object-lesson-card reveal">
-          <div class="object-lesson-card__icon" style="background:var(--rose-light);">❤️</div>
-          <div>
-            <div class="object-lesson-card__title">God's Unconditional Love — The Stained Paper</div>
-            <div class="object-lesson-card__verse">Romans 5:8 · Ages 3-13</div>
-            <div class="object-lesson-card__desc">Watch a "dirty" piece of paper become clean and white again using bleach and water — a powerful visual of what Jesus does to our hearts when we ask Him in.</div>
-            <div class="download-row"><a href="glory-kids-curriculum.html#pricing" class="btn btn--outline btn--sm">Members Only ✨</a></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- MEMBER CTA -->
-<section style="padding:3rem 0; background:var(--gray-50);">
-  <div class="container">
-    <div class="membership-spotlight reveal" style="text-align:center;">
-      <div style="position:relative;z-index:1;">
-        <div style="font-size:3rem;margin-bottom:1rem;">🎨</div>
-        <h2 style="color:white;margin-bottom:1rem;">Unlock the Full Activity Library with<br>Glory Kids Membership</h2>
-        <p style="color:rgba(255,255,255,0.8);max-width:540px;margin:0 auto 2rem;">Glory Kids Membership is open now. Members get unlimited access to every craft, coloring page, game, object lesson, memory verse resource, drama script, and worship guide — plus new content added as it's finished.</p>
-        <a href="glory-kids-curriculum.html#pricing" class="btn btn--gold btn--lg">✨ Join Membership — $29.99/mo →</a>
-        <p style="color:rgba(255,255,255,0.5);font-size:0.82rem;margin-top:1rem;">No contracts · Cancel anytime · Instant access</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer class="gk-footer">
-  <div class="container">
-    <div class="gk-footer__grid">
-      <div class="gk-footer__brand">
-        <div class="gk-footer__logo"><img class="footer__logo-img" src="images/glory-kids-logo.png" alt="Glory Kids Ministries logo" width="32" height="32" /> Glory Kids Ministries</div>
-        <p class="gk-footer__desc">Spirit-filled Bible lessons and curriculum designed for kids to encounter Jesus. Free printable Bible lessons, complete curriculum, and resources for creating real encounters with God at home, in church, and at school. Raising a generation that encounters Jesus.</p>
-        <div class="gk-footer__social">
-          <a href="https://www.instagram.com/glorykidsministry/" aria-label="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.148 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
-          <a href="https://www.youtube.com/@Glorykidsministry" aria-label="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a2.994 2.994 0 0 0-2.107-2.117C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.391.524A2.994 2.994 0 0 0 .502 6.186 31.26 31.26 0 0 0 0 12a31.26 31.26 0 0 0 .502 5.814 2.994 2.994 0 0 0 2.107 2.117c1.886.524 9.391.524 9.391.524s7.505 0 9.391-.524a2.994 2.994 0 0 0 2.107-2.117A31.26 31.26 0 0 0 24 12a31.26 31.26 0 0 0-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
-          <a href="https://www.pinterest.com/glorykidsbiblelessons/" aria-label="Pinterest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.768 1.518 1.688 0 1.029-.653 2.567-.992 3.995-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.4.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.365 18.592 0 12.017 0z"/></svg></a>
-          <a href="https://www.tiktok.com/@glorykidsministry" aria-label="TikTok" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82c-.9-.98-1.4-2.26-1.4-3.62h-3.45v13.3a3.3 3.3 0 1 1-2.33-3.15V8.9a6.75 6.75 0 1 0 5.78 6.68V9.4a8.16 8.16 0 0 0 4.9 1.63V7.57a4.85 4.85 0 0 1-3.5-1.75z"/></svg></a>
-          <a href="https://www.etsy.com/shop/GloryKidsMinistries" aria-label="Etsy Shop" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z"/></svg></a>
-        </div>
-      </div>
-
-      <div>
-        <div class="gk-footer__title">Resources</div>
-        <ul class="gk-footer__links">
-          <li><a href="free-bible-lessons.html">Free Bible Lessons</a></li>
-          <li><a href="curriculum-packs.html">Curriculum Packs</a></li>
-          <li><a href="glory-kids-curriculum.html">Glory Kids Membership</a></li>
-          <li><a href="blog.html">Blog</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <div class="gk-footer__title">Company</div>
-        <ul class="gk-footer__links">
-          <li><a href="about.html">About Us</a></li>
-          <li><a href="faq/index.html">FAQ</a></li>
-          <li><a href="contact.html">Contact</a></li>
-          <li><a href="about.html#donate">Donate</a></li>
-          <li><a href="contact.html">Partner With Us</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <div class="gk-footer__title">Stay Inspired</div>
-        <p class="gk-footer__desc">Get free lessons, tips, and ministry inspiration.</p>
-        <form class="newsletter-form gk-newsletter" data-gk-form="newsletter">
-          <input type="email" name="email" required placeholder="Enter your email" />
-          <button type="submit">Subscribe</button>
-        </form>
-      </div>
-    </div>
-
-    <div class="gk-footer__bottom">
-      <span>© 2026 Glory Kids Ministries. All rights reserved.</span>
-      <div class="gk-footer__legal">
-        <a href="privacy-policy.html">Privacy Policy</a>
-        <a href="terms-of-use.html">Terms of Service</a>
-        <a href="refund-policy.html">Refund Policy</a>
-        <a href="delivery-policy.html">Delivery Policy</a>
-        <a href="contact.html">Contact</a>
-      </div>
-    </div>
-  </div>
-</footer>
-<script src="app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="admin-data.js"></script>
-<script src="site-settings.js" defer></script>
-<script src="gk-forms.js" defer></script>
-<script src="auth.js"></script>
-<script src="chatbot.js"></script>
+</nav><script>/*gk-nav-now: draws the top bar in its final state before it is seen*/(function(d){['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){d.documentElement.classList.add('gk-rdy')},{once:true,capture:true})});try{var L=localStorage,n=d.getElementById('nav'),sl=function(s){return String(s||'').replace(/^https?:\/\/[^\/]+/i,'').replace(/[#?].*$/,'').replace(/^(\.{0,2}\/)+/,'').replace(/(^|\/)index\.html$/i,'$1').replace(/\/$/,'').replace(/\.html$/i,'').toLowerCase()},here=sl(location.pathname.split('/').pop()||'');if(!n)return;n.querySelectorAll('.nav__link').forEach(function(a){if(here&&sl(a.getAttribute('href')).split('/').pop()===here&&!/\/index\.html$/.test(location.pathname))a.classList.add('active')});var m=JSON.parse(L.getItem('gk_menu')||'null');if(m){n.querySelectorAll('.nav__links').forEach(function(u){[].slice.call(u.children).map(function(li){var k=sl(li.firstElementChild&&li.firstElementChild.getAttribute('href'));if(m.h[k])li.style.display='none';return[m.o[k]==null?99:m.o[k],li]}).sort(function(a,b){return a[0]-b[0]}).forEach(function(x){u.appendChild(x[1])})})}var u=L.getItem('gk_nav_user'),c=n.querySelector('.nav__actions');if(u&&c)c.innerHTML=u;var b=JSON.parse(L.getItem('gk_bar')||'null');if(b&&sessionStorage.getItem('gk_announce_dismissed')!==b.t){n.style.top=b.h+'px';d.body.style.paddingTop=b.h+'px'}}catch(e){}})(document)</script>
+<div class="nav__mobile"><a href="/free-bible-lessons.html" class="nav__mobile-link">Free Lessons</a><a href="/glory-kids-curriculum.html" class="nav__mobile-link">Curriculum</a><a href="/church.html" class="nav__mobile-link">For Churches</a><a href="/shop.html" class="nav__mobile-link">Shop</a><a href="/blog.html" class="nav__mobile-link">Resources</a><a href="/about.html" class="nav__mobile-link">About</a><a href="/login.html" class="nav__mobile-link">Login</a><a href="/glory-kids-curriculum.html#pricing" class="nav__mobile-link nav__mobile-join">Start Membership</a></div>
+<main>
+<section class="top"><div class="wrap"><div><h1>Activities &amp; Resources</h1><p class="lead">Crafts, coloring pages, memory verse tools and object lessons: everything to make Bible truth stick in kids’ hearts.</p><div class="acts"><a class="btn" href="/signup.html">Get the free ones</a><a class="btn line" href="/glory-kids-curriculum.html#pricing">Start Membership</a></div></div><figure class="gk-lit"><img src="/images/rd/class.webp" alt="Children making crafts together at a table" width="1200" height="669"><img class="gk-halo" src="/images/rd/class.webp" alt="" aria-hidden="true"></figure></div></section>
+<section class="sec cream"><div class="wrap"><section class="ac"><img src="/images/rd/royal-craft.webp" alt="" loading="lazy" width="1060" height="1500"><div><h2>Bible crafts</h2><ul><li><div><h3>Noah’s Ark Paper Boat</h3><p>Ages 4–8, 15 min</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open Noah’s Ark Paper Boat">Join to open</a></li><li><div><h3>Star of Bethlehem Mobile</h3><p>Ages 5–10, 20 min</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open Star of Bethlehem Mobile">Join to open</a></li><li><div><h3>Daniel’s Lion Paper Bag Puppet</h3><p>Ages 3–7, 10 min</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open Daniel’s Lion Paper Bag Puppet">Join to open</a></li><li><div><h3>Fruit of the Spirit Tree</h3><p>Ages 3–13, 25 min</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open Fruit of the Spirit Tree">Join to open</a></li></ul></div></section><section class="ac"><img src="/images/rd/royal-color.webp" alt="" loading="lazy" width="1060" height="1500"><div><h2>Coloring pages</h2><ul><li><div><h3>Jesus Is Baptised</h3><p>All ages, PDF</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open Jesus Is Baptised">Join to open</a></li><li><div><h3>God’s Promise Rainbow</h3><p>Ages 3–7, PDF</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open God’s Promise Rainbow">Join to open</a></li><li><div><h3>Easter Morning Scene</h3><p>All ages, PDF</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open Easter Morning Scene">Join to open</a></li><li><div><h3>Nativity Scene (Detailed)</h3><p>Ages 6–12, PDF</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open Nativity Scene (Detailed)">Join to open</a></li></ul></div></section><section class="ac"><img src="/images/rd/royal-verse.webp" alt="" loading="lazy" width="1060" height="1500"><div><h2>Memory verse resources</h2><ul><li><div><h3>John 3:16 Flashcard Set</h3><p>All ages, 12 cards</p></div><a class="btn" href="/signup.html" aria-label="Get John 3:16 Flashcard Set free">Get it free</a></li><li><div><h3>Psalm 23 Puzzle Game</h3><p>Ages 5–10, printable</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open Psalm 23 Puzzle Game">Join to open</a></li><li><div><h3>Memory Verse Song Bundle</h3><p>All ages, MP3 and lyrics</p></div><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open Memory Verse Song Bundle">Join to open</a></li></ul></div></section></div></section>
+<section class="sec gold"><div class="wrap"><h2>Object lessons</h2><ul class="obs"><li><h3>Walking on Water: Faith over Fear</h3><p class="ref">Matthew 14:22–33, ages 3–13</p><p>Using a bowl of water and a small plastic figure, kids see what it means to keep your eyes on Jesus, and what happens when you don’t.</p><a class="btn" href="/signup.html" aria-label="Get Walking on Water: Faith over Fear free">Get it free</a></li><li><h3>Let Your Light Shine: Be the Light</h3><p class="ref">Matthew 5:14–16, ages 4–10</p><p>A simple candle demonstration shows kids how one life shining for Jesus can light up the whole room.</p><a class="btn" href="/signup.html" aria-label="Get Let Your Light Shine: Be the Light free">Get it free</a></li><li><h3>The Parable of the Sower: Good Soil</h3><p class="ref">Mark 4:1–20, ages 6–12</p><p>Four cups with different soil and seeds show which conditions allow God’s Word to take root.</p><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open The Parable of the Sower: Good Soil">Join to open</a></li><li><h3>God’s Unconditional Love: The Stained Paper</h3><p class="ref">Romans 5:8, ages 3–13</p><p>Watch a “dirty” piece of paper become clean again, a picture of what Jesus does in our hearts when we ask Him in.</p><a class="btn line" href="/glory-kids-curriculum.html#pricing" aria-label="Join to open God’s Unconditional Love: The Stained Paper">Join to open</a></li></ul></div></section>
+<section class="sec navyb go"><div class="wrap"><h2>Open the full activity library</h2><p class="lead">In a year, members get 156 games, 156 crafts, 52 object lessons and 89 coloring pages. 37 of the coloring pages are ready now. $29.99 a month, cancel anytime.</p><div class="acts"><a class="btn" href="/glory-kids-curriculum.html#pricing">Start Membership</a></div></div></section>
+</main>
+<footer class="ft gk-footer"><div class="ft-line" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="wrap"><div class="ft-sign"><div><h2>Free lessons in your inbox</h2><p>New lessons, tips and ministry inspiration.</p></div><form class="gk-newsletter" data-gk-form="newsletter"><label class="h3">First name<input name="firstName" required maxlength="60" autocomplete="given-name"></label><label class="h3">Last name<input name="lastName" required maxlength="60" autocomplete="family-name"></label><label class="h2">Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label><label class="h2">I am a<select name="role" required><option value="" disabled selected>Choose one</option><option value="parent">Parent or grandparent</option><option value="homeschool">Homeschool parent</option><option value="church_leader">Children’s pastor or ministry leader</option><option value="volunteer">Sunday School teacher or volunteer</option><option value="school">Christian school teacher</option><option value="other">Other</option></select></label><button class="btn" type="submit">Sign me up</button></form></div><div class="ft-grid"><div class="ft-us"><a class="ft-logo" href="/index.html"><img src="/images/rd/emblem.webp" alt="" width="58" height="58"><img src="/images/rd/wordmark.webp" alt="Glory Kids" width="164"></a><p>Spirit-filled Bible lessons and curriculum designed for kids to encounter Jesus at home, at church and at school.</p><div class="ft-soc"><a href="https://www.instagram.com/glorykidsministry/" aria-label="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.148 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a><a href="https://www.youtube.com/@Glorykidsministry" aria-label="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a2.994 2.994 0 0 0-2.107-2.117C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.391.524A2.994 2.994 0 0 0 .502 6.186 31.26 31.26 0 0 0 0 12a31.26 31.26 0 0 0 .502 5.814 2.994 2.994 0 0 0 2.107 2.117c1.886.524 9.391.524 9.391.524s7.505 0 9.391-.524a2.994 2.994 0 0 0 2.107-2.117A31.26 31.26 0 0 0 24 12a31.26 31.26 0 0 0-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a href="https://www.pinterest.com/glorykidsbiblelessons/" aria-label="Pinterest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.768 1.518 1.688 0 1.029-.653 2.567-.992 3.995-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.4.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.365 18.592 0 12.017 0z"/></svg></a><a href="https://www.tiktok.com/@glorykidsministry" aria-label="TikTok" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82c-.9-.98-1.4-2.26-1.4-3.62h-3.45v13.3a3.3 3.3 0 1 1-2.33-3.15V8.9a6.75 6.75 0 1 0 5.78 6.68V9.4a8.16 8.16 0 0 0 4.9 1.63V7.57a4.85 4.85 0 0 1-3.5-1.75z"/></svg></a><a href="https://www.etsy.com/shop/GloryKidsMinistries" aria-label="Etsy Shop" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z"/></svg></a></div></div><nav aria-label="Teach"><h2>Teach</h2><ul><li><a href="/free-bible-lessons.html">Free Bible Lessons</a></li><li><a href="/curriculum-packs.html">Curriculum Packs</a></li><li><a href="/this-month.html">This Month’s Pack</a></li><li><a href="/church.html">For Churches</a></li><li><a href="/glory-kids-curriculum.html">Glory Kids Membership</a></li></ul></nav><nav aria-label="Resources"><h2>Resources</h2><ul><li><a href="/blog.html">Blog</a></li><li><a href="/made-to-encounter/">Free quiz for parents</a></li><li><a href="/comparison.html">Compare curriculum</a></li><li><a href="/faq/index.html">FAQ</a></li></ul></nav><nav aria-label="Glory Kids"><h2>Glory Kids</h2><ul><li><a href="/about.html">About Us</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/about.html#donate">Donate</a></li><li><a href="/login.html">Log in</a></li></ul></nav></div><div class="ft-end"><p>© 2027 Glory Kids Ministries. All rights reserved.</p><ul><li><a href="/privacy-policy.html">Privacy Policy</a></li><li><a href="/terms-of-use.html">Terms of Service</a></li><li><a href="/refund-policy.html">Refund Policy</a></li><li><a href="/delivery-policy.html">Delivery Policy</a></li></ul></div></div></footer>
+<script src="/app.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js" defer></script>
+<script src="/firebase-config.js" defer></script>
+<script src="/admin-data.js" defer></script>
+<script src="/site-settings.js" defer></script>
+<script src="/gk-forms.js" defer></script>
+<script src="/auth.js" defer></script>
+<script src="/chatbot.js" defer></script>
 </body>
 </html>

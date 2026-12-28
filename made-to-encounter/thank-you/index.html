@@ -22,7 +22,7 @@
   <meta name="twitter:image" content="https://www.glorykidsministry.com/made-to-encounter/art/og/og-dreamer.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,100;1,9..144,400..700,100&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DaRvzig.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/fraunces/v40/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92usiIk_WBq8U_9v0c2Wa0KxC9TeP2Xz5c.woff2" crossorigin><link rel="stylesheet" href="/gk-fonts.css">
   <link rel="stylesheet" href="/made-to-encounter/assets/mte.css" />
   <!-- gk:managed:start -->
   <link rel="icon" href="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/site-assets%2F1788629595584_Glory_Kids_Ministry_Favicon.png?alt=media&amp;token=83c6e1b8-c7af-4308-a5aa-d025d679360e">
@@ -49,7 +49,7 @@
       <h1><span class="scrap scrap--gold">Your guide is on its way.</span></h1>
       <p style="margin-top:16px">Here’s a prayer your child can take with them today. “Father, thank You that I’m Your child. Holy Spirit, You’re my Helper. Show me who Jesus is today.”</p>
       <!-- Kept from the earlier copy (no v3 equivalent): delivery help for the download button below. -->
-      <p style="margin-top:12px">We have emailed your guide. If it isn't there in a few minutes, check your spam or promotions folder. Or download it below.</p>
+      <p style="margin-top:12px">We have emailed your guide. If it isn’t there in a few minutes, check your spam or promotions folder. You can also download it right here.</p>
     </div>
 
     <div class="ty__dl">
@@ -60,35 +60,24 @@
         <!-- href comes from getGuideUrl(slug); the slug is read from #guide=… (never sent anywhere) -->
         <a class="btn" href="#" id="dl" aria-disabled="true">Download your guide (PDF)</a>
       </div>
-      <p class="hint" id="dl-hint">Guide PDF placeholder until the six guides are supplied.</p>
+      <p class="hint" id="dl-hint">Choose a guide and you can download it here.</p>
       <div class="any" id="ty-any" hidden>
         <p class="kicker">Or choose any way for your guide</p>
         <ul id="ty-any-list"></ul>
       </div>
     </div>
 
-    <div class="ty__media">
-      <!-- Placeholder player: click-to-play, captions on by default, no autoplay, no third-party embed. -->
-      <figure style="margin:0">
-        <div class="video" id="video">
-          <div class="ph">Welcome video · 60s · file or tracker-free host needed<br>poster frame needed</div>
-          <button class="video__play" type="button" aria-label="Play the 60-second welcome video (captions on)">Play</button>
-        </div>
-        <figcaption class="video__meta">60-second welcome · captions on</figcaption>
-      </figure>
-      <details class="transcript">
-        <summary>Read the transcript</summary>
-        <!-- TY-03 · must match the recorded welcome video (A-18) exactly -->
-        <p>Hi, I'm Jandré, and I'm so glad you're here.</p>
-        <p>I don't believe kids have to wait until they're older to meet Jesus. I've watched Him speak to children for more than twelve years, through His Word, through dreams, in a voice they can hear, and often as a quiet thought that sounds just like their own. Samuel was a boy when God called his name.</p>
-        <p>Jesus said, "Let the little children come to me." That invitation is still open.</p>
-        <p>Your guide gives you a Bible story and a few simple activities to do together. You don't need to do everything. Pick one this week, and keep it light.</p>
-        <p>If your child says "I don't know," that's okay. We never push. We just make room for Jesus, and then we test everything against Scripture and talk with a trusted adult.</p>
-        <p>Thank you for doing this with your child. I'm praying for your family.</p>
-      </details>
-    </div>
-
-    <p class="ty__next">When you are ready for more, we are creating resources to help your family keep going. We will let you know, only if you chose to hear from us.</p>
+    <p class="ty__next" id="ty-next">When you are ready for more, we are creating resources to help your family keep going. We will let you know, only if you chose to hear from us.</p>
+    <section class="ty__kit" id="ty-kit" aria-labelledby="ty-kit-h" hidden>
+      <img id="ty-kit-img" src="/images/packs/toolkits/bundle-1.webp" alt="" width="904" height="1279" loading="lazy" decoding="async">
+      <div>
+        <h2 id="ty-kit-h">Keep going for 30 days</h2>
+        <p id="ty-kit-p"></p>
+        <p><a class="btn" id="ty-kit-a" href="/shop.html"></a></p>
+        <p id="ty-kit-all"></p>
+        <p class="hint">Already a member? All six toolkits are included. <a href="/dashboard.html#library">Open your library</a></p>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -104,6 +93,7 @@
     <p class="mte-foot__esv">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway.</p>
   </div>
 </footer>
+<script type="application/json" id="kits">{}</script>
 <script type="module" src="/made-to-encounter/assets/thank-you.js"></script>
 </body>
 </html>

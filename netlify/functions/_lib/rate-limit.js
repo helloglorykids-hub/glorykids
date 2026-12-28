@@ -7,7 +7,9 @@
    windows are deleted automatically.
 
    Fails OPEN: if Firestore isn't configured or errors, the request is
-   allowed (a broken limiter must not block real parents). */
+   allowed (a broken limiter must not block real parents). Pass strict: true
+   for anything that costs money per use (the chat's AI): then no database or
+   no key means no. */
 'use strict';
 const crypto = require('crypto');
 
@@ -23,8 +25,8 @@ const hashKey = (scope, key) =>
  * @param {{ scope: string, key: string, limit: number, windowMs: number }} rule
  * @returns {Promise<boolean>} true when the request is allowed
  */
-async function allow(db, { scope, key, limit, windowMs }) {
-  if (!db || !key) return true;
+async function allow(db, { scope, key, limit, windowMs, strict }) {
+  if (!db || !key) return !strict;
   const now = Date.now();
   const windowStart = now - (now % windowMs);
   const ref = db.collection('rateLimits').doc(`${scope}_${hashKey(scope, key)}_${windowStart}`);
@@ -37,8 +39,8 @@ async function allow(db, { scope, key, limit, windowMs }) {
       return true;
     });
   } catch (e) {
-    console.error('rate-limit check failed (allowing)', e && e.message);
-    return true;
+    console.error(`rate-limit check failed (${strict ? 'refusing' : 'allowing'})`, e && e.message);
+    return !strict;
   }
 }
 

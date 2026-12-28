@@ -31,7 +31,7 @@ onFirebaseReady(() => {
     // Protect dashboard — redirect to login if not signed in
     const isProtected = document.body.dataset.protected === 'true';
     if (isProtected && !user) {
-      window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.pathname);
+      window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
     }
 
     // Redirect away from login/signup if already signed in
@@ -61,8 +61,11 @@ function postAuthRedirect() {
 // pricing page instead.
 function pricingHref() {
   const isHome = location.pathname === '/' || location.pathname.replace(/^\//, '') === 'index.html';
-  return isHome ? '#pricing-premium' : 'glory-kids-curriculum.html#pricing';
+  return isHome ? '#pricing' : '/glory-kids-curriculum.html#pricing';
 }
+
+// The same markup the way the browser writes it, so it can be compared.
+function menuHtml(html) { const t = document.createElement('div'); t.innerHTML = html; return t.innerHTML.trim(); }
 
 function updateNav(user) {
   const actions = document.querySelector('.nav__actions');
@@ -71,8 +74,8 @@ function updateNav(user) {
   if (user) {
     const initials = getInitials(user.displayName || user.email);
     const photoURL  = user.photoURL;
-    actions.innerHTML = `
-      <a href="dashboard.html" class="nav__link" style="font-weight:600;">My Library</a>
+    const menu = `
+      <a href="/dashboard.html" class="nav__link" style="font-weight:600;">My Library</a>
       <div class="nav__user" id="nav-user-menu">
         <button class="nav__user-btn" onclick="toggleUserMenu()">
           ${photoURL
@@ -87,9 +90,9 @@ function updateNav(user) {
             <div class="nav__user-info-email">${user.email}</div>
           </div>
           <div class="nav__user-dropdown-divider"></div>
-          <a href="dashboard.html" class="nav__user-dropdown-item">📚 My Dashboard</a>
-          <a href="${pricingHref()}" class="nav__user-dropdown-item">✨ Upgrade to Glory Kids</a>
-          <a href="free-bible-lessons.html" class="nav__user-dropdown-item">📖 Free Lessons</a>
+          <a href="/dashboard.html" class="nav__user-dropdown-item">My Dashboard</a>
+          <a href="${pricingHref()}" class="nav__user-dropdown-item">Upgrade to Glory Kids</a>
+          <a href="/free-bible-lessons.html" class="nav__user-dropdown-item">Free Lessons</a>
           <div class="nav__user-dropdown-divider"></div>
           <button class="nav__user-dropdown-item nav__user-dropdown-signout" onclick="signOut()">
             Sign Out
@@ -97,6 +100,8 @@ function updateNav(user) {
         </div>
       </div>
     `;
+    if (actions.innerHTML.trim() !== menuHtml(menu)) actions.innerHTML = menu;
+    try { localStorage.setItem('gk_nav_user', actions.innerHTML.trim()); } catch (e) {}
     // Close dropdown when clicking outside
     document.addEventListener('click', e => {
       if (!document.getElementById('nav-user-menu')?.contains(e.target)) {
@@ -104,9 +109,11 @@ function updateNav(user) {
       }
     });
   } else {
-    actions.innerHTML = `
-      <a href="login.html" class="gk-nav-btn gk-nav-btn--ghost">Login</a>
-      <a href="${pricingHref()}" class="gk-nav-btn gk-nav-btn--cta">✨ Join Membership</a>
+    try { localStorage.removeItem('gk_nav_user'); } catch (e) {}
+    // The page already shows Login and Join. Redrawing them made the bar flicker.
+    if (document.getElementById('nav-user-menu')) actions.innerHTML = `
+      <a href="/login.html" class="gk-nav-btn gk-nav-btn--ghost">Login</a>
+      <a href="${pricingHref()}" class="gk-nav-btn gk-nav-btn--cta">Start Membership</a>
     `;
   }
 }
@@ -123,8 +130,16 @@ function closeUserMenu() {
 
 /* ─── SIGN OUT ──────────────────────────────────────────────── */
 async function signOut() {
-  await auth.signOut();
-  window.location.href = 'index.html';
+  try {
+    await auth.signOut();
+  } catch (e) {
+    alert('We could not sign you out. Please check your connection and try again.');
+    return;
+  }
+  // The top bar is drawn from this copy, so it goes too. The address is from
+  // the root: a lesson or pack page would otherwise look in its own folder.
+  try { ['gk_nav_user', 'gk_is_admin'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  window.location.href = (window.GK_ROOT == null ? '/' : window.GK_ROOT) + 'index.html';
 }
 
 /* ─── HELPERS ────────────────────────────────────────────────── */

@@ -19,77 +19,8 @@
   <meta id="metaTwitterImage" name="twitter:image" content="" />
 
   <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="/styles.css" />
-  <link rel="stylesheet" href="/auth.css" />
-  <link rel="stylesheet" href="/homepage.css" />
-
   <script id="ldProduct" type="application/ld+json"></script>
   <script id="ldBreadcrumb" type="application/ld+json"></script>
-
-  <style>
-    .pd-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
-    @media (max-width: 900px) { .pd-wrap { grid-template-columns: 1fr; gap: 2rem; } }
-
-    /* A4 portrait (210mm × 297mm) — these are printable PDF curriculum
-       packs, so the cover reads as an actual page rather than a wide book
-       spread. Capped narrower than the column so it doesn't tower over the
-       product info next to it. */
-    .pd-gallery-col { max-width: 380px; }
-    .pd-gallery-main { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 210/297; background: linear-gradient(140deg,#66249A,#00BFC4); box-shadow: var(--shadow-lg); }
-    #pd-gallery-content { position: absolute; inset: 0; }
-    .pd-gallery-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pd-gallery-main .pack-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; }
-    .pd-gallery-main .pack-ph span { font-family: var(--font-heading); font-weight: 800; color: #fff; font-size: 1.4rem; line-height: 1.3; text-shadow: 0 2px 10px rgba(0,0,0,.3); }
-    .pd-badge-row { position: absolute; top: 0.9rem; left: 0.9rem; right: 0.9rem; display: flex; justify-content: space-between; gap: 0.5rem; z-index: 2; }
-    .pd-weeks-badge { background: rgba(0,0,0,0.55); color: #fff; padding: 0.35rem 0.9rem; border-radius: var(--radius-full); font-family: var(--font-heading); font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(4px); }
-    .pd-bestseller-badge { background: var(--gold); color: #3d2c00; padding: 0.35rem 0.9rem; border-radius: var(--radius-full); font-family: var(--font-heading); font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
-
-    /* Prev/next arrows — shown whenever there's more than one image, so
-       browsing uploaded curriculum-page screenshots doesn't rely on the
-       thumbnail strip alone (handy on narrow screens where thumbs wrap). */
-    .pd-gallery-arrow {
-      position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
-      width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer;
-      background: rgba(0,0,0,0.55); color: #fff; font-size: 1.3rem; line-height: 1;
-      display: flex; align-items: center; justify-content: center;
-      backdrop-filter: blur(4px); transition: background 0.2s ease;
-    }
-    .pd-gallery-arrow:hover { background: rgba(0,0,0,0.8); }
-    .pd-gallery-arrow--prev { left: 0.7rem; }
-    .pd-gallery-arrow--next { right: 0.7rem; }
-    .pd-gallery-arrow[hidden] { display: none; }
-
-    .pd-thumbs { display: flex; gap: 0.5rem; margin-top: 0.9rem; flex-wrap: wrap; }
-    .pd-thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; transition: border-color 0.2s ease; }
-    .pd-thumbs img.is-active { border-color: var(--primary); }
-
-    .pd-age-row { margin-bottom: 0.75rem; }
-    .pd-age-badge { padding: 0.25rem 0.75rem; border-radius: var(--radius-full); font-family: var(--font-heading); font-size: 0.72rem; font-weight: 700; background: var(--primary-light); color: var(--primary); }
-    .pd-title { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; margin-bottom: 1rem !important; }
-    .pd-blurb { color: var(--gray-500); font-size: 1.02rem; line-height: 1.7; margin-bottom: 1.5rem; }
-
-    .pd-included-title { font-family: var(--font-heading); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-500); margin-bottom: 0.6rem; }
-    .pd-included-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.75rem; }
-    .pd-included-item { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.92rem; color: var(--gray-600); }
-    .pd-included-item::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
-
-    .pd-buybox { background: var(--color-card); border: 1px solid var(--gray-200); border-radius: var(--radius-xl); padding: 1.5rem 1.75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-    .pd-price { font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--primary); }
-    .pd-price-was { text-decoration: line-through; color: var(--gray-400); font-size: 1rem; margin-left: 0.5rem; font-weight: 500; }
-    .pd-price-note { font-size: 0.8rem; color: var(--gray-500); margin-top: 0.15rem; }
-
-    .pd-trust-row { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.25rem; }
-    .pd-trust-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--gray-500); }
-
-    .pd-notfound, .pd-loading { text-align: center; padding: 5rem 1rem; color: var(--gray-400); }
-    .pd-notfound h1 { color: var(--white); margin-bottom: 0.75rem; }
-
-    .pd-related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-    @media (max-width: 900px) { .pd-related-grid { grid-template-columns: 1fr; } }
-  </style>
 
   <!-- gk:managed:start -->
   <link rel="icon" href="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/site-assets%2F1788629595584_Glory_Kids_Ministry_Favicon.png?alt=media&amp;token=83c6e1b8-c7af-4308-a5aa-d025d679360e">
@@ -103,182 +34,65 @@
   <!-- gk:head-code -->
 <meta name="p:domain_verify" content="f83fe9a5d725dc83211625f017a62206"/>
 <!-- /gk:head-code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DaRvzig.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/fraunces/v40/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92usiIk_WBq8U_9v0c2Wa0KxC9TeP2Xz5c.woff2" crossorigin><link rel="stylesheet" href="/gk-fonts.css">
+  <link rel="stylesheet" href="/gk-shell.css" />
+  <link rel="stylesheet" href="/gk-app.css" />
+  <style>
+main{display:block}main h1,main h2,main h3,main p,main ul,main ol{margin:0}main ul,main ol{padding:0;list-style:none}main img{display:block;max-width:100%}main h1,main h2{font-family:var(--disp);font-variation-settings:var(--soft-cut);font-weight:800;line-height:1.08;letter-spacing:-.018em;text-wrap:balance}main h3{font-family:var(--disp);font-variation-settings:var(--small-cut);font-weight:800}main .wrap{width:min(1160px,100% - 40px);margin-inline:auto}main button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+main .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 24px;border-radius:99px;background:var(--coral);color:var(--black);font:800 1.03rem/1.1 var(--disp);font-variation-settings:var(--small-cut);text-decoration:none;text-align:center;border:0;box-shadow:none;transition:transform .35s var(--ease),background .25s}main .btn:hover{background:#ff6a54;transform:translateY(-2px)}main .btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}main .btn.line:hover{background:var(--cream);color:var(--black)}main .btn[aria-disabled]{opacity:.6;pointer-events:none}
+main summary{font-family:var(--disp);font-variation-settings:var(--small-cut)}
+main details{background:#fff;border-radius:12px;padding:0 18px;margin-bottom:14px}main summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:800;padding:13px 0;line-height:1.2}main summary::-webkit-details-marker{display:none}main summary::after{content:"+";font-size:1.5rem;line-height:.8;color:var(--coral);transition:transform .3s var(--ease)}main [open]>summary::after{transform:rotate(45deg)}main details .dots{padding-bottom:16px}
+.pk{padding:clamp(24px,3vw,44px) 0 clamp(44px,4.8vw,70px)}.pk .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
+.pkg{display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;max-width:510px;justify-self:end;width:100%}.pkt{display:flex;flex-direction:column;gap:7px}.pkt button{flex:1 1 0;min-height:0;border-radius:7px;overflow:hidden;background:#fff;opacity:.6;cursor:pointer;transition:opacity .2s}.pkt button:hover,.pkt [aria-current]{opacity:1}.pkt [aria-current]{outline:3px solid var(--gold);outline-offset:1px}.pkt img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pkb{display:block;width:100%;aspect-ratio:1728/2464;border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in;box-shadow:0 0 110px -14px rgba(255,150,40,.55)}.pkb img{width:100%;height:100%;object-fit:contain;display:block}.pkc{grid-column:2;color:var(--soft);min-height:1.6em}
+.pki h1{font-size:clamp(2.6rem,4.9vw,4.2rem)}.pki .sub{font:800 clamp(1.25rem,1.8vw,1.6rem)/1.25 var(--disp);font-variation-settings:var(--small-cut);color:var(--gold);margin:8px 0 14px;text-wrap:balance}.pki .d{max-width:31em}.buy{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin:24px 0 12px}.buy b{font:900 clamp(2.2rem,3vw,2.8rem)/1 var(--disp);font-variation-settings:var(--small-cut)}.buy .btn{padding-inline:34px}.pki small{font-size:1rem;color:var(--soft);display:block}.pki .try{margin-top:20px}.pki .try a{font-weight:700;text-underline-offset:5px}
+.wk{background:var(--cream);color:var(--navy);padding:clamp(40px,4.6vw,68px) 0}.wk h2,.pko h2{font-size:clamp(1.8rem,2.8vw,2.6rem)}
+.wks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:26px}.wks li{background:var(--k);color:var(--t);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .45s var(--ease)}.wks li:hover{transform:translateY(-8px)}.wks svg{display:block;width:100%;padding:22px 14px 0}.wks li div{padding:16px 22px 24px}.wks b{font-weight:800}.wks h3{font-size:1.4rem;line-height:1.18;margin:2px 0 10px;text-wrap:balance}.wks .ref{font-weight:700;margin-bottom:8px;line-height:1.45}.ref span{display:block;white-space:nowrap;font-weight:500}.wks p{line-height:1.5}
+.mv{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s .25s var(--ease),opacity .6s .25s}.pre .up{transform:translateY(46px)}.pre .drop{transform:translateY(-18px) scale(.2);opacity:0}.pre .back{transform:translateX(70px) scale(.5)}.pre .peek{transform:translateY(34px)}
+.inl{background:var(--gold);color:var(--navy);overflow:hidden}.inl .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center;padding-block:clamp(44px,5vw,72px)}.inl h2{font-size:clamp(1.8rem,2.8vw,2.6rem)}.inl p{margin:8px 0 20px;max-width:31em}.inl ul{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.inl li{padding:11px 0;border-top:2px solid rgba(6,36,90,.2);font-weight:700}
+.fan{position:relative;aspect-ratio:1.28/1;max-width:540px;width:100%;margin:auto}.fan button{position:absolute;width:43%;aspect-ratio:.7/1;border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in;box-shadow:0 14px 34px -10px rgba(60,30,0,.55);transition:transform .5s var(--ease)}.fan img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.fan button:nth-child(1){left:2%;top:11%;transform:rotate(-9deg)}.fan button:nth-child(2){right:2%;top:11%;transform:rotate(9deg)}.fan button:nth-child(3){left:27%;top:6%;width:47%;aspect-ratio:1102/1427}.fan button:hover,.fan button:focus-visible{z-index:3;transform:translateY(-10px) rotate(0)}
+.pkf{background:var(--cream);color:var(--navy);padding:clamp(40px,4.6vw,68px) 0}.pkf h2{font-size:clamp(1.8rem,2.8vw,2.6rem);margin-bottom:22px}.pkq{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+.pkq details p{padding-bottom:16px}
+.pko{padding:clamp(40px,4.4vw,64px) 0}.pko ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.6vw,36px);margin-top:22px}.pko a{display:grid;grid-template-columns:110px 1fr;grid-template-rows:auto 1fr;gap:2px 18px;text-decoration:none;align-items:start}.pko img{grid-row:1/3;width:110px;aspect-ratio:.72/1;object-fit:cover;border-radius:9px;transition:transform .4s var(--ease)}.pko a:hover img{transform:translateY(-6px) rotate(-1.5deg)}.pko h3{font-size:1.25rem;line-height:1.2;padding-top:10px}.pko p{color:var(--soft)}
+#zoom{width:min(94vw,820px);max-height:94svh;margin:auto;padding:0;border:0;border-radius:14px;background:#fff;overflow:auto}#zoom::backdrop{background:rgba(10,11,13,.86)}#zoom img{width:100%;display:block}#zoom button{position:sticky;top:12px;float:right;margin:12px 12px -62px 0;min-height:50px;padding:0 22px;border-radius:99px;background:var(--black);color:var(--cream);font-weight:700;cursor:pointer;z-index:1}
+@media(max-width:900px){.pk .wrap{grid-template-columns:1fr;gap:26px}.pkg{justify-self:center;max-width:none;grid-template-columns:minmax(0,1fr);gap:12px}.pkb{order:-2;width:min(100%,34svh);margin:auto}.pkc{grid-column:1;order:-1;text-align:center}.pkt{flex-direction:row;overflow-x:auto;padding:4px}.pkt button{flex:0 0 52px;height:68px}.wks{grid-template-columns:1fr 1fr}.inl .wrap{grid-template-columns:1fr}.pko ul{grid-template-columns:1fr}}
+@media(max-width:560px){.pk{padding-top:14px}.pk .wrap{gap:16px}.pkb{width:25svh}.pkc{display:none}.buy{margin-top:16px}.wks,.pkq{grid-template-columns:1fr}.wks{gap:14px}.wks li{display:grid;grid-template-columns:36% 1fr;align-items:center}.wks svg{padding:10px 0 10px 12px}.wks li div{padding:18px 18px 20px 16px}.wks h3{font-size:1.25rem}.buy .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* == same opening section on every page == */
+:root{--hero:clamp(600px,100svh - 70px,640px)}
+main h1{font-size:clamp(2.2rem,3.9vw,3.6rem)!important}
+@media(min-width:901px){main>.pk{min-height:var(--hero);padding-block:28px!important;display:grid;align-content:center}.pkg{max-width:calc((var(--hero) - 100px)*.7013 + 78px)}}
+/* == end == */
+
+/* 19 */
+.orjoin{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:20px;padding:16px 0;border-block:2px solid currentColor}.orjoin p{font-weight:700;flex:1 1 230px;margin:0}
+
+@media(min-width:901px){.pki h1{font-size:clamp(2rem,3vw,2.7rem)!important}.pki .sub{font-size:1.3rem;margin:8px 0 10px}.buy{margin:16px 0 8px}.orjoin{margin-top:14px;padding:12px 0}.pki .try{margin-top:14px}main>.pk{min-height:var(--hero);height:auto}}.pkb{aspect-ratio:900/1273;background:none}.pkg{max-width:calc((var(--hero) - 110px)*.707 + 78px)}
+/* covers in the week cards */
+.wks li>img{width:100%;aspect-ratio:.74;object-fit:cover;object-position:top}.wks .ref:last-child{margin-bottom:0}.wks[data-n="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}.wks[data-n="15"]{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.wks[data-n="15"] li div{padding:14px 16px 18px}.wks[data-n="15"] h3{font-size:1.12rem}.wks[data-n="15"] :is(p,.ref){font-size:1rem}.wks .ref span{white-space:normal}
+.orjoin b{display:block;color:var(--gold);font:800 1.2rem/1.3 var(--disp);font-variation-settings:var(--small-cut)}.pki small s{margin-right:8px}
+.abt{display:grid;grid-template-columns:1fr 1fr;gap:10px clamp(28px,5vw,70px);margin-bottom:clamp(36px,4vw,56px)}.abt h2{grid-column:1/-1;margin-bottom:6px!important}.abt p{line-height:1.6}.pkq ol{padding-bottom:16px;counter-reset:u}.pkq ol li{counter-increment:u;padding:4px 0 4px 28px;position:relative;line-height:1.5}.pkq ol li::before{content:counter(u);position:absolute;left:2px;font-weight:800;color:var(--purple)}
+.pko ul+h2{margin-top:clamp(36px,4vw,56px)}
+.pkl{padding:120px 20px;text-align:center}
+@media(max-width:900px){.wks[data-n="6"]{grid-template-columns:1fr 1fr}.wks[data-n="15"]{grid-template-columns:repeat(3,minmax(0,1fr))}.abt{grid-template-columns:1fr}}
+@media(max-width:560px){.wks[data-n]{grid-template-columns:1fr}.wks li>img{height:100%}.wks[data-n="15"]{grid-template-columns:1fr 1fr}.wks[data-n="15"] li{display:flex}.wks[data-n="15"] li>img{height:auto}.pki .try{margin-bottom:6px}}
+</style>
 </head>
 <body>
-<div id="page-loader"><div class="loader-content"><div class="loader-logo">📦 Curriculum</div><div class="loader-bar"></div></div></div>
-<div id="progress-bar"></div>
-
-<nav class="nav" id="nav">
-  <div class="container">
-    <div class="nav__inner">
-      <a href="/index.html" class="nav__logo">
-<img class="nav__logo-img" src="/images/glory-kids-logo.png" alt="Glory Kids Ministries logo" width="42" height="42" />
-        <span class="nav__logo-text">Glory <span>Kids</span> Ministries</span>
-      </a>
-      <ul class="nav__links">
-        <li><a href="/free-bible-lessons.html" class="nav__link">Free Lessons</a></li>
-        <li><a href="/this-month.html" class="nav__link">This Month's Pack</a></li>
-        <li><a href="/church.html" class="nav__link">For Churches</a></li>
-        <li><a href="/shop.html" class="nav__link">Shop</a></li>
-        <li class="nav__dropdown">
-          <a href="/blog.html" class="nav__link">Resources ▾</a>
-          <div class="nav__dropdown-menu">
-            <a href="/blog.html#parents" class="nav__dropdown-item"><span>👨‍👩‍👧</span> For Parents</a>
-            <a href="/blog.html#pastors" class="nav__dropdown-item"><span>⛪</span> For Pastors</a>
-            <a href="/blog.html#kidmin" class="nav__dropdown-item"><span>🌟</span> For Kidmin Leaders</a>
-          </div>
-        </li>
-        <li><a href="/about.html" class="nav__link">About</a></li>
-      </ul>
-      <div class="nav__actions">
-        <a href="/login.html" class="gk-nav-btn gk-nav-btn--ghost">Login</a>
-        <a href="/church.html" class="gk-nav-btn gk-nav-btn--cta">Get Church License →</a>
-      </div>
-      <button class="nav__hamburger" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav__inner">
+    <a href="/index.html" class="nav__logo"><img class="em" src="/images/rd/emblem.webp" alt="" width="46" height="46"><img class="wm" src="/images/rd/wordmark.webp" alt="Glory Kids" width="138"></a>
+    <ul class="nav__links"><li><a href="/free-bible-lessons.html" class="nav__link">Free Lessons</a></li><li><a href="/glory-kids-curriculum.html" class="nav__link">Curriculum</a></li><li><a href="/church.html" class="nav__link">For Churches</a></li><li><a href="/shop.html" class="nav__link">Shop</a></li><li><a href="/blog.html" class="nav__link">Resources</a></li><li><a href="/about.html" class="nav__link">About</a></li></ul>
+    <div class="nav__actions"><a href="/login.html" class="gk-nav-btn gk-nav-btn--ghost">Login</a><a href="/glory-kids-curriculum.html#pricing" class="gk-nav-btn gk-nav-btn--cta">Start Membership</a></div>
+    <button class="nav__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
-</nav>
+</nav><script>/*gk-nav-now: draws the top bar in its final state before it is seen*/(function(d){['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){d.documentElement.classList.add('gk-rdy')},{once:true,capture:true})});try{var L=localStorage,n=d.getElementById('nav'),sl=function(s){return String(s||'').replace(/^https?:\/\/[^\/]+/i,'').replace(/[#?].*$/,'').replace(/^(\.{0,2}\/)+/,'').replace(/(^|\/)index\.html$/i,'$1').replace(/\/$/,'').replace(/\.html$/i,'').toLowerCase()},here=sl(location.pathname.split('/').pop()||'');if(!n)return;n.querySelectorAll('.nav__link').forEach(function(a){if(here&&sl(a.getAttribute('href')).split('/').pop()===here&&!/\/index\.html$/.test(location.pathname))a.classList.add('active')});var m=JSON.parse(L.getItem('gk_menu')||'null');if(m){n.querySelectorAll('.nav__links').forEach(function(u){[].slice.call(u.children).map(function(li){var k=sl(li.firstElementChild&&li.firstElementChild.getAttribute('href'));if(m.h[k])li.style.display='none';return[m.o[k]==null?99:m.o[k],li]}).sort(function(a,b){return a[0]-b[0]}).forEach(function(x){u.appendChild(x[1])})})}var u=L.getItem('gk_nav_user'),c=n.querySelector('.nav__actions');if(u&&c)c.innerHTML=u;var b=JSON.parse(L.getItem('gk_bar')||'null');if(b&&sessionStorage.getItem('gk_announce_dismissed')!==b.t){n.style.top=b.h+'px';d.body.style.paddingTop=b.h+'px'}}catch(e){}})(document)</script>
+<div class="nav__mobile"><a href="/free-bible-lessons.html" class="nav__mobile-link">Free Lessons</a><a href="/glory-kids-curriculum.html" class="nav__mobile-link">Curriculum</a><a href="/church.html" class="nav__mobile-link">For Churches</a><a href="/shop.html" class="nav__mobile-link">Shop</a><a href="/blog.html" class="nav__mobile-link">Resources</a><a href="/about.html" class="nav__mobile-link">About</a><a href="/login.html" class="nav__mobile-link">Login</a><a href="/glory-kids-curriculum.html#pricing" class="nav__mobile-link nav__mobile-join">Start Membership</a></div>
+<main id="pack"><!--gk:pack--><div class="pkl" id="packLoading"><p>Loading curriculum pack…</p></div><!--/gk:pack--></main>
+<dialog id="zoom" aria-label="Sample page"><button type="button">Close</button><img alt=""></dialog>
+<footer class="ft gk-footer"><div class="ft-line" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="wrap"><div class="ft-sign"><div><h2>Free lessons in your inbox</h2><p>New lessons, tips and ministry inspiration.</p></div><form class="gk-newsletter" data-gk-form="newsletter"><label class="h3">First name<input name="firstName" required maxlength="60" autocomplete="given-name"></label><label class="h3">Last name<input name="lastName" required maxlength="60" autocomplete="family-name"></label><label class="h2">Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label><label class="h2">I am a<select name="role" required><option value="" disabled selected>Choose one</option><option value="parent">Parent or grandparent</option><option value="homeschool">Homeschool parent</option><option value="church_leader">Children’s pastor or ministry leader</option><option value="volunteer">Sunday School teacher or volunteer</option><option value="school">Christian school teacher</option><option value="other">Other</option></select></label><button class="btn" type="submit">Sign me up</button></form></div><div class="ft-grid"><div class="ft-us"><a class="ft-logo" href="/index.html"><img src="/images/rd/emblem.webp" alt="" width="58" height="58"><img src="/images/rd/wordmark.webp" alt="Glory Kids" width="164"></a><p>Spirit-filled Bible lessons and curriculum designed for kids to encounter Jesus at home, at church and at school.</p><div class="ft-soc"><a href="https://www.instagram.com/glorykidsministry/" aria-label="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.148 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a><a href="https://www.youtube.com/@Glorykidsministry" aria-label="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a2.994 2.994 0 0 0-2.107-2.117C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.391.524A2.994 2.994 0 0 0 .502 6.186 31.26 31.26 0 0 0 0 12a31.26 31.26 0 0 0 .502 5.814 2.994 2.994 0 0 0 2.107 2.117c1.886.524 9.391.524 9.391.524s7.505 0 9.391-.524a2.994 2.994 0 0 0 2.107-2.117A31.26 31.26 0 0 0 24 12a31.26 31.26 0 0 0-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a href="https://www.pinterest.com/glorykidsbiblelessons/" aria-label="Pinterest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.768 1.518 1.688 0 1.029-.653 2.567-.992 3.995-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.4.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.365 18.592 0 12.017 0z"/></svg></a><a href="https://www.tiktok.com/@glorykidsministry" aria-label="TikTok" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82c-.9-.98-1.4-2.26-1.4-3.62h-3.45v13.3a3.3 3.3 0 1 1-2.33-3.15V8.9a6.75 6.75 0 1 0 5.78 6.68V9.4a8.16 8.16 0 0 0 4.9 1.63V7.57a4.85 4.85 0 0 1-3.5-1.75z"/></svg></a><a href="https://www.etsy.com/shop/GloryKidsMinistries" aria-label="Etsy Shop" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z"/></svg></a></div></div><nav aria-label="Teach"><h2>Teach</h2><ul><li><a href="/free-bible-lessons.html">Free Bible Lessons</a></li><li><a href="/curriculum-packs.html">Curriculum Packs</a></li><li><a href="/this-month.html">This Month’s Pack</a></li><li><a href="/church.html">For Churches</a></li><li><a href="/glory-kids-curriculum.html">Glory Kids Membership</a></li></ul></nav><nav aria-label="Resources"><h2>Resources</h2><ul><li><a href="/blog.html">Blog</a></li><li><a href="/made-to-encounter/">Free quiz for parents</a></li><li><a href="/comparison.html">Compare curriculum</a></li><li><a href="/faq/index.html">FAQ</a></li></ul></nav><nav aria-label="Glory Kids"><h2>Glory Kids</h2><ul><li><a href="/about.html">About Us</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/about.html#donate">Donate</a></li><li><a href="/login.html">Log in</a></li></ul></nav></div><div class="ft-end"><p>© 2027 Glory Kids Ministries. All rights reserved.</p><ul><li><a href="/privacy-policy.html">Privacy Policy</a></li><li><a href="/terms-of-use.html">Terms of Service</a></li><li><a href="/refund-policy.html">Refund Policy</a></li><li><a href="/delivery-policy.html">Delivery Policy</a></li></ul></div></div></footer>
 
-<!-- Mobile Nav -->
-<div class="nav__mobile">
-  <a href="/index.html" class="nav__mobile-link">🏠 Home</a>
-  <a href="/free-bible-lessons.html" class="nav__mobile-link">📖 Free Lessons</a>
-  <a href="/this-month.html" class="nav__mobile-link">📦 This Month's Pack</a>
-  <a href="/church.html" class="nav__mobile-link">⛪ For Churches</a>
-  <a href="/shop.html" class="nav__mobile-link">🛒 Shop</a>
-  <a href="/blog.html" class="nav__mobile-link">📝 Resources</a>
-  <a href="/about.html" class="nav__mobile-link">ℹ️ About</a>
-  <a href="/login.html" class="nav__mobile-link">👤 Login</a>
-  <div class="nav__mobile-cta">
-    <a href="/church.html" class="gk-btn gk-btn--cta gk-btn--lg" style="width:100%;justify-content:center;">Get Church License →</a>
-  </div>
-</div>
-
-<div id="pd-loading" class="pd-loading">Loading curriculum pack…</div>
-
-<div id="pd-notfound" class="pd-notfound" style="display:none;">
-  <h1>We couldn't find that pack.</h1>
-  <p>It may have been removed or the link is out of date.</p>
-  <a href="/shop.html" class="btn btn--primary" style="margin-top:1.5rem;display:inline-flex;">← Back to Shop</a>
-</div>
-
-<div id="pd-content" style="display:none;">
-  <section style="padding: 130px 0 60px;">
-    <div class="container">
-      <div class="breadcrumb" id="pd-breadcrumb" style="margin-bottom:2rem;">
-        <a href="/index.html">Home</a><span>/</span><a href="/shop.html" id="pd-breadcrumb-parent-link">Shop</a><span>/</span><span id="pd-breadcrumb-title"></span>
-      </div>
-
-      <div class="pd-wrap">
-        <div class="pd-gallery-col">
-          <div class="pd-gallery-main" id="pd-gallery-main">
-            <div id="pd-gallery-content"></div>
-            <div class="pd-badge-row" id="pd-badge-row"></div>
-            <button type="button" class="pd-gallery-arrow pd-gallery-arrow--prev" id="pd-gallery-prev" aria-label="Previous image" hidden>‹</button>
-            <button type="button" class="pd-gallery-arrow pd-gallery-arrow--next" id="pd-gallery-next" aria-label="Next image" hidden>›</button>
-          </div>
-          <div class="pd-thumbs" id="pd-thumbs"></div>
-        </div>
-
-        <div>
-          <div class="pd-age-row" id="pd-age-row"></div>
-          <h1 class="pd-title" id="pd-title"></h1>
-          <p class="pd-blurb" id="pd-blurb"></p>
-
-          <div id="pd-included-wrap">
-            <div class="pd-included-title">What's Included</div>
-            <div class="pd-included-list" id="pd-included-list"></div>
-          </div>
-
-          <div class="pd-buybox">
-            <div>
-              <div><span class="pd-price" id="pd-price"></span><span class="pd-price-was" id="pd-price-was"></span></div>
-              <div class="pd-price-note">Instant download after purchase</div>
-            </div>
-            <a href="#" id="pd-buy-btn" class="btn btn--primary btn--lg">Get Pack →</a>
-          </div>
-
-          <div class="pd-trust-row">
-            <span class="pd-trust-item">🔒 Secure checkout</span>
-            <span class="pd-trust-item">📥 Instant download</span>
-            <span class="pd-trust-item">♾️ Lifetime access</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section--light" id="pd-related-section" style="display:none;">
-    <div class="container">
-      <h2 style="margin-bottom:1.5rem;">You Might Also Like</h2>
-      <div class="pd-related-grid" id="pd-related-grid"></div>
-    </div>
-  </section>
-</div>
-
-<!-- gk:pack-landing-content -->
-<!-- /gk:pack-landing-content -->
-
-<footer class="gk-footer">
-  <div class="container">
-    <div class="gk-footer__grid">
-      <div class="gk-footer__brand">
-        <div class="gk-footer__logo"><img class="footer__logo-img" src="/images/glory-kids-logo.png" alt="Glory Kids Ministries logo" width="32" height="32" /> Glory Kids Ministries</div>
-        <p class="gk-footer__desc">Spirit-filled Bible lessons and curriculum designed for kids to encounter Jesus. Free printable Bible lessons, complete curriculum, and resources for creating real encounters with God at home, in church, and at school. Raising a generation that encounters Jesus.</p>
-        <div class="gk-footer__social">
-          <a href="https://www.instagram.com/glorykidsministry/" aria-label="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.148 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
-          <a href="https://www.youtube.com/@Glorykidsministry" aria-label="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a2.994 2.994 0 0 0-2.107-2.117C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.391.524A2.994 2.994 0 0 0 .502 6.186 31.26 31.26 0 0 0 0 12a31.26 31.26 0 0 0 .502 5.814 2.994 2.994 0 0 0 2.107 2.117c1.886.524 9.391.524 9.391.524s7.505 0 9.391-.524a2.994 2.994 0 0 0 2.107-2.117A31.26 31.26 0 0 0 24 12a31.26 31.26 0 0 0-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
-          <a href="https://www.pinterest.com/glorykidsbiblelessons/" aria-label="Pinterest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.768 1.518 1.688 0 1.029-.653 2.567-.992 3.995-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.4.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.365 18.592 0 12.017 0z"/></svg></a>
-          <a href="https://www.tiktok.com/@glorykidsministry" aria-label="TikTok" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82c-.9-.98-1.4-2.26-1.4-3.62h-3.45v13.3a3.3 3.3 0 1 1-2.33-3.15V8.9a6.75 6.75 0 1 0 5.78 6.68V9.4a8.16 8.16 0 0 0 4.9 1.63V7.57a4.85 4.85 0 0 1-3.5-1.75z"/></svg></a>
-          <a href="https://www.etsy.com/shop/GloryKidsMinistries" aria-label="Etsy Shop" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z"/></svg></a>
-        </div>
-      </div>
-
-      <div>
-        <div class="gk-footer__title">Resources</div>
-        <ul class="gk-footer__links">
-          <li><a href="/free-bible-lessons.html">Free Bible Lessons</a></li>
-          <li><a href="/curriculum-packs.html">Curriculum Packs</a></li>
-          <li><a href="/glory-kids-curriculum.html">Glory Kids Membership</a></li>
-          <li><a href="/blog.html">Blog</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <div class="gk-footer__title">Company</div>
-        <ul class="gk-footer__links">
-          <li><a href="/about.html">About Us</a></li>
-          <li><a href="/faq/index.html">FAQ</a></li>
-          <li><a href="/contact.html">Contact</a></li>
-          <li><a href="/about.html#donate">Donate</a></li>
-          <li><a href="/contact.html">Partner With Us</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <div class="gk-footer__title">Stay Inspired</div>
-        <p class="gk-footer__desc">Get free lessons, tips, and ministry inspiration.</p>
-        <form class="newsletter-form gk-newsletter" data-gk-form="newsletter">
-          <input type="email" name="email" required placeholder="Enter your email" />
-          <button type="submit">Subscribe</button>
-        </form>
-      </div>
-    </div>
-
-    <div class="gk-footer__bottom">
-      <span>© 2026 Glory Kids Ministries. All rights reserved.</span>
-      <div class="gk-footer__legal">
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/terms-of-use.html">Terms of Service</a>
-        <a href="/refund-policy.html">Refund Policy</a>
-        <a href="/delivery-policy.html">Delivery Policy</a>
-        <a href="/contact.html">Contact</a>
-      </div>
-    </div>
-  </div>
-</footer>
 
 <script src="/app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -287,229 +101,39 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="/firebase-config.js"></script>
 <script src="/admin-data.js"></script>
+
 <script>
-(function () {
-  var SITE_ORIGIN = 'https://www.glorykidsministry.com';
-  /* Shared Merchant-listings fields for every Product offer (Search Console
-     flagged these as missing, Dec 2026). Digital delivery: $0 shipping,
-     0-day handling/transit. Returns: none, matching refund-policy.html
-     (digital sales final). */
-  var GK_SHIP_COUNTRIES = ['US', 'ZA', 'GB', 'CA', 'AU', 'NZ'];
-  var GK_DAY0 = { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' };
-  var GK_SHIPPING_DETAILS = {
-    '@type': 'OfferShippingDetails',
-    shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'USD' },
-    shippingDestination: GK_SHIP_COUNTRIES.map(function (c) { return { '@type': 'DefinedRegion', addressCountry: c }; }),
-    deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: GK_DAY0, transitTime: GK_DAY0 }
-  };
-  var GK_RETURN_POLICY = {
-    '@type': 'MerchantReturnPolicy',
-    applicableCountry: GK_SHIP_COUNTRIES,
-    returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
-    merchantReturnLink: 'https://www.glorykidsministry.com/refund-policy.html'
-  };
-  var money = function (n) { return '$' + Number(n || 0).toFixed(2).replace(/\.00$/, ''); };
-
-  function getSlug() {
-    // Clean URL: /pack/<slug> (rewritten to this file server-side, so the
-    // address bar keeps the clean path). Falls back to the old ?slug= query
-    // for any link that hasn't been updated yet — Netlify 301s those anyway.
-    var pathMatch = location.pathname.match(/^\/pack\/([^/]+)\/?$/);
-    if (pathMatch) return decodeURIComponent(pathMatch[1]);
-    return new URLSearchParams(location.search).get('slug');
+(function(){
+  /* pictures: pick a page, look closer */
+  function wire(){
+    var $=function(q){return document.querySelector(q)},all=function(q){return [].slice.call(document.querySelectorAll(q))},th=all('.pkt button'),big=$('.pkb img'),zoom=$('#zoom'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!big)return;var im=$('#zoom img');
+    function open(src,alt){im.src=src;im.alt=alt;zoom.showModal();zoom.scrollTop=0}
+    th.forEach(function(b){b.onclick=function(){th.forEach(function(x){x===b?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')});big.src=b.firstChild.src;var hl=$('.pkb .gk-halo');if(hl)hl.src=big.src;big.alt=$('.pkc').textContent=b.getAttribute('aria-label');if(!still)big.animate([{opacity:0,transform:'translateX(18px)'},{}],{duration:300,easing:'ease-out'})}});
+    $('.pkb').onclick=function(){open(big.src,big.alt)};
+    all('.fan button').forEach(function(b){b.onclick=function(){var k=th[b.dataset.k];open(k.firstChild.src,k.getAttribute('aria-label'))}});
+    $('#zoom button').onclick=function(){zoom.close()};zoom.onclick=function(e){if(e.target===zoom)zoom.close()};
   }
-
-  function showNotFound() {
-    // Baked pages already hold the real, indexable content. A failed/slow
-    // Firestore fetch (e.g. in a crawler render) must NEVER flip them to
-    // 'not found' or add noindex.
-    if (document.body && document.body.hasAttribute('data-gk-baked')) return;
-    document.getElementById('pd-loading').style.display = 'none';
-    document.getElementById('pd-notfound').style.display = 'block';
-    document.title = 'Product Not Found | Glory Kids Ministries';
-    var robots = document.getElementById('metaRobotsTag');
-    if (robots) robots.setAttribute('content', 'noindex, nofollow');
+  wire();
+  var money=function(n){return '$'+Number(n||0).toFixed(2).replace(/\.00$/,'')},esc=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var baked=document.body.hasAttribute('data-gk-baked');
+  function slug(){var m=location.pathname.match(/^\/pack\/([^/]+)\/?$/);return m?decodeURIComponent(m[1]):new URLSearchParams(location.search).get('slug')}
+  function none(){if(baked)return;document.title='Product Not Found | Glory Kids Ministries';document.getElementById('metaRobotsTag').setAttribute('content','noindex, nofollow');document.getElementById('pack').innerHTML='<div class="pkl"><h1>We couldn’t find that pack.</h1><p style="margin:16px 0 24px">It may have been removed or the link is out of date.</p><a class="btn" href="/shop.html">Back to the shop</a></div>'}
+  function fill(p){
+    var price=p.priceUSD!=null?p.priceUSD:p.priceZAR,files=(p.files||[]).some(function(f){return f&&f.path});
+    if(baked){var b=document.getElementById('packPrice');if(b)b.textContent=money(price);return}
+    /* a pack added since the last build: a simple version until the next one */
+    var url='https://www.glorykidsministry.com/pack/'+encodeURIComponent(p.slug)+'/',pics=(p.images||[]).filter(Boolean);
+    document.title=p.title+' | Glory Kids';document.getElementById('metaDescriptionTag').setAttribute('content',(p.blurb||'').slice(0,160));document.getElementById('metaCanonicalTag').setAttribute('href',url);
+    document.getElementById('pack').innerHTML='<section class="pk"><div class="wrap"><div class="pkg"><div class="pkt" role="group" aria-label="Look inside">'+pics.map(function(s,i){return '<button type="button" aria-label="'+(i?'Page '+(i+1):'Cover')+'"'+(i?'':' aria-current="true"')+'><img src="'+esc(s)+'" alt=""></button>'}).join('')+'</div><button type="button" class="pkb gk-lit" aria-label="Enlarge this page"><img src="'+esc(pics[0])+'" alt="'+esc(p.title)+' cover"><img class="gk-halo" src="'+esc(pics[0])+'" alt="" aria-hidden="true"></button><p class="pkc" aria-live="polite">Click a page to look inside</p></div><div class="pki"><h1>'+esc(p.title)+'</h1><p class="d" style="margin-top:14px">'+esc(p.blurb)+'</p><div class="buy"><b>'+money(price)+'</b>'+(files?'<a class="btn" href="/shop.html?add='+encodeURIComponent(p.id)+'">Add to cart</a>':'<a class="btn" aria-disabled="true">Coming soon</a>')+'</div><small>Instant download, for your whole church, school or home.</small></div></div></section><section class="inl"><div class="wrap" style="grid-template-columns:1fr"><div><h2>What’s included</h2><ul style="margin-top:20px">'+(p.features||[]).filter(Boolean).map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul></div></div></section>';wire()
   }
-
-  // Curriculum/bundle products came from the Curriculum Packs page; every
-  // other category (lessons, activities, etc.) came from the general Shop.
-  function parentPage(category) {
-    return (category === 'curriculum' || category === 'bundle')
-      ? { label: 'Curriculum Packs', href: '/curriculum-packs.html' }
-      : { label: 'Shop', href: '/shop.html' };
-  }
-
-  function setMeta(p) {
-    var title = p.title + ' | Glory Kids';
-    var desc = (p.blurb || '').slice(0, 160) || ('Complete children\'s ministry resource — ' + p.title + '. Instant download, ready to teach.');
-    // Trailing slash matches how Netlify serves this page (a physical
-    // pack/<slug>/index.html directory) — without it, this client-side
-    // re-render would overwrite build.js's server-baked canonical (which
-    // uses the same slash) with a URL that just 301s back to this one.
-    var url = SITE_ORIGIN + '/pack/' + encodeURIComponent(p.slug) + '/';
-    var image = (p.images && p.images[0]) || (SITE_ORIGIN + '/images/glory-kids-logo.png');
-    var parent = parentPage(p.category);
-
-    var parentLink = document.getElementById('pd-breadcrumb-parent-link');
-    parentLink.textContent = parent.label;
-    parentLink.href = parent.href;
-
-    document.getElementById('metaTitleTag').textContent = title;
-    document.getElementById('metaDescriptionTag').setAttribute('content', desc);
-    document.getElementById('metaCanonicalTag').setAttribute('href', url);
-    document.getElementById('metaOgTitle').setAttribute('content', title);
-    document.getElementById('metaOgDescription').setAttribute('content', desc);
-    document.getElementById('metaOgImage').setAttribute('content', image);
-    document.getElementById('metaOgUrl').setAttribute('content', url);
-    document.getElementById('metaTwitterTitle').setAttribute('content', title);
-    document.getElementById('metaTwitterDescription').setAttribute('content', desc);
-    document.getElementById('metaTwitterImage').setAttribute('content', image);
-
-    document.getElementById('ldProduct').textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: p.title,
-      description: desc,
-      image: (p.images && p.images.length) ? p.images : [image],
-      brand: { '@type': 'Brand', name: 'Glory Kids Ministries' },
-      sku: p.slug, mpn: p.slug,
-      offers: {
-        '@type': 'Offer',
-        url: url,
-        priceCurrency: 'USD',
-        price: Number(p.priceUSD != null ? p.priceUSD : p.priceZAR || 0),
-        availability: 'https://schema.org/InStock',
-        shippingDetails: GK_SHIPPING_DETAILS,
-        hasMerchantReturnPolicy: GK_RETURN_POLICY
-      }
-    });
-    document.getElementById('ldBreadcrumb').textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_ORIGIN + '/index.html' },
-        { '@type': 'ListItem', position: 2, name: parent.label, item: SITE_ORIGIN + '/' + parent.href },
-        { '@type': 'ListItem', position: 3, name: p.title, item: url }
-      ]
-    });
-  }
-
-  var currentImages = [];
-  var currentImageIndex = 0;
-  var galleryTitle = '';
-  function showImage(i) {
-    currentImageIndex = i;
-    var content = document.getElementById('pd-gallery-content');
-    var src = currentImages[i];
-    content.innerHTML = src ? '<img src="' + src + '" alt="' + String(galleryTitle).replace(/"/g, '&quot;') + ' — cover" />' : '<div class="pack-ph"><span>' + galleryTitle + '</span></div>';
-    document.querySelectorAll('.pd-thumbs img').forEach(function (t, ti) {
-      t.classList.toggle('is-active', ti === i);
-    });
-    var prevBtn = document.getElementById('pd-gallery-prev');
-    var nextBtn = document.getElementById('pd-gallery-next');
-    var multi = currentImages.length > 1;
-    prevBtn.hidden = !multi;
-    nextBtn.hidden = !multi;
-  }
-
-  document.getElementById('pd-gallery-prev').addEventListener('click', function () {
-    if (!currentImages.length) return;
-    showImage((currentImageIndex - 1 + currentImages.length) % currentImages.length);
-  });
-  document.getElementById('pd-gallery-next').addEventListener('click', function () {
-    if (!currentImages.length) return;
-    showImage((currentImageIndex + 1) % currentImages.length);
-  });
-
-  function renderGallery(p) {
-    currentImages = (p.images || []).filter(Boolean);
-    galleryTitle = p.title || '';
-    var thumbsEl = document.getElementById('pd-thumbs');
-    if (currentImages.length > 1) {
-      thumbsEl.innerHTML = currentImages.map(function (src, i) {
-        return '<img src="' + src + '" alt="' + String(galleryTitle).replace(/"/g, '&quot;') + ' — preview ' + (i + 1) + '" data-i="' + i + '" class="' + (i === 0 ? 'is-active' : '') + '" />';
-      }).join('');
-      thumbsEl.querySelectorAll('img').forEach(function (img) {
-        img.addEventListener('click', function () { showImage(Number(img.dataset.i)); });
-      });
-    } else {
-      thumbsEl.innerHTML = '';
-    }
-    showImage(0);
-
-    var badges = '';
-    if (p.weeks) badges += '<span class="pd-weeks-badge">' + p.weeks + '</span>';
-    else badges += '<span></span>';
-    if (p.featured) badges += '<span class="pd-bestseller-badge">⭐ Bestseller</span>';
-    document.getElementById('pd-badge-row').innerHTML = badges;
-  }
-
-  function renderProduct(p) {
-    setMeta(p);
-    renderGallery(p);
-
-    document.getElementById('pd-breadcrumb-title').textContent = p.title;
-    document.getElementById('pd-title').textContent = p.title;
-    document.getElementById('pd-blurb').textContent = p.blurb || '';
-
-    var ageRow = document.getElementById('pd-age-row');
-    ageRow.innerHTML = p.ageRange ? '<span class="pd-age-badge">' + p.ageRange + '</span>' : '';
-
-    var feats = (p.features || []).filter(Boolean);
-    var listEl = document.getElementById('pd-included-list');
-    if (feats.length) {
-      listEl.innerHTML = feats.map(function (f) { return '<div class="pd-included-item">' + f + '</div>'; }).join('');
-    } else {
-      document.getElementById('pd-included-wrap').style.display = 'none';
-    }
-
-    var price = Number(p.priceUSD != null ? p.priceUSD : p.priceZAR || 0);
-    document.getElementById('pd-price').textContent = money(price);
-    var wasEl = document.getElementById('pd-price-was');
-    wasEl.textContent = (p.compareAtUSD && p.compareAtUSD > price) ? money(p.compareAtUSD) : '';
-
-    var buyBtn = document.getElementById('pd-buy-btn');
-    buyBtn.href = '/shop.html?add=' + encodeURIComponent(p.id);
-
-    document.getElementById('pd-loading').style.display = 'none';
-    document.getElementById('pd-content').style.display = 'block';
-
-    if (window.GK && GK.relatedProducts) {
-      GK.relatedProducts(p.category, p.id, 3).then(function (related) {
-        if (!related || !related.length) return;
-        var grid = document.getElementById('pd-related-grid');
-        grid.innerHTML = related.map(function (r) {
-          var rPrice = Number(r.priceUSD != null ? r.priceUSD : r.priceZAR || 0);
-          var cover = (r.images && r.images[0]) ? '<img src="' + r.images[0] + '" alt="' + String(r.title || '').replace(/"/g, '&quot;') + ' — cover" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;display:block;">' : '<div style="aspect-ratio:3/4;background:linear-gradient(140deg,#66249A,#00BFC4);"></div>';
-          return '<a href="/pack/' + encodeURIComponent(r.slug) + '" class="pack-card-full" style="text-decoration:none;">' +
-            cover +
-            '<div style="padding:1rem 1.1rem;">' +
-              '<h3 style="font-size:0.95rem;margin-bottom:0.4rem;color:var(--white);">' + (r.title || '') + '</h3>' +
-              '<span style="color:var(--primary);font-weight:800;">' + money(rPrice) + '</span>' +
-            '</div>' +
-          '</a>';
-        }).join('');
-        document.getElementById('pd-related-section').style.display = 'block';
-      }).catch(function () {});
-    }
-  }
-
-  function init() {
-    if (!window.GK || !GK.getProductBySlug) return setTimeout(init, 150);
-    var slug = getSlug();
-    if (!slug) { showNotFound(); return; }
-    GK.getProductBySlug(slug).then(function (p) {
-      if (!p) { showNotFound(); return; }
-      renderProduct(p);
-    }).catch(showNotFound);
-  }
-  document.addEventListener('DOMContentLoaded', init);
-  window.renderProduct = renderProduct; // exposed for debugging, mirrors blog-post.html's renderPost
+  (function init(){if(!window.GK||!GK.getProductBySlug)return setTimeout(init,150);var s=slug();if(!s)return none();GK.getProductBySlug(s).then(function(p){p?fill(p):none()}).catch(none)})();
 })();
 </script>
 <script src="/site-settings.js" defer></script>
 <script src="/gk-forms.js" defer></script>
 <script src="/auth.js"></script>
+<script src="/member-kits.js"></script>
 <script src="/chatbot.js"></script>
 </body>
 </html>

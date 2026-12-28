@@ -60,6 +60,12 @@
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"  # 1 day, refresh in bg for a week
 
 # Page templates are shells for the pre-rendered /free-bible-lessons, /blog and /pack pages — never index them.
+# The free guides are reached through /made-to-encounter/, not from search results.
+[[headers]]
+  for = "/made-to-encounter/guides/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 [[headers]]
   for = "/tmp-uploads/*"
   [headers.values]
@@ -93,6 +99,177 @@
   for = "*.js"
   [headers.values]
     Cache-Control = "public, max-age=300, stale-while-revalidate=3600"
+
+# Extra domains that only forward to the matching page (add each as a Netlify domain alias)
+# Links in the Made to Encounter toolkit email: {$guide_requested} fills in the last part.
+[[redirects]]
+  from = "/made-to-encounter/toolkit/explorer"
+  to = "/pack/made-to-encounter-explorer-toolkit/"
+  status = 302
+[[redirects]]
+  from = "/made-to-encounter/toolkit/feeler"
+  to = "/pack/made-to-encounter-heart-keeper-toolkit/"
+  status = 302
+[[redirects]]
+  from = "/made-to-encounter/toolkit/listener"
+  to = "/pack/made-to-encounter-listener-toolkit/"
+  status = 302
+[[redirects]]
+  from = "/made-to-encounter/toolkit/knower"
+  to = "/pack/made-to-encounter-word-lover-toolkit/"
+  status = 302
+[[redirects]]
+  from = "/made-to-encounter/toolkit/dreamer"
+  to = "/pack/made-to-encounter-dreamer-toolkit/"
+  status = 302
+[[redirects]]
+  from = "/made-to-encounter/toolkit/wonderer"
+  to = "/pack/made-to-encounter-wonderer-toolkit/"
+  status = 302
+[[redirects]]
+  from = "/made-to-encounter/toolkit/*"
+  to = "/pack/made-to-encounter-toolkit-bundle/"
+  status = 302
+[[redirects]]
+  from = "https://www.glorykidscurriculum.com/*"
+  to = "https://www.glorykidsministry.com/glory-kids-curriculum.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://glorykidscurriculum.com/*"
+  to = "https://www.glorykidsministry.com/glory-kids-curriculum.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://www.glorykidscurriculum.com/*"
+  to = "https://www.glorykidsministry.com/glory-kids-curriculum.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://glorykidscurriculum.com/*"
+  to = "https://www.glorykidsministry.com/glory-kids-curriculum.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://www.glorykidslessons.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://glorykidslessons.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://www.glorykidslessons.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://glorykidslessons.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://www.freebiblelessonsforkids.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://freebiblelessonsforkids.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://www.freebiblelessonsforkids.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://freebiblelessonsforkids.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://www.glorykidsactivities.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://glorykidsactivities.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://www.glorykidsactivities.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://glorykidsactivities.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://www.christiankidsactivities.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://christiankidsactivities.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://www.christiankidsactivities.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://christiankidsactivities.com/*"
+  to = "https://www.glorykidsministry.com/free-bible-lessons.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://www.sundayschoolactivities.com/*"
+  to = "https://www.glorykidsministry.com/blog/parents/best-sunday-school-games-for-kids-25-engaging-games-your-class-will-love/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://sundayschoolactivities.com/*"
+  to = "https://www.glorykidsministry.com/blog/parents/best-sunday-school-games-for-kids-25-engaging-games-your-class-will-love/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://www.sundayschoolactivities.com/*"
+  to = "https://www.glorykidsministry.com/blog/parents/best-sunday-school-games-for-kids-25-engaging-games-your-class-will-love/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://sundayschoolactivities.com/*"
+  to = "https://www.glorykidsministry.com/blog/parents/best-sunday-school-games-for-kids-25-engaging-games-your-class-will-love/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://www.biblekidsgames.com/*"
+  to = "https://www.glorykidsministry.com/blog/parents/best-sunday-school-games-for-kids-25-engaging-games-your-class-will-love/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://biblekidsgames.com/*"
+  to = "https://www.glorykidsministry.com/blog/parents/best-sunday-school-games-for-kids-25-engaging-games-your-class-will-love/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://www.biblekidsgames.com/*"
+  to = "https://www.glorykidsministry.com/blog/parents/best-sunday-school-games-for-kids-25-engaging-games-your-class-will-love/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://biblekidsgames.com/*"
+  to = "https://www.glorykidsministry.com/blog/parents/best-sunday-school-games-for-kids-25-engaging-games-your-class-will-love/"
+  status = 301
+  force = true
 
 # Old membership/church pages, folded into the curriculum page's pricing section
 [[redirects]]
@@ -141,6 +318,16 @@
   from = "/api/org"
   to = "/.netlify/functions/org"
   status = 200
+
+[[redirects]]
+  from = "/api/member"
+  to = "/.netlify/functions/member"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-action"
+  to = "/.netlify/functions/admin-action"
+  status = 200
 [[redirects]]
   from = "/api/download"
   to = "/.netlify/functions/download"
@@ -172,6 +359,11 @@
 [[redirects]]
   from = "/api/password-reset"
   to = "/.netlify/functions/password-reset"
+  status = 200
+# /api/chat sets its own address in chat.mjs (it streams its answer).
+[[redirects]]
+  from = "/api/popup-hit"
+  to = "/.netlify/functions/popup-hit"
   status = 200
 [[redirects]]
   from = "/api/lesson-hit"

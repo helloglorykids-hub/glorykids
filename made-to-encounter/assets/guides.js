@@ -9,7 +9,7 @@
 import { bySlug } from './collections.js';
 
 const PUBLISHED = {
-  dreamer: false, listener: false, feeler: false, knower: false, wonderer: false, explorer: false,
+  dreamer: true, listener: true, feeler: true, knower: true, wonderer: true, explorer: true,
 };
 
 /** @type {GetGuideUrl} */

@@ -288,14 +288,14 @@
       var bar = document.createElement('div');
       bar.id = 'gk-consent-bar';
       bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1300;background:#17191C;color:#fff;' +
-        'font:500 13.5px/1.5 Poppins,system-ui,sans-serif;padding:14px 20px;display:flex;flex-wrap:wrap;' +
+        'font:500 13.5px/1.5 Figtree,system-ui,sans-serif;padding:14px 20px;display:flex;flex-wrap:wrap;' +
         'align-items:center;justify-content:center;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,.25);';
       bar.innerHTML =
         '<span style="max-width:560px;">We use cookies for analytics to improve your experience. ' +
         '<a href="privacy-policy.html" style="color:#FFB000;text-decoration:underline;">Privacy Policy</a></span>' +
         '<span style="display:flex;gap:8px;">' +
         '<button type="button" id="gk-consent-decline" style="background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">Decline</button>' +
-        '<button type="button" id="gk-consent-accept" style="background:#FF4B32;border:0;color:#fff;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;">Accept</button>' +
+        '<button type="button" id="gk-consent-accept" style="background:#FF4B32;border:0;color:#17191C;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;">Accept</button>' +
         '</span>';
       document.body.appendChild(bar);
       document.getElementById('gk-consent-accept').onclick = function () {
@@ -346,10 +346,33 @@
     try { if (window.fbq) window.fbq('track', event, params || {}); } catch (e) {}
   };
 
+  /* ---------- feature: popup ----------
+     Free lessons popup is on unless changed in Admin Panel > Website > Popup.
+     popup.js decides which one, where and when. */
+  function applyPopup(cfg) {
+    if (cfg.popup && cfg.popup.on === false) return;
+    var s = document.createElement('script');
+    s.src = '/popup.js';
+    s.onload = function () { window.GKPopup.start(cfg.popup); };
+    document.body.appendChild(s);
+  }
+
+  /* ---------- feature: chat ----------
+     On unless switched off in Admin Panel > Website > Chat. */
+  function applyChat(cfg) {
+    window.GK_CHAT = cfg.chat || {};
+    document.dispatchEvent(new Event('gk-chat-settings'));
+  }
+
   /* ---------- feature: announcement bar ---------- */
   function applyAnnouncement(cfg) {
     var a = cfg.announcement || {};
-    if (!a.enabled || !a.text) return;
+    if (!a.enabled || !a.text) {
+      try {
+        if (localStorage.getItem('gk_bar')) { localStorage.removeItem('gk_bar'); document.body.style.paddingTop = ''; var n0 = document.getElementById('nav'); if (n0) n0.style.top = ''; }
+      } catch (e) {}
+      return;
+    }
     if (document.getElementById('gk-announce-bar')) return;
     var bar = document.createElement('div');
     bar.id = 'gk-announce-bar';
@@ -377,6 +400,7 @@
       var h = bar.offsetHeight;
       if (nav) nav.style.top = h + 'px';
       document.body.style.paddingTop = h + 'px';
+      try { localStorage.setItem('gk_bar', JSON.stringify({ t: a.text, h: h })); } catch (e) {}
     }
     function teardownOffset() {
       if (resizeHandler) window.removeEventListener('resize', resizeHandler);
@@ -460,6 +484,15 @@
         if (li) li.style.display = 'none';   // collapse the row so there's no gap
       });
     }
+    // Menu order set in the admin (Website > Menu order).
+    var order = {};
+    pages.forEach(function (p) { if (p.menuOrder != null) order[navSlug(p.path)] = p.menuOrder; });
+    if (Object.keys(order).length) document.querySelectorAll('.nav__links').forEach(function (ul) {
+      var rank = function (li) { var a = li.querySelector('a'), n = order[navSlug(a && a.getAttribute('href'))]; return n == null ? 99 : n; };
+      Array.prototype.slice.call(ul.children).sort(function (x, y) { return rank(x) - rank(y); }).forEach(function (li) { ul.appendChild(li); });
+    });
+    // Remembered so the next page can draw its menu right the first time.
+    try { localStorage.setItem('gk_menu', JSON.stringify({ h: offHeader, o: order })); } catch (e) {}
     hideMatching('.nav__link, .nav__mobile-link', offHeader);
     hideMatching('.footer a, .site-footer a, .gk-footer a, .gk-footer__links a', offEverywhere);
   }
@@ -531,6 +564,8 @@
     if (applyRedirects(s.redirects || [])) return;
     if (applyVisibilityGuard(page)) return;
 
+    // The homepage book opens on this month (index.html reads it).
+    try { if (cfg.featuredMonth) localStorage.setItem('gk_featured_month', cfg.featuredMonth); } catch (e) {}
     applyIcons(cfg);
     captureUtm();
     // GA4 and Meta Pixel load straight away; consent (and region) decide
@@ -551,7 +586,7 @@
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
       else fn();
     }
-    onReady(function () { applyAnnouncement(cfg); });
+    onReady(function () { applyChat(cfg); applyAnnouncement(cfg); applyPopup(cfg); });
 
     recordView();
   }).catch(function (e) { if (window.console) console.warn('site-settings:', e); });

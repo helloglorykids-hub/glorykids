@@ -10,6 +10,11 @@
 const { admin, db, configured, FieldValue } = require('./_lib/firebase');
 const { json, parseBody } = require('./_lib/http');
 const { resolveMembership } = require('./_lib/membership');
+const { trySendMail } = require('./_lib/notify');
+const { mail, button } = require('./member');
+
+const SITE = process.env.SITE_ORIGIN || 'https://www.glorykidsministry.com';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const isEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e || '');
 
@@ -74,7 +79,13 @@ exports.handler = async (event) => {
       const u = await admin.auth().getUserByEmail(target);
       await db.collection('users').doc(u.uid).set({ orgId: uid }, { merge: true });
     } catch (e) { /* no account yet — fine */ }
-    return json(200, { ok: true, memberEmails: [...members, target] });
+    const church = org.orgName || 'Your church', url = `${SITE}/signup.html?redirect=${encodeURIComponent('/dashboard.html')}`;
+    const emailed = await trySendMail({
+      to: target, fromName: 'Glory Kids', subject: `${church} has added you to Glory Kids`,
+      text: `${church} has added you to their Glory Kids team, so you can open every lesson.\n\nSign up or log in with this email address (${target}): ${url}`,
+      html: mail(`<p>${esc(church)} has added you to their Glory Kids team, so you can open every lesson.</p>${button(url, 'Open the lessons')}<p>Sign up or log in with this email address: <b>${esc(target)}</b></p>`)
+    });
+    return json(200, { ok: true, emailed, memberEmails: [...members, target] });
   }
 
   if (action === 'remove') {

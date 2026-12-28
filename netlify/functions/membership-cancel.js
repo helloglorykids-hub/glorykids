@@ -15,6 +15,7 @@ const { admin, db, configured } = require('./_lib/firebase');
 const { cancelSubscription } = require('./_lib/payfast');
 const { api: paypalApi } = require('./_lib/paypal');
 const { json, parseBody } = require('./_lib/http');
+const { paidUntil } = require('./_lib/membership');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'POST only' });
@@ -103,12 +104,12 @@ exports.handler = async (event) => {
   // Keep access flagged as cancelling — the member keeps content until the
   // paid period ends (admin can hard-stop from the panel if needed).
   await db.collection('users').doc(uid).set({
-    planStatus: 'cancelled', membershipCancelledAt: Date.now()
+    planStatus: 'cancelled', membershipCancelledAt: Date.now(), accessEndsAt: paidUntil(sub) || Date.now()
   }, { merge: true });
 
-  // Church subscription → wind the org down so seated members lose access.
+  // Church subscription → the team keeps access as long as the owner does.
   if (sub.plan === 'church') {
-    await db.collection('orgs').doc(String(uid)).set({ planStatus: 'cancelled', updatedAt: Date.now() }, { merge: true }).catch(() => {});
+    await db.collection('orgs').doc(String(uid)).set({ planStatus: 'cancelled', accessEndsAt: paidUntil(sub) || Date.now(), updatedAt: Date.now() }, { merge: true }).catch(() => {});
   }
 
   await db.collection('payments').add({
@@ -116,5 +117,5 @@ exports.handler = async (event) => {
     status: 'info', source: sub.ppSubscriptionId ? 'paypal-membership' : 'payfast-membership', date: Date.now()
   }).catch(() => {});
 
-  return json(200, { ok: true });
+  return json(200, { ok: true, endsAt: paidUntil(sub) });
 };

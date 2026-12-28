@@ -1,5 +1,5 @@
 /* ============================================================
-   free-library.js — the no-account "35 free Bible lessons" unlock
+   free-library.js — the no-account free lesson unlock
    ============================================================
    Replaces the old "create a free account" gate for the free lesson
    library with a single Name + Email capture, remembered per-browser
@@ -57,9 +57,8 @@ window.GKFreeLibrary = (function () {
       '<div class="gkfl-backdrop"></div>' +
       '<div class="gkfl-box" role="dialog" aria-modal="true" aria-labelledby="gkflTitle">' +
         '<button type="button" class="gkfl-close" aria-label="Close">&times;</button>' +
-        '<div class="gkfl-icon">📖</div>' +
         '<h3 id="gkflTitle">Get Your Free Printable Lesson Pack</h3>' +
-        '<p class="gkfl-sub">Enter your name and email to download the PDF: a timed plan, game, Bible story, Holy Spirit activation, small group questions and a prayer. It also unlocks all 35+ free lessons.</p>' +
+        '<p class="gkfl-sub">Enter your name and email to download the PDF: a full lesson plan with a game, Bible story, Holy Spirit activation, small group questions and a prayer. It also unlocks all 37 free lessons.</p>' +
         '<form class="gkfl-form">' +
           '<div class="gkfl-error" style="display:none;"></div>' +
           '<div class="gkfl-names">' +
@@ -76,7 +75,7 @@ window.GKFreeLibrary = (function () {
             '<option value="school">Christian school teacher</option>' +
             '<option value="other">Other</option>' +
           '</select>' +
-          '<button type="submit">GET THE FREE PDF →</button>' +
+          '<button type="submit">Get the free PDF</button>' +
         '</form>' +
         '<p class="gkfl-fine">Instant download. No credit card required.</p>' +
       '</div>';
@@ -87,21 +86,19 @@ window.GKFreeLibrary = (function () {
       '#gkflModal{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:20px;}' +
       '#gkflModal.open{display:flex;}' +
       '#gkflModal .gkfl-backdrop{position:absolute;inset:0;background:rgba(10,10,12,0.72);}' +
-      '#gkflModal .gkfl-box{position:relative;background:var(--color-card,#1f2125);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:2.25rem 2rem;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.5);}' +
-      '#gkflModal .gkfl-close{position:absolute;top:14px;right:16px;background:none;border:0;color:#9ca3af;font-size:1.5rem;line-height:1;cursor:pointer;}' +
-      '#gkflModal .gkfl-icon{font-size:2.2rem;margin-bottom:0.5rem;}' +
-      '#gkflModal h3{color:#fff;font:800 1.3rem/1.3 Poppins,system-ui,sans-serif;margin:0 0 10px;}' +
-      '#gkflModal .gkfl-sub{color:#a8b0c3;font-size:0.95rem;line-height:1.5;margin:0 0 20px;}' +
+      '#gkflModal .gkfl-box{position:relative;background:#FFF9ED;color:#06245A;border-radius:20px;padding:2rem 1.75rem;max-width:460px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,0.5);font:500 1.03rem/1.55 Figtree,system-ui,sans-serif;}' +
+      '#gkflModal .gkfl-close{position:absolute;top:10px;right:12px;width:44px;height:44px;background:none;border:0;color:#06245A;font-size:1.8rem;line-height:1;cursor:pointer;}' +
+      '#gkflModal h3{color:#06245A;font:800 1.65rem/1.15 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"opsz" 144;margin:0 40px 10px 0;}' +
+      '#gkflModal .gkfl-sub{margin:0 0 18px;}' +
       '#gkflModal .gkfl-form{display:flex;flex-direction:column;gap:12px;}' +
       '#gkflModal .gkfl-names{display:flex;gap:12px;}#gkflModal .gkfl-names input{min-width:0;}' +
-      '#gkflModal .gkfl-form input{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#fff;font-size:0.95rem;}' +
-      '#gkflModal .gkfl-form input::placeholder{color:#6b7280;}' +
-      '#gkflModal .gkfl-form select{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:#2a2d33;color:#fff;font-size:0.95rem;}' +
-      '#gkflModal .gkfl-form button{margin-top:4px;padding:13px 16px;border:0;border-radius:10px;background:#FF4B32;color:#fff;font-weight:700;font-size:0.95rem;cursor:pointer;transition:background 0.15s ease;}' +
-      '#gkflModal .gkfl-form button:hover{background:#e6421f;}' +
+      '#gkflModal .gkfl-form input,#gkflModal .gkfl-form select{width:100%;height:52px;box-sizing:border-box;padding:0 15px;border-radius:12px;border:2px solid rgba(6,36,90,.32);background:#fff;color:#06245A;font:600 1.03rem/1.2 Figtree,system-ui,sans-serif;}' +
+      '#gkflModal .gkfl-form input::placeholder{color:#5b6076;opacity:1;}' +
+      '#gkflModal .gkfl-form button{margin-top:4px;min-height:54px;border:0;border-radius:99px;background:#FF4B32;color:#17191C;font:800 1.1rem/1.1 Fraunces,Georgia,serif;cursor:pointer;}' +
+      '#gkflModal .gkfl-form button:hover{background:#ff6a54;}' +
       '#gkflModal .gkfl-form button:disabled{opacity:0.6;cursor:default;}' +
-      '#gkflModal .gkfl-error{color:#fca5a5;font-size:0.85rem;text-align:left;}' +
-      '#gkflModal .gkfl-fine{color:#6b7280;font-size:0.8rem;margin:16px 0 0;}';
+      '#gkflModal .gkfl-error{background:#ffe4de;color:#7a1505;border-radius:12px;padding:11px 14px;font-weight:600;}' +
+      '#gkflModal .gkfl-fine{margin:14px 0 0;font-size:.97rem;}';
     document.head.appendChild(style);
 
     modalEl.querySelector('.gkfl-close').addEventListener('click', closeModal);
@@ -154,7 +151,7 @@ window.GKFreeLibrary = (function () {
         track('generate_lead', { method: 'free_library', page_path: location.pathname });
         btn.disabled = false;
         btn.textContent = original;
-        var cb = pendingCallback;
+        var cb = form.gkUnlocked || pendingCallback;
         pendingCallback = null;
         closeModal();
         if (cb) cb();
@@ -166,11 +163,20 @@ window.GKFreeLibrary = (function () {
       });
   }
 
+  // Same sign-up as the pop-up, for a form that sits in the page itself.
+  function bindForm(form, onReady) {
+    if (onReady) form.gkUnlocked = onReady;
+    if (form.gkBound) return;
+    form.gkBound = true;
+    form.addEventListener('focusin', function () { track('free_library_signup_started', { placement: 'inline' }); }, { once: true });
+    form.addEventListener('submit', handleSubmit);
+  }
+
   function requireAccess(onReady) {
     track('free_lesson_cta_clicked', {});
     if (isUnlocked()) { if (onReady) onReady(); return; }
     openModal(onReady);
   }
 
-  return { requireAccess: requireAccess, isUnlocked: isUnlocked, unlockedEmail: unlockedEmail, track: track };
+  return { requireAccess: requireAccess, bindForm: bindForm, isUnlocked: isUnlocked, unlockedEmail: unlockedEmail, track: track };
 })();

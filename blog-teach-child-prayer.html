@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="auth.css" />
   <link rel="stylesheet" href="homepage.css" />
   <link rel="stylesheet" href="blog-light.css" />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=optional" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=optional" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=optional" rel="stylesheet" /></noscript>
   <style>
     /* ── BLOG POST HERO ─────────────────────────────────── */
     .post-hero {
@@ -506,7 +506,7 @@
       </button>
     </div>
   </div>
-</nav>
+</nav><script>/*gk-nav-now: draws the top bar in its final state before it is seen*/(function(d){['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){d.documentElement.classList.add('gk-rdy')},{once:true,capture:true})});try{var L=localStorage,n=d.getElementById('nav'),sl=function(s){return String(s||'').replace(/^https?:\/\/[^\/]+/i,'').replace(/[#?].*$/,'').replace(/^(\.{0,2}\/)+/,'').replace(/(^|\/)index\.html$/i,'$1').replace(/\/$/,'').replace(/\.html$/i,'').toLowerCase()},here=sl(location.pathname.split('/').pop()||'');if(!n)return;n.querySelectorAll('.nav__link').forEach(function(a){if(here&&sl(a.getAttribute('href')).split('/').pop()===here&&!/\/index\.html$/.test(location.pathname))a.classList.add('active')});var m=JSON.parse(L.getItem('gk_menu')||'null');if(m){n.querySelectorAll('.nav__links').forEach(function(u){[].slice.call(u.children).map(function(li){var k=sl(li.firstElementChild&&li.firstElementChild.getAttribute('href'));if(m.h[k])li.style.display='none';return[m.o[k]==null?99:m.o[k],li]}).sort(function(a,b){return a[0]-b[0]}).forEach(function(x){u.appendChild(x[1])})})}var u=L.getItem('gk_nav_user'),c=n.querySelector('.nav__actions');if(u&&c)c.innerHTML=u;var b=JSON.parse(L.getItem('gk_bar')||'null');if(b&&sessionStorage.getItem('gk_announce_dismissed')!==b.t){n.style.top=b.h+'px';d.body.style.paddingTop=b.h+'px'}}catch(e){}})(document)</script>
 
 <!-- Mobile Nav -->
 <div class="nav__mobile">
@@ -778,7 +778,7 @@
       <div class="sidebar-cta__icon">✨</div>
       <h4>Glory Kids Membership</h4>
       <p>Now open: our full, growing library of Bible lessons, weekly devotionals for families, and full curriculum series — all for $29.99/mo.</p>
-      <a href="glory-kids-curriculum.html#pricing" class="gk-optin-form__btn" style="display:inline-block;text-decoration:none;">✨ Join Membership →</a>
+      <a href="glory-kids-curriculum.html#pricing" class="gk-optin-form__btn" style="display:inline-block;text-decoration:none;">✨ Start Membership →</a>
     </div>
 
     <!-- Related Posts -->

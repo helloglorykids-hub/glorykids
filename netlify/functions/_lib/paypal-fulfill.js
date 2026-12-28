@@ -8,6 +8,7 @@
 const { db, FieldValue } = require('./firebase');
 const { sign } = require('./tokens');
 const mailerlite = require('./mailerlite');
+const { paidUntil } = require('./membership');
 
 const SITE = process.env.SITE_ORIGIN || 'https://www.glorykidsministry.com';
 
@@ -102,6 +103,7 @@ async function activateSubscription({ subId, ppEventId, amountUSD }) {
     membershipSince: sub.activatedAt || Date.now(),
     membershipPlan: sub.planKey || 'monthly',
     paymentProvider: 'paypal',
+    accessEndsAt: FieldValue.delete(),
     pastDueSince: FieldValue.delete()
   };
   if (sub.orgName) userPatch.orgName = sub.orgName;
@@ -120,7 +122,7 @@ async function activateSubscription({ subId, ppEventId, amountUSD }) {
         ownerUid: sub.uid, ownerEmail: sub.email, orgName: sub.orgName || '',
         plan: sub.planKey || 'church', planStatus: 'active',
         locations: sub.locations || 1,
-        seatLimit: 999999, updatedAt: Date.now()
+        seatLimit: 999999, accessEndsAt: FieldValue.delete(), updatedAt: Date.now()
       };
       if (!orgSnap.exists) { orgPatch.createdAt = Date.now(); orgPatch.memberEmails = []; }
       await orgRef.set(orgPatch, { merge: true });
@@ -172,9 +174,15 @@ async function deactivateSubscription({ subId, status }) {
   if (!cancelled && sub.status !== 'past_due') patch.pastDueSince = Date.now();
   await subRef.set(patch, { merge: true });
 
-  await db.collection('users').doc(String(sub.uid)).set({
-    planStatus: cancelled ? 'cancelled' : 'past_due'
-  }, { merge: true }).catch(() => {});
+  // Cancelled: access runs to the end of the time already paid for. Failed
+  // payment: the grace period counts from the first failure.
+  const endsAt = paidUntil(sub) || Date.now();
+  await db.collection('users').doc(String(sub.uid)).set(cancelled
+    ? { planStatus: 'cancelled', accessEndsAt: endsAt }
+    : { planStatus: 'past_due', pastDueSince: patch.pastDueSince || sub.pastDueSince || Date.now() }, { merge: true }).catch(() => {});
+  if (cancelled && sub.plan === 'church') {
+    await db.collection('orgs').doc(String(sub.uid)).set({ planStatus: 'cancelled', accessEndsAt: endsAt, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+  }
 
   await db.collection('payments').add({
     uid: sub.uid, email: sub.email, amount: 0,

@@ -372,6 +372,8 @@
     return snap.docs.map(docToObj).sort((a, b) => String(a.from).localeCompare(String(b.from)));
   }
   async function saveRedirect(r) {
+    // An on/off change sends only { id, enabled } and must not wipe the addresses.
+    if (r.id && !r.from) { await redirectsCol().doc(r.id).set({ enabled: r.enabled !== false }, { merge: true }); return { id: r.id, enabled: r.enabled !== false }; }
     const rec = { from: r.from, to: r.to, code: Number(r.code) || 301, enabled: r.enabled !== false };
     if (r.id) { await redirectsCol().doc(r.id).set(rec, { merge: true }); return { id: r.id, ...rec }; }
     const ref = await redirectsCol().add({ ...rec, createdAt: Date.now() });
@@ -567,11 +569,13 @@
     rec.weeks = Array.isArray(c.weeks) ? c.weeks.map(w => ({
       title: String(w.title || '').trim(),
       description: String(w.description || ''),
+      image: w.image || '',
       files: Array.isArray(w.files) ? w.files.filter(f => f && f.path) : []
     })) : [];
     rec.published = c.published === true;
     rec.publishAt = c.publishAt ? Number(c.publishAt) : null;
     rec.sortOrder = Number(c.sortOrder) || 0;
+    if ('month' in c) rec.month = /^\d{4}-\d\d$/.test(c.month) ? c.month : '';   // which month members teach it
     if (c.id) {
       rec.updatedAt = now;
       await curriculumCol().doc(c.id).set(rec, { merge: true });

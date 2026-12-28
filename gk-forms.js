@@ -174,7 +174,7 @@
   }
   window.GK_ROLE_OPTIONS_HTML = roleSelectHtml();
   function addRoleSelect(form) {
-    if (!ROLE_FORMS[form.getAttribute('data-gk-form')] || form.querySelector('select[name="role"]')) return;
+    if (!ROLE_FORMS[form.getAttribute('data-gk-form')] || form.querySelector('[name="role"]')) return;
     var sel = document.createElement('select');
     sel.name = 'role'; sel.required = true; sel.className = 'gk-role-select';
     sel.setAttribute('aria-label', 'I am a…');

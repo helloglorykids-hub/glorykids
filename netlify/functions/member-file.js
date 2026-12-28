@@ -9,13 +9,16 @@
      ?post=<postId>            → { files: [{ name, url }] }   (whole pack)
      ?post=<postId>&f=<i>      → { url, name }                 (one file)
      (isFreeLesson or freeWithAccount: any signed-in user; others: active member)
+     Members also get the lesson's memberFiles (coloring page, crafts), numbered
+     after its free files.
+     ?post=<postId>&extra=1    → only the memberFiles (active member)
    Curriculum (always members-only):
      ?curriculum=<id>                    → pack files, or all week files
      ?curriculum=<id>&week=<n>           → that week's files
      ?curriculum=<id>&week=<n>&f=<i>     → one file
 */
 'use strict';
-const { admin, db, bucket, configured } = require('./_lib/firebase');
+const { admin, db, bucket, configured, FieldValue } = require('./_lib/firebase');
 const { json, text } = require('./_lib/http');
 const { resolveMembership } = require('./_lib/membership');
 
@@ -49,7 +52,7 @@ exports.handler = async (event) => {
   const membership = await resolveMembership(db, uid, email, userRec);
 
   // ── Resolve the target: a lesson pack, or curriculum files ──────────
-  let title, files, needsMembership = true;
+  let title, files, needsMembership = true, offset = 0;
 
   if (q.curriculum) {
     const cSnap = await db.collection('curriculum').doc(String(q.curriculum)).get();
@@ -80,6 +83,11 @@ exports.handler = async (event) => {
     title = post.title || 'lesson';
     files = Array.isArray(post.files) ? post.files.filter(f => f && f.path) : [];
     needsMembership = !(post.isFreeLesson || post.freeWithAccount); // free 10 + free-with-signup 25 → any signed-in user
+    // Coloring pages and crafts belong to members, even on a free lesson.
+    const extras = Array.isArray(post.memberFiles) ? post.memberFiles.filter(f => f && f.path) : [];
+    if (q.extra || (q.f != null && parseInt(q.f, 10) >= files.length && extras.length)) needsMembership = true;
+    if (q.extra) { offset = files.length; files = extras; }
+    else if (membership.active) files = files.concat(extras);
   } else {
     return json(400, { error: 'Nothing requested.' });
   }
@@ -99,10 +107,26 @@ exports.handler = async (event) => {
     return { name: filename, url };
   };
 
+  // What this member has downloaded: ticks in their area, the monthly count, and
+  // the download list in the Admin Panel. Never blocks the download itself.
+  const key = q.post ? 'p_' + q.post : 'c_' + q.curriculum + (q.week != null ? '_w' + parseInt(q.week, 10) : '');
+  const record = async (indexes) => {
+    const ticks = {}; indexes.forEach(i => { ticks[i] = true; });
+    try {
+      await Promise.all([
+        db.collection('memberState').doc(uid).set({ progress: { [key]: { files: ticks } }, downloads: { [new Date().toISOString().slice(0, 7)]: FieldValue.increment(indexes.length) } }, { merge: true }),
+        db.collection('memberDownloads').add({ uid, email, key, title, files: indexes.length, downloadedAt: Date.now() })
+      ]);
+    } catch (e) { console.error('download not recorded', e && e.message); }
+  };
+
   if (q.f != null) {
     const i = Math.max(0, Math.min(files.length - 1, parseInt(q.f, 10) || 0));
-    return json(200, await signOne(files[i], i));
+    const one = await signOne(files[i], i);
+    await record([i + offset]);
+    return json(200, one);
   }
   const signed = await Promise.all(files.map(signOne));
+  await record(files.map((f, i) => i + offset));
   return json(200, { files: signed });
 };

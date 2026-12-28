@@ -33,7 +33,6 @@ const END = '<!-- gk:managed:end -->';
    surfaced in search. Matched against the bare filename. */
 const SITEMAP_EXCLUDE = new Set([
   '404.html',
-  'activities.html',
   'login.html',
   'signup.html',
   'forgot-password.html',
@@ -72,7 +71,9 @@ const SKIP_DIRS = new Set(['.git', 'node_modules', '.netlify', 'functions', '.cl
 
 // Closing internal link on every free lesson (anchor = the hub's target query).
 // Keep in sync with blog-post.html renderPost().
-const LESSON_HUB_LINK_HTML = '<p class="gk-lesson-hub-link" style="margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12);">Looking for more? Browse all our <a href="/free-bible-lessons.html">free Bible lessons for kids</a>, or find lessons by age: <a href="/preschool-sunday-school-lessons.html">preschool (3–5)</a>, <a href="/sunday-school-lessons-for-ages-6-9.html">ages 6–9</a> and <a href="/sunday-school-lessons-for-preteens.html">preteens (10–13)</a>. Want a complete multi-week series? See our <a href="/curriculum-packs.html">curriculum packs</a>.</p>';
+const GKPost = require('./lib/post-format');
+const GKList = require('./lib/listings');
+const LESSON_HUB_LINK_HTML = '<p class="gk-lesson-hub-link">Looking for more? Browse all our <a href="/free-bible-lessons.html">free Bible lessons for kids</a>, or find lessons by age: <a href="/preschool-sunday-school-lessons.html">preschool (3–5)</a>, <a href="/sunday-school-lessons-for-ages-6-9.html">ages 6–9</a> and <a href="/sunday-school-lessons-for-preteens.html">preteens (10–13)</a>. Want a complete multi-week series? See our <a href="/curriculum-packs.html">curriculum packs</a>.</p>';
 
 /* Recursively collect every *.html file under `dir`, returning paths relative
    to the project root with forward slashes (e.g. "faq/index.html"). Runs at
@@ -545,14 +546,49 @@ function bakePostPage(template, post, allPosts, allProducts) {
   html = setTextById(html, 'postBreadcrumbTitle', 'span', post.title);
   html = setAttrById(html, 'postSectionLink', 'href', sectionHref);
   html = setTextById(html, 'postSectionLink', 'a', sectionLabel);
-  html = setTextById(html, 'postTitle', 'h1', post.title);
+  html = setHtmlById(html, 'postTitle', 'h1', GKPost.titleHtml(post.title));
   html = setTextById(html, 'postAuthor', 'strong', post.author || 'Jandré van der Walt');
   html = setTextById(html, 'postAuthorInitials', 'span', (post.author || 'Glory Kids').trim().split(/\s+/).map(p => p[0]).join('').toUpperCase().slice(0, 2));
-  html = setTextById(html, 'postDate', 'span', '📅 ' + dateStr);
-  html = setTextById(html, 'postReadTime', 'span', '⏱ ' + estimateReadTime(post.bodyHtml) + ' min read');
+  html = setTextById(html, 'postDate', 'span', dateStr);
+  html = setTextById(html, 'postReadTime', 'span', estimateReadTime(post.bodyHtml) + ' min read');
   html = setHtmlById(html, 'postBadges', 'div', badgesHtml);
   html = setHtmlById(html, 'postFeaturedImage', 'div', featuredImageHtml);
-  html = setHtmlById(html, 'postContent', 'div', (post.bodyHtml || '') + (isFreeLesson ? LESSON_HUB_LINK_HTML : ''));
+  html = html.replace(/<img class="gk-halo" id="postHalo"[^>]*>/, () => post.featuredImage ? `<img class="gk-halo" id="postHalo" src="${esc(post.featuredImage)}" alt="" aria-hidden="true">` : '');
+  // Same look and links as the browser version: lib/post-format.js. Words are never changed.
+  const recs = GKPost.recommend(post, allPosts || []);
+  if (isFreeLesson) {
+    // The lesson template: key verse and facts, numbered steps, boxes. The PDF form goes after
+    // the introduction and the membership panel after the prayer.
+    const out = GKPost.lesson(post.bodyHtml || '', recs);
+    const take = (open, tag) => { const i = html.indexOf(open); if (i < 0) return ''; const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'g'); re.lastIndex = i; let d = 0, m, end = i; while ((m = re.exec(html))) { d += m[1] ? -1 : 1; if (!d) { end = re.lastIndex; break; } } const part = html.slice(i, end); html = html.replace(part, () => ''); return part; };
+    const pdf = take('<div id="signupLockWrapTop"', 'div') + take('<div id="memberDownloadWrap"', 'div');
+    const offer = take('<aside id="lessonMembershipUpsell"', 'aside');
+    // Members' coloring page and crafts, straight after the free PDF.
+    let mx = take('<aside id="memberExtras"', 'aside');
+    const ex = GKPost.extras(post);
+    if (ex) {
+      const cp = `/images/lessons/coloring/${post.slug}.webp`;
+      mx = mx.replace(' style="display:none;"', '').replace('id="mxTitle">Coloring page and crafts', () => 'id="mxTitle">' + esc(ex.title)).replace('<p id="mxText">', () => '<p id="mxText">' + esc(ex.text))
+        .replace('id="mxPic" aria-hidden="true">', () => 'id="mxPic" aria-hidden="true">' + (fs.existsSync(path.join(__dirname, cp)) ? `<img src="${cp}" alt="" width="340" height="440" loading="lazy">` : ''));
+    }
+    html = html.replace('<div id="postGlance"></div>', () => `<div id="postGlance">${out.glance}</div>`)
+      .replace('<div id="postContent" class="post-prose"></div>', () => `<div id="postContent" class="post-prose">${out.body.replace('<div id="pdfSlot"></div>', () => pdf + mx).replace('<div id="offerSlot"></div>', () => offer)}</div>`)
+      .replace('<div id="postWrap"', '<div id="postWrap" class="lsn"').replace('<ul id="postToc"></ul>', () => `<ul id="postToc">${out.toc}</ul>`);
+  } else {
+    let bodyOut = GKPost.withLinks(GKPost.format(post.bodyHtml || ''), recs, post.category);
+    // Some articles only use smaller headings. Those fill "On this page" instead.
+    const small = (bodyOut.match(/<h2 id=/g) || []).length < 2;
+    if (small) bodyOut = bodyOut.replace(/<h3>([\s\S]*?)<\/h3>/g, (m, t) => { const id = GKPost.plain(t).toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-'); return id ? `<h3 id="${id}">${t}</h3>` : m; });
+    html = setHtmlById(html, 'postContent', 'div', bodyOut);
+    html = setHtmlById(html, 'postToc', 'ul', [...bodyOut.matchAll(small ? /<h[23] id="([^"]+)">([\s\S]*?)<\/h[23]>/g : /<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map(m => `<li><a href="#${m[1]}">${esc(GKPost.plain(m[2]).replace(/^(\d+) \)/, '$1)'))}</a></li>`).join(''));
+  }
+  html = html.replace('<div id="postContent"', `<div id="postContent" data-h="${GKPost.hash(post.bodyHtml || '')}"`);
+  // The PDF box shows this lesson's own PDF: cover in front, two inside pages behind. A lesson
+  // without those pictures yet shows its artwork instead.
+  const pic = n => `/images/rd/pdf/${post.slug}-${n}.webp`;
+  const pics = fs.existsSync(path.join(__dirname, pic(1))) ? [3, 2, 1].map(n => `<img src="${pic(n)}" width="520" height="736" alt="" loading="lazy">`).join('') : post.featuredImage ? `<img class="art" src="${esc(post.featuredImage)}" alt="" loading="lazy">` : '';
+  html = html.replace('<!--gk:pdfpics-->', () => pics);
+  html = html.replace('<!--gk:recs-->', () => '<script>window.__gkRecs=' + JSON.stringify(recs).replace(/</g, '\\u003c') + '</script>');
   if (isFreeLesson && post.excerpt) {
     html = setTextById(html, 'postDescription', 'p', post.excerpt);
     html = setDisplayById(html, 'postDescription', 'block');
@@ -565,6 +601,19 @@ function bakePostPage(template, post, allPosts, allProducts) {
   // a real, published post.
   html = html.replace('<body>', '<body data-gk-baked="1">');
   html = html.replace('<meta id="metaRobotsTag" name="robots" content="" />', '<meta id="metaRobotsTag" name="robots" content="index, follow" />');
+  // Lessons (and posts with a free printable) open with the PDF button and the sign-up form showing.
+  if (isFreeLesson || post.freePrintable) {
+    html = html.replace('id="topPdf" hidden>', 'id="topPdf">').replace('id="railPdf" hidden>', 'id="railPdf">').replace('id="topFree"', 'id="topFree" style="display:none;"');
+    html = setDisplayById(html, 'signupLockWrapTop', 'block');
+    html = setDisplayById(html, 'postCtaBox', 'none');
+  }
+  if (post.freePrintable && !isFreeLesson) html = html.replace('id="topPdf">Get the free PDF', 'id="topPdf">Get the free printable');
+  if (!isFreeLesson) {
+    const top = GKPost.offer(post), swap = (a, b) => { if (!html.includes(a)) throw new Error('Article button not found: ' + a); html = html.replace(a, () => b); };
+    swap('href="/free-bible-lessons.html">Get 37 free lessons</a>', `href="${top.url}">${esc(top.label)}</a>`);
+    if (top.close) swap('<h2>Ready to put this into practice?</h2><p>Get 37 free, ready-to-teach Bible lessons. No credit card required.</p><a href="/free-bible-lessons.html" class="btn">Browse Free Bible Lessons for Kids</a>',
+      `<h2>${esc(top.close.title)}</h2><p>${esc(top.close.text)}</p><a href="${top.url}" class="btn">${esc(top.label)}</a>`);
+  }
   html = setDisplayById(html, 'postLoading', 'none');
   html = setHtmlById(html, 'postLoading', 'div', '');
   html = setHtmlById(html, 'postNotFound', 'div', '');
@@ -615,40 +664,18 @@ function bakePostPage(template, post, allPosts, allProducts) {
   // the identical markup on visit). Also link to a relevant pack, for any
   // lesson a PACK_COPY entry actually names as its free preview or a
   // related lesson - real association, not a guess.
-  if (Array.isArray(allPosts)) {
-    const sameCategory = allPosts.filter(p => p.category === post.category && p.id !== post.id && p.slug);
-    // Falls back to any other post when a category is too sparse to supply
-    // 3 on its own (e.g. a single-post category) - still real posts, just
-    // not all the same topic, rather than showing nothing.
-    const related = sameCategory.length >= 3 ? sameCategory.slice(0, 3) : [
-      ...sameCategory,
-      ...allPosts.filter(p => p.category !== post.category && p.id !== post.id && p.slug)
-    ].slice(0, 3);
-    if (related.length) {
-      const cardsHtml = related.map(p => {
-        const thumb = p.featuredImage
-          ? `<img src="${esc(p.featuredImage)}" alt="${esc(p.title)}" loading="lazy" decoding="async" />`
-          : `<span class="text-2xl">${esc(p.icon || '📖')}</span>`;
-        return `<a href="${esc(postUrl(p))}" class="related-post-card"><div class="related-post-card__thumb">${thumb}</div><span class="related-post-card__title">${esc(p.title)}</span></a>`;
-      }).join('');
-      html = setHtmlById(html, 'relatedPostsGrid', 'div', cardsHtml);
-      html = setDisplayById(html, 'relatedPostsWrap', 'block');
-    }
-  }
+  let nextHtml = GKPost.cards(recs.next);
   if (Array.isArray(allProducts)) {
     const relevantPackSlug = Object.keys(PACK_COPY).find(slug => {
       const c = PACK_COPY[slug];
       return c.freePreview === post.slug || (c.relatedLessons || []).includes(post.slug);
     });
     const relevantPack = relevantPackSlug && findBySlug(allProducts, relevantPackSlug);
-    if (relevantPack) {
-      const packLinkHtml = `<a href="${esc(packUrl(relevantPack))}" class="related-post-card related-post-card--pack"><div class="related-post-card__thumb">📦</div><span class="related-post-card__title">Get the full pack: ${esc(relevantPack.title)}</span></a>`;
-      if (html.includes('id="relatedPostsGrid"')) {
-        html = html.replace(/(<div class="grid grid-cols-1 sm:grid-cols-3 gap-5" id="relatedPostsGrid">)([\s\S]*?)(<\/div>)/,
-          (m, open, inner, close) => `${open}${inner}${packLinkHtml}${close}`);
-        html = setDisplayById(html, 'relatedPostsWrap', 'block');
-      }
-    }
+    if (relevantPack) nextHtml += `<a href="${esc(packUrl(relevantPack))}" class="related-post-card related-post-card--pack">${relevantPack.images && relevantPack.images[0] ? `<img src="${esc(relevantPack.images[0])}" alt="" loading="lazy" decoding="async">` : ''}<span class="related-post-card__kind">Curriculum pack</span><span class="related-post-card__title">Get the full pack: ${esc(relevantPack.title)}</span></a>`;
+  }
+  if (nextHtml) {
+    html = setHtmlById(html, 'relatedPostsGrid', 'div', nextHtml);
+    html = setDisplayById(html, 'relatedPostsWrap', 'block');
   }
 
   if (post.category !== 'free_lessons') html = lazyLoadArticleScripts(html);
@@ -683,6 +710,37 @@ const PACK_LANDING_STATS = {};
    marketing layer built on top of those facts; nothing here invents a
    price, lesson count or feature the product doesn't actually have. */
 const PACK_COPY = {
+  'identity-4-week-bible-curriculum-for-kids': {
+    h1: 'Identity in Christ: Bible Lessons for Kids',
+    cardTitle: 'Identity: Who God Says I Am',
+    cardBlurb: 'Identity in Christ lessons for kids: 4 weeks on being loved, chosen, royal and called.',
+    metaTitle: 'Identity in Christ Lessons for Kids | 4-Week Curriculum',
+    metaDesc: 'Identity: 4 Bible lessons for kids ages 3 to 13 on who God says they are, with 12 crafts, 12 games, coloring pages and parent handouts.',
+    desc: [
+      "Identity is a 4-week Bible curriculum for kids ages 3 to 13 about one question: who does God say I am? It starts with love, because everything else sits on top of it. From there kids learn that God chose them, that they have a seat at the King's table, and that He goes with them when He sends them.",
+      "Each week teaches one Bible story in a different way: kids walk the Prodigal Son's road, act out the skit of Jesse's sons, run a live TV news show about Mephibosheth, and tell Jeremiah's calling with their whole bodies. Every lesson has a Holy Spirit activation, so children have time to hear from God for themselves.",
+      "Every step is timed for 60, 45 and 30 minutes. Each week has a full lesson, a leader guide, crafts and printables, a coloring page and a parent handout, so any volunteer, parent or teacher can lead it."
+    ],
+    included: [
+      { title: 'Week 1: I Am Loved', story: 'The Prodigal Son (Luke 15:11-32)', idea: "The Father loves me, even when I'm a long way off." },
+      { title: 'Week 2: I Am Chosen', story: 'David Is Anointed (1 Samuel 16:1-13)', idea: 'God sees my heart, and in Jesus He chose me.' },
+      { title: 'Week 3: I Am Royal', story: "Mephibosheth at the King's Table (2 Samuel 9)", idea: "Because of Jesus, I have a seat at the King's table." },
+      { title: 'Week 4: I Am Called', story: "Jeremiah's Calling (Jeremiah 1:4-10)", idea: 'God knew me first, and He goes with me when He sends me.' }
+    ],
+    howTo: [
+      'Download all 20 PDFs right after checkout: five files for each of the four weeks.',
+      'Teach the four weeks in order. Loved comes first, and the other three build on it.',
+      'Choose your 60, 45 or 30-minute plan at the start of each lesson. It shows what to keep and what to skip.',
+      'Give each helper the leader guide, and print the crafts and coloring page for the kids.',
+      'Send the parent handout home each week, so families can talk and pray about it together.'
+    ],
+    faqExtra: [
+      ['Does it include the songs and videos?', 'Each lesson lists songs and a short Bible animation chosen for that week, with links to play them on YouTube. The music and videos themselves are not part of the download.'],
+    ],
+    freePreview: 'you-are-gods-masterpiece-identity-purpose-kids-bible-lesson-ephesians-210',
+    relatedPacks: ['6-week-encounter-series', 'miracles-of-jesus-4-week-bible-curriculum-for-kids-ages-3-13-sunday-school-lessons-crafts-activities', 'generous-hearts-4-week-thanksgiving-bible-curriculum-for-kids'],
+    relatedLessons: ['the-prodigal-son-teaching-kids-forgiveness-homecoming-kids-bible-lesson', 'david-goliath-teaching-kids-courage-and-faith-kids-bible-lesson']
+  },
   '6-week-encounter-series': {
     h1: '6-Week Encounter Series: Holy Spirit Curriculum for Kids Church',
     cardTitle: '6-Week Encounter Series — Holy Spirit Curriculum',
@@ -705,7 +763,7 @@ const PACK_COPY = {
       ['Are all 6 weeks included right now?', "Yes. All 6 weeks are ready to download the moment you purchase."],
     ],
     freePreview: 'pentecost-bible-lesson-for-kids-holy-spirit-activity-crafts',
-    relatedPacks: ['armor-of-god-kids-bible-curriculum', 'heroes-of-faith-8-week-kids-church-bible-curriculum', 'generous-hearts-4-week-thanksgiving-bible-curriculum-for-kids'],
+    relatedPacks: ['identity-4-week-bible-curriculum-for-kids', 'armor-of-god-kids-bible-curriculum', 'heroes-of-faith-8-week-kids-church-bible-curriculum', 'generous-hearts-4-week-thanksgiving-bible-curriculum-for-kids'],
     relatedLessons: ['the-lords-prayer-learning-how-to-pray-kids-bible-lesson', 'jesus-calms-the-storm-teaching-kids-gods-peace-kids-bible-lesson']
   },
 
@@ -906,9 +964,8 @@ const PACK_COPY = {
       "Every week comes with games, worship, an object lesson, a creative Bible story, a memory verse experience, a Holy Spirit activation, three crafts, small group questions, age variations for preschool, elementary and preteen, and a take-home Parent Handout. Christmas isn't just a story about a baby long ago — Jesus is Immanuel, God with us, and He is still with us today.",
       "Week 1, The Promise (Isaiah 9:6-7; Micah 5:2; Isaiah 7:14; Luke 2:4-7), turns kids into detectives solving a 700-year-old case: the prophets named a child, a small town and a name, and every clue leads to Jesus. The series continues through Gabriel and Mary, the shepherds, and the wise men."
     ],
-    gapNote: "Week 1 is available for instant download now. Weeks 2-4 are added to the same download as they release — buy once, no repurchase needed.",
     howTo: [
-      'Download Week 1 right after checkout; Weeks 2-4 appear in the same download and your dashboard as they release.',
+      'Download all four weeks right after checkout; they also stay in your dashboard.',
       'Start with the Lesson at a Glance page, then read the leader guide — the teaching script is written out for you.',
       'Pick the age variation for your room: Preschool (3-5), Elementary (6-11) or Preteen (11-13).',
       'Run the three games and three crafts to fit your time slot; every game is mixed-age and nobody gets eliminated.',
@@ -916,7 +973,7 @@ const PACK_COPY = {
       'Use the 11 Bonus Christmas Activities for a family night, a Living Nativity walk-through or a kids Christmas program.'
     ],
     faqExtra: [
-      ['Are all 4 weeks included right now?', 'Week 1 is ready the moment you purchase. Weeks 2-4 are added to the same product as they release, and your download and dashboard include them automatically at no extra cost.'],
+      ['Are all 4 weeks included?', 'Yes. All four weeks are in the download you get right after checkout, and they stay in your dashboard.'],
     ],
     freePreview: 'jesus-is-born-god-with-us-christmas-bible-lesson-for-kids',
     relatedPacks: ['6-week-encounter-series', 'generous-hearts-4-week-thanksgiving-bible-curriculum-for-kids', 'the-story-of-easter-4-week-series'],
@@ -930,93 +987,65 @@ const PACK_COPY = {
    both the HTML to insert and the plain text (for the word-count/duplicate
    checks) so neither has to re-derive the other. */
 function buildPackLandingContent(prod, copy, allPosts, allProducts) {
-  if (!copy) return { html: '', text: '' };
-  const money = n => '$' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
-  const price = Number(prod.priceUSD != null ? prod.priceUSD : prod.priceZAR || 0);
+  if (!copy) return { faq: [] };
+  if (copy.faq) return { faq: copy.faq };
   const ageRange = normalizeAgeRange(prod.ageRange);
-  const weeksLabel = prod.weeks || null;
-
-  const descHtml = copy.desc.map(p => `<p>${esc(p)}</p>`).join('');
-  const gapHtml = copy.gapNote ? `<p class="pack-gap-note" style="background:#FFF7E6;border:1px solid #FFD98E;border-radius:8px;padding:0.75rem 1rem;color:#7A5200;"><strong>Right now:</strong> ${esc(copy.gapNote)}</p>` : '';
-
-  const hasFiles = Array.isArray(prod.files) && prod.files.some(f => f && f.path);
-  const summaryBits = [
-    `${money(price)}`,
-    ageRange,
-    weeksLabel ? weeksLabel : null,
-    'Digital download (PDF/ZIP)'
-  ].filter(Boolean);
-  const buyBtnHtml = hasFiles
-    ? `<a href="/shop.html?add=${encodeURIComponent(prod.id || '')}" class="btn btn--primary btn--lg">Get ${esc(prod.title)} →</a>`
-    : `<a href="#" class="btn btn--primary btn--lg" style="pointer-events:none;opacity:0.6;cursor:default;">Coming Soon</a>`;
-  const summaryHtml = `<ul class="pack-landing-summary">${summaryBits.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` + buyBtnHtml;
-
-  let includedHtml = '';
-  if (copy.included && copy.included.length) {
-    includedHtml = '<ol class="pack-landing-weeks">' + copy.included.map(w =>
-      `<li><strong>${esc(w.title)}</strong><br><em>${esc(w.story)}</em><p>${esc(w.idea)}</p></li>`
-    ).join('') + '</ol>';
-  } else {
-    const feats = (prod.features || []).filter(f => f && !/features:\s*$/i.test(f));
-    includedHtml = feats.length ? `<ul class="pack-landing-included">${feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '';
-  }
-
-  const howToHtml = copy.howTo && copy.howTo.length
-    ? `<ol class="pack-landing-howto">${copy.howTo.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`
-    : '';
-
-  const previewPost = findBySlug(allPosts, copy.freePreview);
-  const previewLink = lessonLink(previewPost);
-  const previewHtml = previewLink
-    ? `<p>Want to try a lesson first? <a href="${esc(previewLink.href)}">${esc(previewLink.title)}</a> is a free lesson in the same spirit as this pack — no purchase required.</p>`
-    : '';
 
   // FAQ: grounded in real, known facts (price, age range, license, format,
   // delivery) plus any pack-specific question/answer pairs above.
-  const multiCampusAnswer = 'This purchase is licensed for one teacher or classroom. For multiple classrooms or campuses, buy one license per classroom, or see Glory Kids Membership for a church license covering unlimited leaders and volunteers at one location.';
+  const multiCampusAnswer = 'Yes. A pack covers your whole church, ministry, school or home, so every teacher in it can use it. Print as many copies as you need. Most of our packs are also included in Glory Kids Membership.';
   const faq = [
     [copy.faqOverrides && copy.faqOverrides.ageQ || 'What age range is this for?', copy.faqOverrides && copy.faqOverrides.ageA || `Written for ${esc(ageRange)}, with notes to adapt activities up or down in age where needed.`],
     ['How is it delivered?', 'Instantly — after checkout you get a receipt email with secure download links, and it stays available from your account dashboard.'],
     ['What format is the download?', /zip/i.test(prod.fileNote || '') ? 'A ZIP file containing the full curriculum as printable PDFs.' : 'One or more printable PDF files.'],
-    ['Can I use it for more than one classroom or campus?', multiCampusAnswer],
+    ['Can I use it in more than one classroom?', multiCampusAnswer],
     ['How much prep time does it take?', 'Each lesson includes the teaching script, so most leaders spend 15-30 minutes reading through a session rather than writing one from scratch.'],
   ];
   if (copy.faqExtra) faq.push(...copy.faqExtra);
   faq.push(['Can I get a refund after purchase?', 'Digital downloads are generally non-refundable once delivered, since the files are instantly accessible. If something is genuinely wrong with your download, contact us and we’ll make it right.']);
-  const faqHtml = `<div class="pack-landing-faq">${faq.map(([q, a]) => `<div class="faq-item"><button type="button" class="faq-question">${esc(q)}<span>+</span></button><div class="faq-answer"><p>${esc(a)}</p></div></div>`).join('')}</div>`;
+  return { faq };
+}
 
-  const relatedPackLinks = (copy.relatedPacks || []).map(s => packLink(findBySlug(allProducts, s))).filter(Boolean);
-  const relatedLessonLinks = (copy.relatedLessons || []).map(s => lessonLink(findBySlug(allPosts, s))).filter(Boolean);
-  const relatedHtml = (relatedPackLinks.length || relatedLessonLinks.length)
-    ? '<div class="pack-landing-related">' +
-        (relatedPackLinks.length ? `<h3>Related Packs</h3><ul>${relatedPackLinks.map(l => `<li><a href="${esc(l.href)}">${esc(l.title)}</a></li>`).join('')}</ul>` : '') +
-        (relatedLessonLinks.length ? `<h3>Related Free Lessons</h3><ul>${relatedLessonLinks.map(l => `<li><a href="${esc(l.href)}">${esc(l.title)}</a></li>`).join('')}</ul>` : '') +
-      '</div>'
-    : '';
 
-  // No heading here repeating copy.h1 - the real <h1> (pd-title, set in
-  // bakePackPage) already carries that exact text; a second heading with
-  // the same string right below it would be a redundant, confusing h1/h2
-  // pair rather than a real second-level heading.
-  const html =
-    '<section class="section--light pack-landing">' +
-      '<div class="container" style="max-width:860px;">' +
-        summaryHtml + gapHtml +
-        descHtml +
-        (includedHtml ? `<h3>What's Included</h3>${includedHtml}` : '') +
-        (howToHtml ? `<h3>How to Use This Curriculum</h3>${howToHtml}` : '') +
-        previewHtml +
-        `<h3>Frequently Asked Questions</h3>${faqHtml}` +
-        relatedHtml +
-      '</div>' +
-    '</section>';
-
-  const plainText = stripHtml(
-    copy.h1 + ' ' + copy.desc.join(' ') + ' ' + (copy.gapNote || '') + ' ' +
-    includedHtml + ' ' + howToHtml + ' ' + faq.map(([q, a]) => q + ' ' + a).join(' ')
-  );
-
-  return { html, text: plainText, faq };
+/* The pack page, from the approved template: pictures and price, the weeks with their covers, what is
+   in every lesson, questions, and what to teach next. Pictures and short copy: lib/pack-pages.js. */
+const PACK_PAGES = require('./lib/pack-pages.js');
+const KITS = require('./lib/toolkits.js');
+Object.assign(PACK_COPY, KITS.copy);
+function packPic(pg, f) { return f[0] === '/' ? f : `/images/packs/${pg.dir}/${f}.webp`; }
+function packBody(prod, copy, faq, allPosts, allProducts) {
+  const pg = PACK_PAGES[prod.slug], money = n => '$' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
+  const price = Number(prod.priceUSD != null ? prod.priceUSD : prod.priceZAR || 0), short = (pg && pg.name) || prod.title;
+  const hasFiles = Array.isArray(prod.files) && prod.files.some(f => f && f.path);
+  const pics = pg ? pg.pics.map(([f, l]) => [packPic(pg, f), l]) : (prod.images || []).filter(Boolean).map((u, i) => [u, i ? 'Page ' + (i + 1) : 'Cover']);
+  const JOIN = '/glory-kids-curriculum.html#pricing', member = prod.inMembers || (pg && pg.member);
+  const free = findBySlug(allPosts, copy && copy.freePreview);
+  const kit = !!(pg && pg.kit), whole = kit && !pg.all && findBySlug(allProducts, pg.bundle);
+  let h = '<section class="pk"><div class="wrap"><div class="pkg"><div class="pkt" role="group" aria-label="Look inside">' +
+    pics.map(([u, l], i) => `<button type="button" aria-label="${esc(l)}"${i ? '' : ' aria-current="true"'}><img src="${esc(u)}" alt=""></button>`).join('') +
+    `</div><button type="button" class="pkb gk-lit" aria-label="Enlarge this page"><img src="${esc(pics.length ? pics[0][0] : '')}" alt="${esc(short + ' cover')}" fetchpriority="high"><img class="gk-halo" src="${esc(pics.length ? pics[0][0] : '')}" alt="" aria-hidden="true"></button><p class="pkc" aria-live="polite">Click a page to look inside</p></div>` +
+    `<div class="pki"><h1>${String(esc((pg && pg.h1) || (copy && copy.h1) || prod.title)).replace(/\d+-Week/g, '<span style=\"white-space:nowrap\">$&</span>')}</h1>${pg ? `<p class="sub">${esc(pg.sub)}</p>` : ''}<p class="d">${esc(pg ? pg.d : prod.blurb || '')}</p>` +
+    `<div class="buy"${kit ? ` data-kit="${esc(prod.slug)}"` : ''}><b id="packPrice">${money(price)}</b>${hasFiles ? `<a class="btn" href="/shop.html?add=${encodeURIComponent(prod.id || '')}">Add to cart</a>` : '<a class="btn" aria-disabled="true">Coming soon</a>'}</div><small>${kit ? 'Pay once. Download it right away and print it as often as you like.' : 'Instant download, for your whole church, school or home.'}</small>` +
+    `<div class="orjoin"><p>${member ? `<b>Included in Membership</b>Get ${kit ? 'all six toolkits' : 'this pack'} and a new series every month for $29.99 a month` : 'Teach a brand-new series every month for $29.99 a month'}</p><a class="btn line" href="${JOIN}">Start Membership</a></div>` +
+    (free ? `<p class="try"><a href="${esc(postUrl(free))}">${esc((pg && pg.try) || 'Try a free lesson first')}</a></p>` : '') +
+    (whole ? `<p class="try"><a href="${esc(packUrl(whole))}">Get all six toolkits for ${money(whole.priceUSD)}</a></p>` : '') +
+    (kit ? `<p class="try"><a href="${KITS.QUIZ}">Not sure which one? Take the free quiz</a></p>` : '') + '</div></div></section>';
+  if (pg) {
+    const ink = [['purple', 'cream'], ['teal', 'navy'], ['navy', 'cream'], ['coral', 'black']], w = pg.word === undefined ? 'Week' : pg.word;
+    h += `<section class="wk"><div class="wrap"><h2>${esc(pg.head)}</h2><ol class="wks" data-n="${pg.weeks.length}">` + pg.weeks.map(([f, t, st, ref, line], i) =>
+      `<li style="--k:var(--${ink[i % 4][0]});--t:var(--${ink[i % 4][1]})"><img src="${esc(packPic(pg, f))}" alt="${esc(w ? `${w} ${i + 1}: ${t}` : t)}" loading="lazy"><div>${w ? `<b>${w} ${i + 1}</b>` : ''}<h3>${esc(t)}</h3>${st || ref ? `<p class="ref">${esc(st)}<span>${esc(ref)}</span></p>` : ''}${line ? `<p>${esc(line)}</p>` : ''}</div></li>`).join('') + '</ol></div></section>';
+    h += '<section class="inl"><div class="wrap"><div class="fan">' + pg.fan.map(k => `<button type="button" data-k="${k}" aria-label="${esc('Enlarge: ' + pics[k][1])}"><img src="${esc(pics[k][0])}" alt="" loading="lazy"></button>`).join('') +
+      `</div><div><h2>${esc(pg.inTitle)}</h2><p>${esc(pg.inLead)}</p><ul>${pg.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div></section>`;
+  }
+  const how = copy && copy.howTo && copy.howTo.length ? `<details><summary>How do I use it?</summary><ol>${copy.howTo.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : '';
+  h += '<section class="pkf"><div class="wrap">' + (copy ? `<div class="abt"><h2>About ${esc(short)}</h2>${copy.desc.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '') +
+    (faq.length ? `<h2>Before you buy</h2><div class="pkq">${how}${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>` : '') + '</div></section>';
+  const next = ((copy && copy.relatedPacks) || []).map(s => findBySlug(allProducts, s)).filter(Boolean).slice(0, 3);
+  const les = ((copy && copy.relatedLessons) || []).concat((copy && copy.freePreview) || []).filter((x, i, a) => a.indexOf(x) === i).map(s => findBySlug(allPosts, s)).filter(Boolean).slice(0, 3);
+  if (next.length) h += '<section class="pko"><div class="wrap"><h2>' + (kit ? 'More toolkits' : 'Teach this next') + '</h2><ul>' + next.map(p => { const q = PACK_PAGES[p.slug], c = q ? packPic(q, q.cover || q.pics[0][0]) : (p.images || [])[0] || '', wk = weeksText(p.weeks), inM = p.inMembers || (q && q.member);
+      return `<li><a href="${esc(packUrl(p))}"><img src="${esc(c)}" alt="" loading="lazy"><h3>${esc((q && q.name) || p.title)}</h3><p>${esc([wk, money(p.priceUSD)].filter(Boolean).join(', '))}${inM ? '<br>Included in Membership' : ''}</p></a></li>`; }).join('') + '</ul>' +
+    (les.length ? '<h2>Free lessons to go with it</h2><ul>' + les.map(p => { const own = `/images/rd/pdf/${p.slug}-1.webp`; return `<li><a href="${esc(postUrl(p))}"><img src="${esc(fs.existsSync(path.join(__dirname, own)) ? own : p.featuredImage || '')}" alt="" loading="lazy"><h3>${esc(String(p.title).split(/: Free|: Interactive| – Free| Bible Lesson for Kids/)[0])}</h3><p>Free lesson and PDF</p></a></li>`; }).join('') + '</ul>' : '') + '</div></section>';
+  return h;
 }
 
 /* Same idea as bakePostPage(), mirroring curriculum-pack.html's setMeta(). */
@@ -1045,58 +1074,12 @@ function bakePackPage(template, prod, allProducts, allPosts) {
   html = setAttrById(html, 'metaTwitterDescription', 'content', desc);
   html = setAttrById(html, 'metaTwitterImage', 'content', image);
 
-  // ---- the visible product page itself (mirrors renderProduct()'s DOM writes) ----
-  const feats = (prod.features || []).filter(Boolean);
-  const price = Number(prod.priceUSD != null ? prod.priceUSD : prod.priceZAR || 0);
-  const money = n => '$' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
-  let badgesHtml = prod.weeks ? `<span class="pd-weeks-badge">${esc(prod.weeks)}</span>` : '<span></span>';
-  if (prod.featured) badgesHtml += '<span class="pd-bestseller-badge">⭐ Bestseller</span>';
-  const galleryImg = (prod.images && prod.images[0]) || '';
-  const galleryHtml = galleryImg
-    ? `<img src="${esc(galleryImg)}" alt="${esc((prod.title || 'Glory Kids curriculum') + ' — cover')}" />`
-    : `<div class="pack-ph"><span>${esc(prod.title || '')}</span></div>`;
-
-  const ageRangeDisplay = normalizeAgeRange(prod.ageRange, prod.slug === 'preschool-bible-curriculum-15-complete-lessons-ages-3-5' ? 'Ages 3-5' : null);
-
-  html = setAttrById(html, 'pd-breadcrumb-parent-link', 'href', '/' + parent.href);
-  html = setTextById(html, 'pd-breadcrumb-parent-link', 'a', parent.label);
-  html = setTextById(html, 'pd-breadcrumb-title', 'span', prod.title);
-  // The on-page H1 is the keyword-rich landing-page title (PHASE 5), not the
-  // bare product name — falls back to the real title if a pack has no
-  // PACK_COPY entry yet.
-  html = setTextById(html, 'pd-title', 'h1', (copy && copy.h1) || prod.title);
-  html = setTextById(html, 'pd-blurb', 'p', prod.blurb || '');
-  html = setHtmlById(html, 'pd-gallery-content', 'div', galleryHtml);
-  html = setHtmlById(html, 'pd-badge-row', 'div', badgesHtml);
-  html = setHtmlById(html, 'pd-age-row', 'div', `<span class="pd-age-badge">${esc(ageRangeDisplay)}</span>`);
-  if (feats.length) {
-    html = setHtmlById(html, 'pd-included-list', 'div', feats.map(f => `<div class="pd-included-item">${esc(f)}</div>`).join(''));
-  } else {
-    html = setDisplayById(html, 'pd-included-wrap', 'none');
-  }
-  html = setTextById(html, 'pd-price', 'span', money(price));
-  if (prod.compareAtUSD && prod.compareAtUSD > price) html = setTextById(html, 'pd-price-was', 'span', money(prod.compareAtUSD));
-  // The button is live only if the product actually has files to deliver -
-  // a purchase of a pack with nothing attached would charge the buyer and
-  // then 404 on download. hasFiles is also used by buildPackLandingContent's
-  // own buy button, below.
-  const hasFiles = Array.isArray(prod.files) && prod.files.some(f => f && f.path);
-  if (hasFiles) {
-    html = setAttrById(html, 'pd-buy-btn', 'href', '/shop.html?add=' + encodeURIComponent(prod.id || ''));
-  } else {
-    html = setAttrById(html, 'pd-buy-btn', 'href', '#');
-    html = setAttrById(html, 'pd-buy-btn', 'style', 'pointer-events:none;opacity:0.6;cursor:default;');
-    html = setTextById(html, 'pd-buy-btn', 'a', 'Coming Soon');
-  }
-  // Same cleanup as bakePostPage: clear (not just hide) the loading text, and
-  // the not-found state's own hardcoded <h1> — left in place, every pack page
-  // would carry two H1s ("We couldn't find that pack." plus the real title).
+  // ---- the visible page: the approved pack template ----
+  const landing = buildPackLandingContent(prod, copy, allPosts, allProducts);
+  const body = packBody(prod, copy, landing.faq, allPosts, allProducts);
+  html = html.replace(/<!--gk:pack-->[\s\S]*?<!--\/gk:pack-->/, () => body);
   html = html.replace('<body>', '<body data-gk-baked="1">');
   html = html.replace('<meta id="metaRobotsTag" name="robots" content="" />', '<meta id="metaRobotsTag" name="robots" content="index, follow" />');
-  html = setDisplayById(html, 'pd-loading', 'none');
-  html = setHtmlById(html, 'pd-loading', 'div', '');
-  html = setHtmlById(html, 'pd-notfound', 'div', '');
-  html = setDisplayById(html, 'pd-content', 'block');
 
   const product = {
     '@context': 'https://schema.org', '@type': 'Product',
@@ -1129,15 +1112,6 @@ function bakePackPage(template, prod, allProducts, allPosts) {
   };
   html = html.replace(/(<script id="ldBreadcrumb"[^>]*>)[\s\S]*?(<\/script>)/, (m, open, close) => open + JSON.stringify(breadcrumb) + close);
 
-  // PHASE 5: the real landing-page content (summary, description, what's
-  // included, how to use, free preview, FAQ, related) — see
-  // buildPackLandingContent(). Falls back to nothing (just the existing
-  // product page above) for any pack with no PACK_COPY entry.
-  const landing = buildPackLandingContent(prod, copy, allPosts, allProducts);
-  html = html.replace(
-    /<!-- gk:pack-landing-content -->[\s\S]*?<!-- \/gk:pack-landing-content -->/,
-    landing.html
-  );
   if (landing.faq && landing.faq.length) {
     const faqJsonLd = {
       '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -1153,8 +1127,8 @@ function bakePackPage(template, prod, allProducts, allPosts) {
   }
 
   PACK_LANDING_STATS[prod.slug] = {
-    words: landing.text ? landing.text.split(/\s+/).filter(Boolean).length : 0,
-    text: landing.text || ''
+    words: stripHtml(body).split(/\s+/).filter(Boolean).length,
+    text: stripHtml(body)
   };
 
   return html;
@@ -1206,56 +1180,8 @@ function generatePackPages(products, template, posts) {
 // Mirrors free-bible-lessons.html's AGE_LABELS/GRAD_PALETTE/normalizeDynamic/
 // cardHtml() exactly, so the grid it bakes in matches what the client's own
 // JS would render for the same post.
-const FREE_LESSON_AGE_LABELS = { preschool: 'Preschool (2-5)', k2: 'K-2nd', upper35: '3rd-5th', sixplus: '6th+' };
-const FREE_LESSON_GRAD_PALETTE = ['#66249A,#00BFC4', '#FF4B32,#FFB000', '#0B2E67,#00BFC4', '#FFB000,#66249A', '#009BA0,#66249A', '#D45D9C,#FFB000'];
 
-function freeLessonCardData(post, index) {
-  const ageGroups = post.ageGroups && post.ageGroups.length ? post.ageGroups : ['sixplus'];
-  const ageLabel = ageGroups.map(a => FREE_LESSON_AGE_LABELS[a] || a).join(' / ');
-  return {
-    title: post.title || '', story: post.scripture || '', desc: post.excerpt || '',
-    ageGroups, ageLabel,
-    topicIds: post.lessonTopics && post.lessonTopics.length ? post.lessonTopics : [],
-    type: post.lessonType || 'lesson', season: post.season || 'general',
-    emoji: post.icon || '📖', image: post.featuredImage || null,
-    grad: FREE_LESSON_GRAD_PALETTE[index % FREE_LESSON_GRAD_PALETTE.length],
-    href: '/free-bible-lessons/' + post.slug + '/',
-    isPremiumSample: !!post.isPremiumSample
-  };
-}
 
-/* Bakes real <div class="lesson-card"> markup into free-bible-lessons.html's empty
-   #cardGrid shell — that div is normally filled in entirely by client-side
-   JS after an async Firestore fetch, so Google's crawl of the raw page (or a
-   render pass that times out before that fetch resolves) can see the grid
-   as near-empty relative to what the page's own title/meta promise ("35
-   free lessons"). GSC flagged this page "Crawled - currently not indexed" —
-   the same thin-content-on-first-paint issue as the per-post canonical bug
-   above, just showing up as a quality signal instead of a duplicate one.
-   The client's own renderGrid() overwrites this on load, so real visitors
-   never notice — this only changes what a non-JS fetch sees. Values are
-   HTML-escaped here (the client version isn't) since this baked copy is
-   what a crawler actually indexes; it's overwritten client-side either way. */
-function freeLessonCardHtml(lesson, index) {
-  return (
-    `<div class="lesson-card" data-index="${index}" data-title="${esc(lesson.title.toLowerCase())}" data-story="${esc(lesson.story.toLowerCase())}"` +
-    ` data-age="${esc(lesson.ageGroups.join(' '))}" data-topic="${esc(lesson.topicIds.join(' '))}" data-type="${esc(lesson.type)}" data-season="${esc(lesson.season)}">` +
-      `<div class="lesson-card__thumb" style="background:linear-gradient(135deg,${lesson.grad});">` +
-        (lesson.image ? `<img src="${esc(lesson.image)}" alt="${esc(lesson.title)}" class="lesson-card__img" />` : lesson.emoji) +
-        `<span class="lesson-card__age">${esc(lesson.ageLabel)}</span>` +
-        (lesson.isPremiumSample ? '<span class="lesson-card__premium" title="A free sample from our paid Membership curriculum">⭐ Premium Sample</span>' : '') +
-      '</div>' +
-      '<div class="lesson-card__body">' +
-        `<div class="lesson-card__title">${esc(lesson.title)}</div>` +
-        (lesson.story ? `<div class="lesson-card__story">📜 ${esc(lesson.story)}</div>` : '') +
-        `<div class="lesson-card__desc">${esc(lesson.desc)}</div>` +
-        '<div class="lesson-card__footer">' +
-          `<a href="${esc(lesson.href)}" class="lesson-card__view">View Free Lesson →</a>` +
-        '</div>' +
-      '</div>' +
-    '</div>'
-  );
-}
 
 // Mirrors curriculum-packs.html's gradFor()/money()/packCard() exactly — the
 // #packs grid there was 100% client-rendered (GK.listActiveProducts().then()
@@ -1266,6 +1192,8 @@ function freeLessonCardHtml(lesson, index) {
 // out of this page, and zero pack-page inbound links from here.
 const PACK_GRID_GRADS = [['#66249A', '#00BFC4'], ['#FF4B32', '#FFB000'], ['#0B2E67', '#00BFC4'], ['#FFB000', '#66249A'], ['#00BFC4', '#7ED6A5'], ['#E13C24', '#009BA0']];
 function gradFor(s) { let h = 0; for (let i = 0; i < (s || '').length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return PACK_GRID_GRADS[h % PACK_GRID_GRADS.length]; }
+// "4" typed in the admin panel reads as "4 Weeks"
+function weeksText(w) { return /^\d+$/.test(String(w || '').trim()) ? w + ' Weeks' : (w || ''); }
 function packCardHtml(p) {
   const price = Number(p.priceUSD != null ? p.priceUSD : p.priceZAR || 0);
   const money = n => '$' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
@@ -1275,8 +1203,8 @@ function packCardHtml(p) {
     ? `<img src="${esc(p.images[0])}" alt="${esc((p.title || 'Glory Kids curriculum') + ' — cover')}" loading="lazy">`
     : `<div class="pack-ph"><span>${esc(p.title || '')}</span></div>`;
   let badges = '';
-  if (p.weeks) badges += `<span class="pack-weeks-badge">${esc(p.weeks)}</span>`;
-  if (p.featured) badges += '<span class="pack-new-badge">⭐ Bestseller</span>';
+  if (p.weeks) badges += `<span class="pack-weeks-badge">${esc(weeksText(p.weeks))}</span>`;
+  if (p.featured) badges += '<span class="pack-new-badge">Bestseller</span>';
   const ageDisplay = normalizeAgeRange(p.ageRange, p.slug === 'preschool-bible-curriculum-15-complete-lessons-ages-3-5' ? 'Ages 3-5' : null);
   const ages = `<span class="age-badge">${esc(ageDisplay)}</span>`;
   const flist = p.features || [];
@@ -1294,7 +1222,7 @@ function packCardHtml(p) {
         (feats ? `<div class="pack-what"><div class="pack-what-title">What's included</div><div class="pack-what-list">${feats}</div></div>` : '<div class="pack-what"></div>') +
         '<div class="pack-price-row">' +
           `<div><span class="pack-price">${esc(money(price))}</span>${was}<div class="pack-price-note">Instant download</div></div>` +
-          '<span class="btn btn--primary">View Curriculum →</span>' +
+          '<span class="btn btn--primary">View Curriculum</span>' +
         '</div>' +
       '</div>' +
     '</a>'
@@ -1363,7 +1291,7 @@ function injectJsonLd(html, obj) {
    block right before the managed block) and is left alone rather than
    duplicated. */
 function bakeHomepageSchema(html) {
-  const pairs = extractFaqPairs(html, '<button class="faq-question">([^<]*)<span>\\+</span></button>', '<div class="faq-answer">', 'div');
+  const pairs = extractFaqPairs(html, '<summary>([^<]*)</summary>', '<p>', 'p');
   if (pairs.length) html = injectJsonLd(html, faqPageJsonLd(pairs));
   return html;
 }
@@ -1391,17 +1319,11 @@ function bakePacksGrid(html, products) {
 }
 
 function bakeFreeLessonsGrid(html, posts) {
-  const rows = posts.filter(p => p.category === 'free_lessons' && p.slug);
-  const cardsHtml = rows.map((p, i) => freeLessonCardHtml(freeLessonCardData(p, i), i)).join('');
-  // Matches the div's opening tag through to the next known sibling
-  // (#noResults) rather than an empty-div shell — a previous bake already
-  // fills this div with card markup, so an "opening tag immediately
-  // followed by </div>" pattern would only ever match once, on a pristine
-  // source file, and silently no-op on every rebuild after that.
-  return html.replace(
-    /(<div id="cardGrid"[^>]*>)[\s\S]*?(\n\s*<p id="noResults")/,
-    (m, open, closeMarker) => `${open}${cardsHtml}</div>${closeMarker}`
-  );
+  const rows = posts.filter(p => p.category === 'free_lessons' && p.slug).sort((a, b) => GKList.when(b) - GKList.when(a));
+  if (!rows.length) return html;
+  return html
+    .replace(/<!--gk:lessons-->[\s\S]*?<!--\/gk:lessons-->/, () => `<!--gk:lessons-->${rows.map(GKList.lesson).join('\n')}<!--/gk:lessons-->`)
+    .replace(/(<span data-n>)\d+(<\/span>)/g, (m, a, z) => a + rows.length + z);
 }
 
 
@@ -1409,43 +1331,30 @@ function bakeFreeLessonsGrid(html, posts) {
    Firestore calls, so crawlers saw no links to any article/pack from them.
    These write real, crawlable cards between markers; the page scripts replace
    them with the interactive version once they load. */
-const BLOG_CAT_LABEL = { parents: 'For Parents', pastors: 'For Pastors', kidmin: 'For Kidmin' };
-function blogCardBaked(p) {
-  const words = String(p.bodyHtml || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
-  const min = Math.max(1, Math.round(words / 200));
-  const img = p.featuredImage
-    ? `<img src="${esc(p.featuredImage)}" alt="${esc(p.title || '')}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;" />`
-    : (p.icon || '📖');
-  return `<div class="blog-card"><div class="blog-card__img">${img}</div><div class="blog-card__body">` +
-    `<div class="blog-card__meta"><span>${esc(BLOG_CAT_LABEL[p.category] || 'For Parents')}</span><span>•</span><span>${min} min</span></div>` +
-    `<h4 class="blog-card__title">${esc(p.title || '')}</h4><p class="blog-card__excerpt">${esc(p.excerpt || '')}</p>` +
-    `<a href="${esc(postPath(p))}/" class="blog-card__link">Read Article →</a></div></div>`;
-}
 function bakeBlogIndex(html, posts) {
-  const rows = posts.filter(p => p.category !== 'free_lessons' && p.slug)
-    .sort((a, b) => (b.publishAt || b.createdAt || 0) - (a.publishAt || a.createdAt || 0));
-  const sets = { all: rows, parents: rows.filter(p => p.category === 'parents'), pastors: rows.filter(p => p.category === 'pastors'), kidmin: rows.filter(p => p.category === 'kidmin') };
-  Object.keys(sets).forEach(k => {
-    if (!sets[k].length) return;
-    const re = new RegExp('(<div class="blog-grid" id="blog-grid-' + k + '">)(<!--gk:b-' + k + '-->[\\s\\S]*?<!--/gk:b-' + k + '-->)?');
-    const body = `<!--gk:b-${k}-->${sets[k].map(blogCardBaked).join('')}<!--/gk:b-${k}-->`;
-    html = html.replace(re, (m, open) => open + body);
+  GKList.keys.forEach(k => {
+    const rows = GKList.articles(posts, k);
+    if (!rows.length) return;
+    html = html
+      .replace(new RegExp(`<!--gk:b-${k}-->[\\s\\S]*?<!--/gk:b-${k}-->`), () => `<!--gk:b-${k}-->${rows.map((p, i) => GKList.article(p, i === 0)).join('')}<!--/gk:b-${k}-->`)
+      .replace(new RegExp(`(<span data-c="${k}">)[^<]*(</span>)`, 'g'), (m, a, z) => a + rows.length + (rows.length === 1 ? ' article' : ' articles') + z);
   });
-  // Replace the "articles on the way" placeholder once real pastor posts exist.
-  if (sets.pastors.length) html = html.replace(/<div class="blog-empty-state[^>]*>[\s\S]*?<\/p>\s*<\/div>/, '');
   return html;
 }
+/* The toolkit offer under the free guide. It only shows toolkits that are for sale in the shop. */
+function bakeKitOffer(html, products) {
+  const out = {}, sold = s => products.find(p => p.active && p.slug === s && (p.files || []).some(f => f && f.path));
+  const add = (k, s) => { const p = sold(s); if (p) out[k] = { price: '$' + Number(p.priceUSD || 0).toFixed(2).replace(/\.00$/, ''), url: `/pack/${s}/` }; };
+  KITS.WAYS.forEach(w => add(w.key, w.slug)); add('all', KITS.BUNDLE);
+  return html.replace(/(<script type="application\/json" id="kits">)[\s\S]*?(<\/script>)/, (m, a, z) => a + JSON.stringify(out) + z);
+}
 function bakeShopList(html, products) {
-  const rows = products.filter(p => p.active && p.slug);
-  if (!rows.length) return html;
-  const money = n => '$' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
-  const list = rows.map(p => {
-    const price = Number(p.priceUSD != null ? p.priceUSD : p.priceZAR || 0);
-    return `<li style="margin:0 0 1rem;"><a href="${esc('/pack/' + encodeURIComponent(p.slug) + '/')}"><strong>${esc(p.title || '')}</strong></a> — ${esc(money(price))}` +
-      (p.blurb ? `<br>${esc(p.blurb)}` : '') + '</li>';
-  }).join('');
-  const block = `<!--gk:shop-baked--><ul id="shop-baked" style="list-style:none;padding:0;max-width:820px;margin:0 auto;">${list}</ul><!--/gk:shop-baked-->`;
-  return html.replace(/(<div id="shop-loading"[^>]*>[^<]*<\/div>)(\s*<!--gk:shop-baked-->[\s\S]*?<!--\/gk:shop-baked-->)?/, (m, loading) => loading + '\n    ' + block);
+  const D = GKList.packs(products);
+  if (!D.length) return html;
+  const put = (k, v) => { html = html.replace(new RegExp(`<!--gk:${k}-->[\\s\\S]*?<!--/gk:${k}-->`), () => `<!--gk:${k}-->${v}<!--/gk:${k}-->`); };
+  put('flow', GKList.flow(D));
+  put('goods', GKList.goods(D));
+  return html.replace(/(<script type="application\/json" id="packData">)[\s\S]*?(<\/script>)/, (m, a, z) => a + JSON.stringify(D).replace(/</g, '\\u003c') + z);
 }
 
 /* Build-time SEO guard. Writes docs/seo/build-report.md every build so thin
@@ -1466,6 +1375,17 @@ function writeSeoReport(pages, posts, products) {
   out.push(`## Posts with no excerpt (${noEx.length})`, '', ...noEx, '');
   try { fs.mkdirSync(path.join(DIR, 'docs', 'seo'), { recursive: true }); fs.writeFileSync(path.join(DIR, 'docs', 'seo', 'build-report.md'), out.join('\n') + '\n'); } catch (e) {}
   console.log(`SEO report: ${thin.length} thin, ${longT.length} long titles, ${longD.length} bad descriptions, ${noImg.length} products w/o image.`);
+}
+
+/* The top menu as set in the admin (hidden pages, order), written into the page so it never
+   changes after it is on screen. site-settings.js does the same for changes made since. */
+function bakeNav(html, pages) {
+  const slug = s => String(s || '').replace(/^https?:\/\/[^/]+/i, '').replace(/[#?].*$/, '').replace(/^\.?\//, '').replace(/(^|\/)index\.html$/i, '$1').replace(/\/$/, '').replace(/\.html$/i, '').toLowerCase();
+  const off = {}, order = {};
+  pages.forEach(p => { if (p.visible === false || p.inHeaderNav === false) off[slug(p.path)] = 1; if (p.menuOrder != null) order[slug(p.path)] = p.menuOrder; });
+  const key = x => slug((x.match(/href="([^"]*)"/) || [])[1]), rank = x => { const n = order[key(x)]; return n == null ? 99 : n; };
+  html = html.replace(/(<ul class="nav__links">)([\s\S]*?)(<\/ul>)/, (m, a, list, z) => a + (list.match(/<li\b[\s\S]*?<\/li>/g) || []).map(li => off[key(li)] ? li.replace(/<li\b(?![^>]*style=)/, '<li style="display:none"') : li).sort((x, y) => rank(x) - rank(y)).join('') + z);
+  return html.replace(/<a\b(?![^>]*style=)[^>]*class="nav__mobile-link[^>]*>/g, x => off[key(x)] ? x.replace('<a', '<a style="display:none"') : x);
 }
 
 (async function main() {
@@ -1516,13 +1436,15 @@ function writeSeoReport(pages, posts, products) {
     const pageCfg = NO_TRACKING.test(f)
       ? { ...cfg, ga4MeasurementId: '', metaPixelId: '', headCode: '', bodyEndCode: '' }
       : cfg;
-    let after = applyToHtml(before, pageCfg, page, canonical);
+    let after = bakeNav(applyToHtml(before, pageCfg, page, canonical), pages);
     if (CONTENT_PAGE_IDS[f]) after = applyContent(after, contentDocs[CONTENT_PAGE_IDS[f]]);
     if (f === 'free-bible-lessons.html') after = bakeFreeLessonsGrid(after, livePosts);
     if (f === 'curriculum-packs.html') after = bakePacksGrid(after, products);
     if (f === 'blog.html') after = bakeBlogIndex(after, livePosts);
     if (f === 'shop.html') after = bakeShopList(after, products);
+    if (f === 'made-to-encounter/thank-you/index.html') after = bakeKitOffer(after, products);
     if (f === 'index.html') after = bakeHomepageSchema(after);
+    if (f === 'index.html' && Number(cfg.featuredMonth)) after = after.replace(/<body data-gk-content="home"[^>]*>/, `<body data-gk-content="home" data-month="${Number(cfg.featuredMonth)}">`);
     if (f === 'faq/index.html') after = bakeFaqPageSchema(after);
     if (after !== before) { fs.writeFileSync(full, after); changed++; }
     // Captured post-bake (so generated pages inherit the same favicon/GA4/org
@@ -1540,6 +1462,16 @@ function writeSeoReport(pages, posts, products) {
   const postPagesWritten = blogPostTemplate ? generatePostPages(livePosts, blogPostTemplate, products) : 0;
   const packPagesWritten = curriculumPackTemplate ? generatePackPages(products, curriculumPackTemplate, livePosts) : 0;
   console.log(`Generated ${postPagesWritten} post page(s) and ${packPagesWritten} pack page(s) with baked-in canonical tags.`);
+
+  /* This Month links to its own pack: show that line only while the pack is for sale,
+     so it can never lead to a page that does not exist. */
+  const tmFile = path.join(DIR, 'this-month.html');
+  if (fs.existsSync(tmFile)) {
+    const tm = fs.readFileSync(tmFile, 'utf8');
+    const out = tm.replace(/<p([^>]*?)(?: hidden)?>(Only need this series\? <a [^>]*href="\/pack\/([a-z0-9-]+)\/")/, (m, at, rest, slug) =>
+      `<p${at}${products.some(p => p.active && p.slug === slug) ? '' : ' hidden'}>${rest}`);
+    if (out !== tm) fs.writeFileSync(tmFile, out);
+  }
 
   /* robots.txt */
   let robots = cfg.robotsTxt || 'User-agent: *\nAllow: /\n\nDisallow: /admin.html\nDisallow: /admin-login.html';
@@ -1561,10 +1493,18 @@ function writeSeoReport(pages, posts, products) {
   const isoDay = t => { const n = Number(t); return n > 1e9 ? new Date(n < 1e12 ? n * 1000 : n).toISOString().slice(0, 10) : ''; };
   livePosts.forEach(p => urls.push({ loc: postUrl(p), lastmod: isoDay(p.updatedAt || p.publishAt || p.createdAt) }));
   products.filter(p => p.active && p.slug).forEach(p => urls.push({ loc: packUrl(p), lastmod: isoDay(p.updatedAt || p.createdAt) }));
+  // Every page changed on redesign day, so none may claim an older date. Set to the real launch day.
+  const REDESIGN_DAY = '2026-12-30';
+  urls.forEach(u => { if (!u.lastmod || u.lastmod < REDESIGN_DAY) u.lastmod = REDESIGN_DAY; });
   fs.writeFileSync(path.join(DIR, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n') + `\n</urlset>\n`);
   writeSeoReport(pages, livePosts, products);
+
+  /* What the chat knows: the text of every page above. Bundled into /api/chat. */
+  const known = require('./lib/chat-knowledge').build(DIR, urls.map(u => u.loc), SITE_ORIGIN);
+  fs.writeFileSync(path.join(DIR, 'netlify', 'functions', '_lib', 'chat-knowledge.json'), JSON.stringify(known));
+  console.log(`The chat knows ${known.pages.length} pages.`);
 
   /* _redirects (Netlify) */
   const rlines = [];

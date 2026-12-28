@@ -9,9 +9,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=optional" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=optional" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=optional" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="auth.css" />
   <link rel="stylesheet" href="homepage.css" />
@@ -84,7 +84,7 @@
       </button>
     </div>
   </div>
-</nav>
+</nav><script>/*gk-nav-now: draws the top bar in its final state before it is seen*/(function(d){['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){d.documentElement.classList.add('gk-rdy')},{once:true,capture:true})});try{var L=localStorage,n=d.getElementById('nav'),sl=function(s){return String(s||'').replace(/^https?:\/\/[^\/]+/i,'').replace(/[#?].*$/,'').replace(/^(\.{0,2}\/)+/,'').replace(/(^|\/)index\.html$/i,'$1').replace(/\/$/,'').replace(/\.html$/i,'').toLowerCase()},here=sl(location.pathname.split('/').pop()||'');if(!n)return;n.querySelectorAll('.nav__link').forEach(function(a){if(here&&sl(a.getAttribute('href')).split('/').pop()===here&&!/\/index\.html$/.test(location.pathname))a.classList.add('active')});var m=JSON.parse(L.getItem('gk_menu')||'null');if(m){n.querySelectorAll('.nav__links').forEach(function(u){[].slice.call(u.children).map(function(li){var k=sl(li.firstElementChild&&li.firstElementChild.getAttribute('href'));if(m.h[k])li.style.display='none';return[m.o[k]==null?99:m.o[k],li]}).sort(function(a,b){return a[0]-b[0]}).forEach(function(x){u.appendChild(x[1])})})}var u=L.getItem('gk_nav_user'),c=n.querySelector('.nav__actions');if(u&&c)c.innerHTML=u;var b=JSON.parse(L.getItem('gk_bar')||'null');if(b&&sessionStorage.getItem('gk_announce_dismissed')!==b.t){n.style.top=b.h+'px';d.body.style.paddingTop=b.h+'px'}}catch(e){}})(document)</script>
 
 <div class="nav__mobile">
   <a href="index.html" class="nav__mobile-link">🏠 Home</a>
@@ -249,7 +249,7 @@ End every lesson with one specific, doable action for the week&mdash;not a vague
         <div class="cta-box" style="background:rgba(109,91,208,0.12);border-color:rgba(109,91,208,0.35);">
           <h3 class="text-white font-bold text-xl mb-2">🚀 Unlock Glory Kids Membership</h3>
           <p class="text-slate-300 text-sm mb-4">Now open — a full, growing lesson library, with new lessons and packs added as they're finished.</p>
-          <a href="glory-kids-curriculum.html#pricing" class="gk-optin-form__btn" style="display:inline-block;text-decoration:none;">✨ Join Membership →</a>
+          <a href="glory-kids-curriculum.html#pricing" class="gk-optin-form__btn" style="display:inline-block;text-decoration:none;">✨ Start Membership →</a>
         </div>
 
         <div class="mt-14">

@@ -26,11 +26,28 @@ function setArt(slug) {
   if (slug) guideName.textContent = bySlug[slug].name; // same label as the result page
 }
 
+/* The toolkit for this way (or all six), with today's shop price from the last build. Nothing for sale: no offer. */
+const KITS = JSON.parse(document.getElementById('kits').textContent || '{}');
+function setKit(slug) {
+  const $ = id => document.getElementById(id), one = slug && KITS[slug], kit = one || KITS.all;
+  $('ty-kit').hidden = !kit;
+  $('ty-next').hidden = !!kit;
+  if (!kit) return;
+  const name = one ? `${bySlug[slug].name} Toolkit` : 'all six toolkits';
+  $('ty-kit-img').src = `/images/packs/toolkits/${one ? slug : 'bundle'}-1.webp`;
+  $('ty-kit-p').textContent = one
+    ? `Your guide is a lovely place to start. ${name} has 32 pages: a 30-day plan, ten guides for you, a family week, and cards and a chart to print.`
+    : 'Your guide is a lovely place to start. Each toolkit has 32 pages: a 30-day plan, ten guides for you, a family week, and cards and a chart to print.';
+  $('ty-kit-a').textContent = `See ${name}, ${kit.price}`;
+  $('ty-kit-a').href = kit.url;
+  $('ty-kit-all').innerHTML = one && KITS.all ? `More than one child? <a href="${KITS.all.url}">Get all six for ${KITS.all.price}</a>` : '';
+}
+
 function setGuide(slug) {
   const url = slug ? getGuideUrl(slug) : null;
   if (url) {
     dl.href = url;
-    dl.setAttribute('download', '');
+    dl.setAttribute('download', `${bySlug[slug].name} Guide.pdf`);
     dl.removeAttribute('aria-disabled');
     hint.hidden = true;
   } else {
@@ -41,6 +58,7 @@ function setGuide(slug) {
   }
   list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === slug)));
   setArt(slug);
+  setKit(slug);
 }
 
 dl.addEventListener('click', e => { if (dl.getAttribute('aria-disabled') === 'true') e.preventDefault(); });

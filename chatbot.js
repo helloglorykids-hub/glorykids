@@ -1,464 +1,257 @@
 /* ============================================================
-   GLORY KIDS — AI SUPPORT CHATBOT (local, no external API)
+   GLORY KIDS HELPER: the chat on every page
    ============================================================
-   Self-contained floating widget: injects its own CSS + markup,
-   answers common questions from a local knowledge base, and lets
-   visitors escalate to a live person (email or a message that
-   lands in the admin Support inbox) when it can't help.
+   This is only the window. The answers come from /api/chat, which
+   knows the whole website and, once someone signs in, their own
+   account. Sign-in happens here through Firebase, so a password
+   never reaches the chat itself.
+
+   Everything shown is written as text, never as HTML, and links
+   only ever go to our own pages.
    ============================================================ */
-
 (function () {
-  const SUPPORT_EMAIL = 'hello.glorykids@gmail.com';
-  const HISTORY_KEY = 'gk_chat_history';
+  'use strict';
+  if (window.GKHelper) return;
+  var EMAIL = 'hello.glorykids@gmail.com', KEY = 'gk_helper', root = window.GK_ROOT == null ? '/' : window.GK_ROOT;
+  try { localStorage.removeItem('gk_chat_history'); } catch (e) {}   // the old chat kept talks on the computer for good
 
-  /* ── Knowledge base ───────────────────────────────────────── */
-  const KB = [
-    {
-      keywords: ['free', 'lesson', 'lessons', 'trial'],
-      answer: "Head to our <a href=\"free-bible-lessons.html\">Free Lessons</a> page and <a href=\"signup.html\">create a free account</a> — no credit card needed — to unlock all 35 complete, ready-to-teach Bible lessons instantly, plus a free sample from our Premium curriculum."
-    },
-    {
-      keywords: ['curriculum', 'pack', 'packs', 'series'],
-      answer: "Our Curriculum Packs are multi-week teaching series for churches and homeschools. Check out <a href=\"curriculum-packs.html\">Curriculum Packs</a> for the full lineup, or <a href=\"glory-kids-curriculum.html\">Glory Kids Curriculum</a> for our premium member-only series."
-    },
-    {
-      keywords: ['price', 'pricing', 'cost', 'how much', 'membership', 'glory kids', 'subscription'],
-      answer: "Glory Kids Membership is just <strong>$29.99/month</strong> and unlocks our full, growing lesson library, curriculum series, activity sheets, and new lessons every week. You can see everything included on the <a href=\"glory-kids-curriculum.html#pricing\">Membership page</a>."
-    },
-    {
-      keywords: ['church pricing', 'church plan', 'multi campus', 'multi-campus', 'nonprofit pricing', 'church license', 'kidmin team', 'church discount', 'group discount'],
-      answer: "Glory Kids Church Membership is $59/month for one church location with full team access — unlimited leaders and volunteers included. Extra locations are just $20/month each. See <a href=\"glory-kids-curriculum.html#pricing\">Church Pricing</a> for details, or <a href=\"contact.html\">contact our team</a> for multi-site or larger ministry networks."
-    },
-    {
-      keywords: ['cancel', 'pause', 'downgrade', 'unsubscribe'],
-      answer: "You can pause or cancel your Glory Kids membership any time from your <a href=\"dashboard.html\">Dashboard → Membership</a> tab, or just ask here and I can connect you with our team to handle it for you — no long-term contracts, ever."
-    },
-    {
-      keywords: ['refund', 'money back', 'guarantee'],
-      answer: "Because our digital products and membership give instant access, sales are generally final and non-refundable — this covers change of mind, accidental purchases, or deciding a resource isn't the right fit. If you got the wrong file, hit a technical problem accessing your purchase, or think you were charged incorrectly, we'll always sort it out. Full details are on our <a href=\"refund-policy.html\">Refund Policy</a> page, or use \"Talk to a live agent\" below and our team will help."
-    },
-    {
-      keywords: ['charge', 'billing', 'payment', 'invoice', 'receipt', 'double charged', 'wrong amount'],
-      answer: "If something doesn't look right with a charge, we're happy to help — please use the \"Talk to a live agent\" option below and our team will sort it out within 24 hours. You can also see your billing history in your <a href=\"dashboard.html\">Dashboard → Membership</a> tab."
-    },
-    {
-      keywords: ['delivery', 'shipping', 'when will i receive', 'digital delivery'],
-      answer: "Digital products (lessons, curriculum packs) are available instantly after purchase — no shipping wait. See our <a href=\"delivery-policy.html\">Delivery Policy</a> for full details."
-    },
-    {
-      keywords: ['blog', 'article', 'articles', 'tips'],
-      answer: "Our <a href=\"blog.html\">Blog</a> has articles for parents, pastors, and kidmin leaders — practical tips on everything from prayer to volunteer recruitment."
-    },
-    {
-      keywords: ['shop', 'store', 'buy', 'merch', 'product', 'physical'],
-      answer: "Check out our <a href=\"shop.html\">Shop</a> for printed curriculum, books, and ministry resources you can purchase directly."
-    },
-    {
-      keywords: ['account', 'login', 'log in', 'sign in', 'password', 'signup', 'sign up', 'register', 'forgot password'],
-      answer: "You can create a free account on our <a href=\"signup.html\">Sign Up</a> page, or sign in at <a href=\"login.html\">Login</a>. Forgot your password? Use the <a href=\"forgot-password.html\">reset link</a> there."
-    },
-    {
-      keywords: ['age', 'ages', 'grade', 'toddler', 'kids', 'children', 'age group'],
-      answer: "Our lessons and curriculum are designed for kids roughly ages 3–12, with most series noting a specific age range so you can pick what fits your group."
-    },
-    {
-      keywords: ['church', 'volunteer', 'kidmin', 'sunday school', 'vbs'],
-      answer: "We're built for churches and kidmin teams — many of our curriculum packs are Sunday-school-ready, and our blog has articles specifically on recruiting and equipping volunteers. Running a whole team? See <a href=\"glory-kids-curriculum.html#pricing\">Church Pricing</a>."
-    },
-    {
-      keywords: ['compare', 'comparison', 'versus', ' vs ', 'orange curriculum', 'rightnow media', 'go curriculum'],
-      answer: "See our full <a href=\"comparison.html\">Comparison page</a> for how Glory Kids stacks up against Orange, RightNow Media, and GO Curriculum on price, content, and free access."
-    },
-    {
-      keywords: ['contact', 'support', 'help', 'reach', 'phone number'],
-      answer: "You can reach our team any time at <a href=\"mailto:" + SUPPORT_EMAIL + "\">" + SUPPORT_EMAIL + "</a>, through our <a href=\"contact.html\">Contact page</a>, or just leave a message right here and we'll get back to you within 24 hours."
-    },
-    {
-      keywords: ['delete', 'remove account', 'privacy', 'data', 'gdpr', 'popia'],
-      answer: "You can delete your account any time from your <a href=\"dashboard.html\">Dashboard → Profile → Danger Zone</a>. This permanently removes your data. See our <a href=\"privacy-policy.html\">Privacy Policy</a> for more, or let us know below if you need help."
-    },
-    {
-      keywords: ['terms', 'terms of use', 'terms of service', 'legal'],
-      answer: "You can read our full <a href=\"terms-of-use.html\">Terms of Use</a> any time — it's also linked in the footer of every page."
-    },
-    {
-      keywords: ['faq', 'frequently asked', 'questions'],
-      answer: "Our <a href=\"faq/index.html\">FAQ page</a> covers everything from free lessons and pricing to file formats and lesson structure — worth a look before reaching out!"
-    },
-    /* ── Member Portfolio / Dashboard navigation ─────────────────── */
-    {
-      keywords: ['dashboard', 'portfolio', 'my portfolio', 'member portfolio', 'my account page', 'my library'],
-      answer: "Your <a href=\"dashboard.html\">Dashboard</a> (your \"member portfolio\") is where everything lives once you're signed in. The left-hand menu has: <strong>Dashboard</strong> (overview), <strong>My Lessons</strong>, <strong>Curriculum</strong>, <strong>Activities</strong>, <strong>Saved</strong>, <strong>My Purchases</strong>, <strong>Profile</strong>, and <strong>Membership</strong>. Ask me about any of those and I'll point you to the right one!"
-    },
-    {
-      keywords: ['where are my lessons', 'find my lessons', 'my lessons tab', 'downloaded lessons', 'where do i download'],
-      answer: "Go to <a href=\"dashboard.html#lessons\">Dashboard → My Lessons</a> — that's where all 35 free lessons live, with download links for each."
-    },
-    {
-      keywords: ['where is curriculum', 'my curriculum', 'curriculum tab', 'monthly series'],
-      answer: "Your monthly curriculum series are under <a href=\"dashboard.html#curriculum\">Dashboard → Curriculum</a> — available in full to active Glory Kids members."
-    },
-    {
-      keywords: ['saved', 'favourites', 'favorites', 'bookmarks', 'wishlist'],
-      answer: "Anything you've bookmarked while browsing shows up under <a href=\"dashboard.html#saved\">Dashboard → Saved</a>."
-    },
-    {
-      keywords: ['my purchases', 'order history', 'past orders', 'what did i buy', 'my orders'],
-      answer: "Your order history for anything bought from the Shop is under <a href=\"dashboard.html#purchases\">Dashboard → My Purchases</a>."
-    },
-    {
-      keywords: ['profile', 'my details', 'change name', 'change email', 'update profile'],
-      answer: "You can update your name, email, and account details under <a href=\"dashboard.html#profile\">Dashboard → Profile</a> — that's also where account deletion lives, under Danger Zone."
-    },
-    {
-      keywords: ['manage membership', 'my membership', 'membership tab', 'billing history'],
-      answer: "Your plan, billing history, and cancel/pause options are all under <a href=\"dashboard.html#membership\">Dashboard → Membership</a>."
-    },
-    {
-      keywords: ['find a lesson', 'search lesson', 'looking for a lesson', 'do you have a lesson on', 'lesson about', 'lesson on'],
-      answer: "Tell me the Bible story, character, or topic you're after and I'll search our lesson library for you — or browse everything yourself on the <a href=\"free-bible-lessons.html\">Free Lessons</a> page."
+  var css = `
+#gk-chat-btn{position:fixed;right:22px;bottom:22px;z-index:9990;display:flex;align-items:center;gap:10px;min-height:56px;padding:7px 22px 7px 9px;border:0;border-radius:99px;background:#17191C;color:#FFF9ED;font:700 1.0313rem/1.1 Figtree,'Figtree Hold','Segoe UI',sans-serif;cursor:pointer;box-shadow:0 0 0 2px rgba(255,176,0,.55),0 10px 34px rgba(0,0,0,.38),0 0 34px rgba(255,176,0,.28);transition:box-shadow .3s,transform .3s cubic-bezier(.2,.75,.15,1),opacity .2s}
+#gk-chat-btn img{width:42px;height:42px;object-fit:contain;display:block}
+#gk-chat-btn:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #FFB000,0 14px 40px rgba(0,0,0,.42),0 0 54px rgba(255,176,0,.5)}
+#gk-chat-btn:focus-visible,#gk-chat-panel :focus-visible{outline:3px solid #FFB000;outline-offset:3px}
+.gkh-on #gk-chat-btn{opacity:0;pointer-events:none}
+#gk-chat-panel,#gk-chat-panel *{box-sizing:border-box}
+#gk-chat-panel{position:fixed;right:22px;bottom:22px;z-index:9999;width:430px;max-width:calc(100vw - 44px);height:min(700px,calc(100dvh - 44px));display:flex;flex-direction:column;overflow:hidden;border-radius:24px;background:#FFF9ED;color:#06245A;font:500 1.0313rem/1.5 Figtree,'Figtree Hold','Segoe UI',sans-serif;box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 70px rgba(255,176,0,.22);transform-origin:calc(100% - 90px) 100%;visibility:hidden;opacity:0;transform:translateY(26px) scale(.94);transition:opacity .2s,transform .42s cubic-bezier(.2,.75,.15,1),visibility 0s .42s}
+#gk-chat-panel.open{visibility:visible;opacity:1;transform:none;transition:opacity .2s,transform .42s cubic-bezier(.2,.75,.15,1)}
+.gkh-top{position:relative;flex:none;display:flex;align-items:center;gap:12px;padding:16px 14px 16px 18px;background:radial-gradient(130% 190% at 8% 120%,rgba(255,176,0,.42),transparent 58%),#17191C;color:#FFF9ED}
+.gkh-top img{width:50px;height:50px;object-fit:contain;flex:none}
+.gkh-top h2{margin:0;font:800 1.32rem/1.12 Fraunces,'Fraunces Hold',Georgia,serif;font-variation-settings:'SOFT' 100,'opsz' 40;color:inherit;letter-spacing:0;text-transform:none}
+.gkh-top p{margin:3px 0 0;font-size:.95rem;line-height:1.3;color:#d9d5ca}
+.gkh-top div{flex:1;min-width:0}
+.gkh-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}.gkh-ic:hover{background:rgba(255,249,237,.14)}
+.gkh-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px 20px 10px;scrollbar-width:thin}
+.gkh-log>*{animation:gkh .4s cubic-bezier(.2,.75,.15,1) both}@keyframes gkh{from{opacity:0;transform:translateY(10px)}}
+.gkh-me{width:fit-content;max-width:86%;margin:18px 0 14px auto;padding:10px 16px;border-radius:20px 20px 5px 20px;background:#06245A;color:#FFF9ED;white-space:pre-wrap;overflow-wrap:anywhere}
+.gkh-a{margin:0 0 14px;overflow-wrap:anywhere}.gkh-a p{margin:0 0 10px}.gkh-a ul,.gkh-a ol{margin:0 0 10px;padding-left:20px}.gkh-a li{margin:4px 0}.gkh-a li::marker{color:#FF4B32}
+.gkh-a a{color:#06245A;font-weight:700;text-decoration:underline;text-decoration-color:#FF4B32;text-decoration-thickness:2px;text-underline-offset:3px}.gkh-a a:hover{text-decoration-color:#FFB000}
+.gkh-hi{font:800 1.75rem/1.12 Fraunces,'Fraunces Hold',Georgia,serif;font-variation-settings:'SOFT' 100,'opsz' 60;margin:4px 0 8px;text-wrap:balance}
+.gkh-ask{display:grid;gap:8px;margin:16px 0 14px}
+.gkh-ask button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 16px;border:0;border-radius:14px;background:#fdeccb;color:#06245A;font:600 1.0313rem/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer;transition:background .2s}
+.gkh-ask button:hover{background:#ffdf9f}.gkh-ask button::after{content:'';flex:none;width:9px;height:9px;border:solid #FF4B32;border-width:3px 3px 0 0;transform:rotate(45deg);transition:transform .25s}.gkh-ask button:hover::after{transform:translateX(4px) rotate(45deg)}
+.gkh-card{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding:10px;border-radius:16px;background:#fff;color:#06245A;text-decoration:none;box-shadow:0 4px 18px rgba(6,36,90,.1);transition:transform .25s,box-shadow .25s}
+.gkh-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(6,36,90,.18)}.gkh-card img{flex:none;width:74px;height:62px;border-radius:10px;object-fit:cover;background:#fdeccb}
+.gkh-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}.gkh-card span{display:block;font-size:.95rem;margin-top:3px}
+.gkh-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 24px;border:0;border-radius:99px;background:#FF4B32;color:#17191C;font:800 1.0313rem/1.1 Fraunces,'Fraunces Small Hold',Georgia,serif;font-variation-settings:'SOFT' 100,'opsz' 40;cursor:pointer;text-decoration:none}.gkh-btn:hover{background:#ff6a54}.gkh-btn:disabled{opacity:.6;cursor:progress}
+.gkh-btn.two{background:#06245A;color:#FFF9ED}.gkh-btn.two:hover{background:#0d3580}
+.gkh-acts{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 16px}
+.gkh-wait{display:flex;align-items:center;gap:12px;margin:0 0 16px}.gkh-wait i{width:16px;height:16px;border-radius:50%;background:#FFB000;animation:gkhl 1.5s ease-in-out infinite}@keyframes gkhl{0%,100%{box-shadow:0 0 0 0 rgba(255,176,0,.5);opacity:.75}50%{box-shadow:0 0 18px 7px rgba(255,176,0,.55);opacity:1}}
+.gkh-form{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 18px;padding:18px;border-radius:18px;background:#fff;box-shadow:0 4px 18px rgba(6,36,90,.1)}.gkh-form>*{flex:1 1 100%}
+.gkh-form h3{margin:0;font:800 1.25rem/1.15 Fraunces,'Fraunces Hold',Georgia,serif;font-variation-settings:'SOFT' 100,'opsz' 40;color:inherit}.gkh-form p{margin:0}
+.gkh-form label{font-weight:700}.gkh-form input,.gkh-form textarea{display:block;width:100%;margin-top:5px;padding:11px 14px;border:2px solid rgba(6,36,90,.28);border-radius:12px;background:#fff;color:#06245A;font:500 1.0625rem/1.4 Figtree,'Figtree Hold',sans-serif}.gkh-form textarea{min-height:96px;resize:vertical}.gkh-form input:focus,.gkh-form textarea:focus{border-color:#06245A;outline:0}
+.gkh-err{color:#b3200b;font-weight:700}.gkh-form .hp{position:absolute;left:-9999px}
+.gkh-txt{border:0;background:none;padding:6px 0;color:#06245A;font:700 1rem/1.3 Figtree,'Figtree Hold',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.gkh-links{display:flex;flex-wrap:wrap;gap:4px 20px}
+.gkh-in{flex:none;display:flex;align-items:flex-end;gap:10px;padding:12px 14px 6px;background:#FFF9ED;box-shadow:0 -12px 22px #FFF9ED}
+.gkh-in textarea{flex:1;min-width:0;height:50px;max-height:130px;resize:none;padding:12px 18px;border:2px solid rgba(6,36,90,.28);border-radius:25px;background:#fff;color:#06245A;font:500 1.0625rem/1.35 Figtree,'Figtree Hold',sans-serif;scrollbar-width:none}.gkh-in textarea::placeholder{color:#4a526b;opacity:1}.gkh-in textarea:focus{border-color:#06245A;outline:0}
+.gkh-in button{flex:none;width:50px;height:50px;border:0;border-radius:50%;display:grid;place-items:center;background:#FF4B32;color:#17191C;cursor:pointer;transition:background .2s,transform .2s}.gkh-in button:hover{background:#ff6a54;transform:scale(1.06)}
+.gkh-foot{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 14px;padding:0 20px 10px;font-size:.95rem;line-height:1.3;color:#3d4763}.gkh-foot .gkh-txt{font-size:.95rem}
+@media(max-width:600px){#gk-chat-btn{right:14px;bottom:14px;padding:7px;min-height:58px}#gk-chat-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#gk-chat-btn img{width:44px;height:44px}
+#gk-chat-panel{inset:0;width:100%;max-width:none;height:100dvh;border-radius:0;transform:translateY(40px)}.gkh-top{padding-top:max(14px,env(safe-area-inset-top))}.gkh-foot{padding-bottom:max(10px,env(safe-area-inset-bottom))}html.gkh-on{overflow:hidden}}
+@media(max-height:560px){.gkh-foot{display:none}.gkh-in{padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){#gk-chat-panel,#gk-chat-panel *,#gk-chat-btn{animation:none!important;transition:none!important}}
+@media print{#gk-chat-btn,#gk-chat-panel{display:none!important}}`;
+  var X = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>';
+  var UP = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18V4M4.5 10.5L11 4l6.5 6.5"/></svg>';
+
+  /* ── small tools ── */
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function btn(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
+  function href(u) { return u.charAt(0) === '/' ? root + u.slice(1) : u; }
+  function fire() { try { return window.auth || (typeof auth !== 'undefined' ? auth : null); } catch (e) { return null; } }
+  function me() { var a = fire(); return (a && a.currentUser) || null; }
+  function pageNow() { var c = document.querySelector('link[rel=canonical]'); try { return c ? new URL(c.href).pathname : location.pathname; } catch (e) { return location.pathname; } }
+  function track(what) { try { if (window.gtag) window.gtag('event', what); } catch (e) {} }
+
+  /* ── what's been said: kept in this tab only, and only for this person ── */
+  var talk = [], owner = '', busy = null;
+  function remember() { try { sessionStorage.setItem(KEY, JSON.stringify({ o: owner, t: talk.slice(-12) })); } catch (e) {} }
+  function forget() { talk = []; try { sessionStorage.removeItem(KEY); } catch (e) {} }
+  (function () { try { var s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.t)) { talk = s.t; owner = s.o || ''; } } catch (e) {} })();
+
+  /* ── the window ── */
+  var style = el('style'); style.textContent = css; document.head.appendChild(style);
+  var open = el('button'); open.id = 'gk-chat-btn'; open.type = 'button'; open.setAttribute('aria-haspopup', 'dialog'); open.setAttribute('aria-expanded', 'false');
+  var em = el('img'); em.src = root + 'images/rd/emblem.webp'; em.alt = ''; open.append(em, el('span', '', 'Need a hand?'));
+  var panel = el('div'); panel.id = 'gk-chat-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-labelledby', 'gkh-name');
+  var top = el('div', 'gkh-top'), em2 = em.cloneNode(), who = el('div'), name = el('h2', '', 'Glory Kids Helper'), sub = el('p');
+  name.id = 'gkh-name'; who.append(name, sub);
+  var shut = el('button', 'gkh-ic'); shut.type = 'button'; shut.setAttribute('aria-label', 'Close the chat'); shut.innerHTML = X; top.append(em2, who, shut);
+  var log = el('div', 'gkh-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite');
+  var form = el('form', 'gkh-in'), box = el('textarea'), send = el('button'); box.rows = 1; box.maxLength = 800; box.placeholder = 'Ask me anything'; box.setAttribute('aria-label', 'Your question');
+  send.setAttribute('aria-label', 'Send'); send.innerHTML = UP; form.append(box, send);
+  var foot = el('div', 'gkh-foot'), again = btn('gkh-txt', 'Start again', function () { if (busy) busy.abort(); forget(); home(); box.focus(); });
+  foot.append(el('span', '', 'I’m an AI, so I can make mistakes.'), again);
+  panel.append(top, log, form, foot); document.body.append(open, panel);
+
+  function down(force) { if (force || log.scrollHeight - log.scrollTop - log.clientHeight < 140) log.scrollTop = log.scrollHeight; }
+  function hello() { var u = me(); sub.textContent = u ? 'Signed in as ' + (u.displayName || u.email) : 'Lessons, prices and your account'; }
+
+  /* ── our own few marks to real elements: **bold**, [words](/page), lists ── */
+  function inline(into, text) {
+    var re = /\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\(([^)\s]+)\)/g, at = 0, m;
+    while ((m = re.exec(text))) {
+      into.append(text.slice(at, m.index)); at = re.lastIndex;
+      if (m[1]) { var b = el('b'); inline(b, m[1]); into.append(b); }
+      else if (/^\/(?![/\\])/.test(m[3]) || m[3] === 'mailto:' + EMAIL) { var a = el('a', '', m[2].replace(/\*\*/g, '')); a.href = href(m[3]); into.append(a); }
+      else into.append(m[2]);
     }
-  ];
-
-  const ESCALATE_KEYWORDS = ['agent', 'human', 'person', 'someone', 'representative', 'talk to you', 'jandre', 'real person', 'live chat', 'speak to'];
-
-  // Scores an entry by its matched keywords, weighting multi-word phrases
-  // higher (they're more specific) and de-duping overlaps like 'lesson' vs
-  // 'lessons' so a plural doesn't silently count twice for the same idea.
-  function bestKbMatch(text) {
-    const t = text.toLowerCase();
-    let best = null, bestScore = 0;
-    KB.forEach(entry => {
-      let matched = [];
-      entry.keywords.forEach(k => {
-        if (!t.includes(k)) return;
-        if (matched.some(m => m.indexOf(k) !== -1)) return; // subsumed by an already-matched keyword
-        matched = matched.filter(m => k.indexOf(m) === -1); // this one subsumes a shorter match
-        matched.push(k);
-      });
-      const score = matched.reduce((s, k) => s + k.trim().split(/\s+/).length, 0);
-      if (score >= bestScore && score > 0) { bestScore = score; best = entry; }
+    into.append(text.slice(at));
+  }
+  function write(into, text) {
+    into.textContent = ''; var list = null, para = null;
+    text.split('\n').forEach(function (line) {
+      var m = line.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)$/);
+      if (m) { var t = m[1] ? 'UL' : 'OL'; if (!list || list.tagName !== t) { list = el(t); into.append(list); } var li = el('li'); inline(li, m[3]); list.append(li); para = null; return; }
+      if (!line.trim()) { para = list = null; return; }
+      list = null; line = line.replace(/^#{1,4}\s+/, '');
+      if (para) para.append(el('br')); else { para = el('p'); into.append(para); }
+      inline(para, line);
     });
-    return { entry: best, score: bestScore };
   }
 
-  /* ── Live site search — searches every published lesson/blog post ──
-     Used as a fallback when nothing in the static KB matches, so a
-     question like "do you have a lesson on Noah's Ark?" finds the real
-     post instead of going straight to "talk to a live agent". */
-  const STOPWORDS = [
-    'the', 'a', 'an', 'is', 'are', 'do', 'you', 'have', 'has', 'for', 'on', 'about', 'any',
-    'lesson', 'lessons', 'bible', 'story', 'kids', 'child', 'children', 'and', 'with', 'that',
-    'this', 'can', 'find', 'looking', 'search', 'where', 'get', 'got', 'want', 'need', 'know',
-    'tell', 'let', 'let\'s', 'how', 'what', 'why', 'when', 'who', 'will', 'would', 'could',
-    'should', 'please', 'thanks', 'thank', 'your', 'yours', 'from', 'into', 'out', 'not', 'just',
-    'like', 'some', 'all', 'one', 'our', 'ours', 'her', 'his', 'its', 'their', 'them', 'there',
-    'here', 'give', 'giving', 'make', 'made', 'does', 'did', 'be', 'was', 'were', 'been', 'being'
-  ];
-  const BLOG_CATEGORIES = ['parents', 'pastors', 'kidmin'];
-  let postsCache = null;
-
-  function postUrl(post) {
-    const slug = encodeURIComponent(post.slug);
-    if (post.category === 'free_lessons') return 'free-bible-lessons/' + slug + '/';
-    const cat = BLOG_CATEGORIES.indexOf(post.category) !== -1 ? post.category : 'parents';
-    return 'blog/' + cat + '/' + slug + '/';
+  /* ── first view ── */
+  function starters() {
+    var p = location.pathname, h1 = document.querySelector('h1'), title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : '', u = me();
+    if (u) return ['What’s my plan, and when does it renew?', 'What can I teach this week?', 'What have I bought?', 'Find me a lesson on courage'];
+    if (/\/free-bible-lessons\/./.test(p) && title) return ['How long does this lesson take?', 'What do I need for it?', 'Make this work for 4 year olds', 'What do members get with it?'];
+    if (/\/pack\/./.test(p) && title) return ['What’s in this pack?', 'What ages is it for?', 'Is membership better value?'];
+    if (/church/.test(p)) return ['What does the Church License include?', 'How many volunteers can use it?', 'Can we try it first?'];
+    return ['Help me find a lesson', 'What do I get with membership?', 'Which is right for my church?', 'Where are my downloads?'];
+  }
+  function home() {
+    log.textContent = ''; var u = me(), nm = u && (u.displayName || '').split(' ')[0];
+    log.append(el('p', 'gkh-hi', nm ? 'Hello ' + nm + ', what do you need?' : 'Hello, what do you need?'),
+      el('p', 'gkh-a', u ? 'Ask about your account, your lessons or anything on our website.' : 'Ask about any lesson, pack or price. Sign in and I can help with your account too.'));
+    var g = el('div', 'gkh-ask');
+    starters().forEach(function (s) { var a = Array.isArray(s) ? s : [s, s]; g.append(btn('', a[0], function () { ask(a[1], a[0]); })); });
+    log.append(g);
+    if (!u) log.append(btn('gkh-txt', 'Sign in', function () { signIn(''); }));
+    again.hidden = true; log.scrollTop = 0;
+  }
+  function draw() {
+    if (!talk.length) return home();
+    log.textContent = ''; again.hidden = false;
+    talk.forEach(function (t) { mine(t.l || t.q); var a = el('div', 'gkh-a'); write(a, t.a); log.append(a); (t.c || []).forEach(card); });
+    down(true);
+  }
+  function mine(t) { log.append(el('div', 'gkh-me', t)); }
+  function card(c) {
+    if (!/^\/(?![/\\])/.test(c.u)) return;
+    var a = el('a', 'gkh-card'), d = el('div'); a.href = href(c.u);
+    if (c.i) { var i = el('img'); i.src = /^\//.test(c.i) ? href(c.i) : c.i; i.alt = ''; i.loading = 'lazy'; i.onerror = function () { i.remove(); }; a.append(i); }
+    d.append(el('b', '', c.t), el('span', '', c.k === 'pack' ? (c.price ? 'Pack, ' + c.price : 'Pack') : c.k === 'lesson' ? 'Free lesson' : 'Article')); a.append(d); log.append(a);
   }
 
-  async function loadPostsCache() {
-    if (postsCache) return postsCache;
-    if (typeof GK === 'undefined' || !GK.listPublishedPosts) return [];
+  /* ── asking ── */
+  async function token() { var u = me(); return u ? u.getIdToken() : ''; }
+  async function ask(q, label) {
+    q = String(q || '').trim(); if (!q || busy) return;
+    if (!talk.length) log.textContent = '';
+    log.querySelectorAll('.gkh-form,.gkh-acts').forEach(function (x) { x.remove(); });
+    again.hidden = false; mine(label || q); track('chat_question');
+    var wait = el('div', 'gkh-wait'), a = el('div', 'gkh-a'), text = '', end = null; wait.append(el('i'), el('span', '', 'Looking that up')); log.append(wait); down(true);
+    var stop = busy = new AbortController(), uid = (me() || {}).uid || '', due = 0;
+    function show() { due = 0; if (stop.signal.aborted) return; if (wait.parentNode && text) wait.replaceWith(a); write(a, text); down(); }
+    function got(o) {
+      if (o.t) { text += o.t; if (!due) due = requestAnimationFrame(show); }
+      if (o.clear) { text = ''; a.textContent = ''; }
+      if (o.done || o.error) end = o;
+    }
     try {
-      postsCache = await GK.listPublishedPosts();
-    } catch (e) {
-      postsCache = [];
-    }
-    return postsCache;
+      var t = await token(), r = await fetch('/api/chat', { method: 'POST', signal: stop.signal, headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}),
+        body: JSON.stringify({ q: q, page: pageNow(), history: talk.slice(-6).map(function (x) { return { q: x.q, a: x.a, s: x.s }; }) }) });
+      if (!r.ok || !r.body) { var j = await r.json().catch(function () { return {}; }); end = { error: j.error || 'I can’t answer right now. Please try again in a minute.' }; }
+      else {
+        var rd = r.body.getReader(), de = new TextDecoder(), buf = '';
+        for (;;) { var x = await rd.read(); if (x.done) break; buf += de.decode(x.value, { stream: true }); var lines = buf.split('\n'); buf = lines.pop(); lines.forEach(function (l) { if (l) got(JSON.parse(l)); }); }
+        if (!end) end = { error: 'The connection dropped. Please try again.' };
+      }
+    } catch (e) { if (stop.signal.aborted) { wait.remove(); if (busy === stop) busy = null; return; } end = { error: 'I can’t reach the website right now. Please check your connection and try again.' }; }
+    if (busy === stop) busy = null;
+    if (((me() || {}).uid || '') !== uid) return;   // they signed out while it was answering
+    if (wait.parentNode) wait.replaceWith(a);
+    if (end.error) { text = end.error; write(a, text); var f = acts(); f.append(btn('gkh-btn two', 'Try again', function () { a.remove(); var m = log.querySelectorAll('.gkh-me'); if (m.length) m[m.length - 1].remove(); f.remove(); ask(q, label); })); if (end.signin) f.append(btn('gkh-btn', 'Sign in', function () { f.remove(); signIn(q, label); })); down(true); return; }
+    write(a, end.a); (end.cards || []).forEach(card);
+    talk.push({ q: q, l: label && label !== q ? label : undefined, a: end.a, s: end.s, c: end.cards }); owner = uid; remember();
+    if (end.signin) signIn(q, label);
+    else if (end.team) { var g = acts(); g.append(btn('gkh-btn', 'Message the team', function () { g.remove(); team(q); })); }
+    down(true);
   }
+  function acts() { var d = el('div', 'gkh-acts'); log.append(d); return d; }
 
-  // Returns { posts: [...], topScore } — topScore lets the caller weigh a
-  // strong content match (e.g. "Noah's Ark") against a generic KB answer.
-  async function searchSite(text) {
-    const words = text.toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .split(/\s+/)
-      .filter(w => w.length > 2 && STOPWORDS.indexOf(w) === -1);
-    if (!words.length) return { posts: [], topScore: 0 };
-    const posts = await loadPostsCache();
-    const scored = posts.map(function (p) {
-      const hay = [p.title, p.excerpt, p.scripture, (p.tags || []).join(' ')].join(' ').toLowerCase();
-      const score = words.reduce(function (s, w) { return s + (hay.indexOf(w) !== -1 ? 1 : 0); }, 0);
-      return { post: p, score: score };
-    }).filter(function (x) { return x.score > 0; })
-      .sort(function (a, b) { return b.score - a.score; });
-    return {
-      posts: scored.slice(0, 4).map(function (x) { return x.post; }),
-      topScore: scored.length ? scored[0].score : 0
+  /* ── forms ── */
+  function field(label, type, nm, ac, val) { var l = el('label', '', label), i = el(type === 'area' ? 'textarea' : 'input'); if (type !== 'area') i.type = type; i.name = nm; if (ac) i.autocomplete = ac; i.required = true; if (val) i.value = val; l.append(i); return l; }
+  function sheet(title, words) { log.querySelectorAll('.gkh-form,.gkh-ask').forEach(function (x) { x.remove(); }); var f = el('form', 'gkh-form'), er = el('p', 'gkh-err'); er.setAttribute('role', 'alert'); er.hidden = true; f.append(el('h3', '', title)); if (words) f.append(el('p', '', words)); f.fail = function (t) { er.textContent = t; er.hidden = false; f.append(er); down(true); }; log.append(f); return f; }
+  function said(e) { try { return typeof friendlyError === 'function' ? friendlyError(e && e.code) : 'That didn’t work. Please try again.'; } catch (x) { return 'That didn’t work. Please try again.'; } }
+
+  function signIn(q, label) {
+    var A = fire(); if (!A || !A.signInWithEmailAndPassword) { location.href = href('/login.html') + '?redirect=' + encodeURIComponent(location.pathname); return; }
+    var f = sheet('Sign in', 'Then I can answer questions about your account.'), go = el('button', 'gkh-btn', 'Sign in');
+    var g = btn('gkh-btn two', 'Continue with Google', async function () {
+      try { var r = await fire().signInWithPopup(googleProvider); try { await GK.ensureUserRecord(r.user); } catch (e) {} f.remove(); entered(q, label); }
+      catch (e) { if (!/popup-closed|cancelled-popup/.test((e && e.code) || '')) f.fail(said(e)); }
+    });
+    var L = el('div', 'gkh-links'), b = '?redirect=' + encodeURIComponent(location.pathname);
+    [['Forgot password?', '/forgot-password.html'], ['Create a free account', '/signup.html' + b]].forEach(function (x) { var a = el('a', 'gkh-txt', x[0]); a.href = href(x[1]); L.append(a); });
+    f.append(field('Email', 'email', 'email', 'username'), field('Password', 'password', 'password', 'current-password'), go, g, L);
+    f.onsubmit = async function (e) {
+      e.preventDefault(); go.disabled = true; go.textContent = 'Signing in';
+      try { await fire().signInWithEmailAndPassword(f.elements.email.value.trim(), f.elements.password.value); f.remove(); entered(q, label); }
+      catch (x) { go.disabled = false; go.textContent = 'Sign in'; f.elements.password.value = ''; f.fail(said(x)); }
     };
+    down(true); f.elements.email.focus({ preventScroll: true });
+  }
+  function entered(q, label) {
+    owner = (me() || {}).uid || ''; hello(); track('chat_signin');
+    if (q) { talk.pop(); remember(); draw(); if (!talk.length) log.textContent = ''; ask(q, label); }   // answer what they asked before signing in
+    else draw();
   }
 
-  /* ── Persisted history ────────────────────────────────────── */
-  function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) { return []; } }
-  function saveHistory(list) { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(-30))); }
-
-  /* ── Styles ───────────────────────────────────────────────── */
-  const css = `
-    #gk-chat-btn {
-      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
-      width: 60px; height: 60px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--cta, #22c55e), var(--cta-dark, #16a34a));
-      color: white; font-size: 1.6rem; border: none; cursor: pointer;
-      box-shadow: 0 8px 24px rgba(34,197,94,0.4);
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 0.2s ease;
-    }
-    #gk-chat-btn:hover { transform: scale(1.08); }
-    #gk-chat-btn .gk-chat-badge {
-      position: absolute; top: -4px; right: -4px;
-      background: var(--coral, #ec4899); color: white;
-      font-size: 0.65rem; font-weight: 700; border-radius: 999px;
-      width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
-      border: 2px solid var(--color-bg, #0f172a);
-    }
-    #gk-chat-panel {
-      position: fixed; bottom: 96px; right: 24px; z-index: 9999;
-      width: 360px; max-width: calc(100vw - 32px);
-      height: 520px; max-height: calc(100vh - 140px);
-      background: var(--color-card, #1a1f3a); border-radius: 20px; overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-      display: none; flex-direction: column;
-      font-family: 'Inter', sans-serif;
-    }
-    #gk-chat-panel.open { display: flex; }
-    .gk-chat-header {
-      background: linear-gradient(135deg, var(--color-darkest, #0a0e27), var(--primary-dark, #1e40af));
-      color: white; padding: 1rem 1.15rem;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-shrink: 0;
-    }
-    .gk-chat-header__title { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 0.95rem; }
-    .gk-chat-header__sub { font-size: 0.72rem; color: rgba(255,255,255,0.75); margin-top: 0.15rem; }
-    .gk-chat-header__close { background: rgba(255,255,255,0.15); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; }
-    .gk-chat-body { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.65rem; background: var(--color-bg, #0f172a); }
-    .gk-msg { max-width: 82%; padding: 0.6rem 0.85rem; border-radius: 14px; font-size: 0.85rem; line-height: 1.45; }
-    .gk-msg a { color: inherit; text-decoration: underline; }
-    .gk-msg--bot { align-self: flex-start; background: var(--color-card, #1a1f3a); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); border-bottom-left-radius: 4px; }
-    .gk-msg--user { align-self: flex-end; background: var(--cta, #22c55e); color: white; border-bottom-right-radius: 4px; }
-    .gk-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.15rem; }
-    .gk-chip {
-      background: var(--color-card, #1a1f3a); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1;
-      font-size: 0.75rem; font-weight: 600; padding: 0.4rem 0.7rem;
-      border-radius: 999px; cursor: pointer;
-    }
-    .gk-chip:hover { background: var(--color-card-hover, #252d4a); }
-    .gk-chip--escalate { border-color: var(--coral, #ec4899); color: var(--coral, #ec4899); }
-    .gk-typing { align-self: flex-start; display: flex; gap: 3px; padding: 0.7rem 0.9rem; }
-    .gk-typing span { width: 6px; height: 6px; border-radius: 50%; background: #64748b; animation: gkTypingBounce 1.2s infinite ease-in-out; }
-    .gk-typing span:nth-child(2) { animation-delay: 0.15s; }
-    .gk-typing span:nth-child(3) { animation-delay: 0.3s; }
-    @keyframes gkTypingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
-    .gk-chat-form { padding: 0.85rem; border-top: 1px solid rgba(255,255,255,0.12); background: var(--color-card, #1a1f3a); }
-    .gk-chat-form input, .gk-chat-form textarea {
-      width: 100%; padding: 0.6rem 0.75rem; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.15);
-      font-size: 0.85rem; font-family: inherit; margin-bottom: 0.5rem;
-      background: var(--color-bg, #0f172a); color: #e2e8f0;
-    }
-    .gk-chat-inputrow { display: flex; gap: 0.5rem; padding: 0.85rem; border-top: 1px solid rgba(255,255,255,0.12); background: var(--color-card, #1a1f3a); flex-shrink: 0; }
-    .gk-chat-inputrow input { flex: 1; padding: 0.65rem 0.9rem; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.15); font-size: 0.85rem; font-family: inherit; background: var(--color-bg, #0f172a); color: #e2e8f0; }
-    .gk-chat-inputrow button {
-      background: var(--cta, #22c55e); color: white; border: none; border-radius: 50%;
-      width: 38px; height: 38px; flex-shrink: 0; cursor: pointer; font-size: 1rem;
-    }
-    .gk-escalate-btn { width: 100%; background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.4); font-weight: 700; font-size: 0.78rem; padding: 0.55rem; border-radius: 10px; cursor: pointer; margin-bottom: 0.5rem; }
-    .gk-form-actions { display: flex; gap: 0.5rem; }
-    .gk-form-actions button { flex: 1; padding: 0.6rem; border-radius: 10px; font-size: 0.82rem; font-weight: 700; border: none; cursor: pointer; }
-    .gk-form-actions .gk-submit { background: var(--cta, #22c55e); color: white; }
-    .gk-form-actions .gk-cancel { background: var(--color-card-hover, #252d4a); color: #e2e8f0; }
-    @media (max-width: 480px) {
-      #gk-chat-panel { right: 16px; left: 16px; width: auto; bottom: 88px; }
-      #gk-chat-btn { right: 16px; bottom: 16px; }
-    }
-  `;
-  const styleEl = document.createElement('style');
-  styleEl.textContent = css;
-  document.head.appendChild(styleEl);
-
-  /* ── Markup ───────────────────────────────────────────────── */
-  const wrapper = document.createElement('div');
-  wrapper.innerHTML = `
-    <button id="gk-chat-btn" aria-label="Ask Glory Kids">💬<span class="gk-chat-badge" id="gk-chat-badge">1</span></button>
-    <div id="gk-chat-panel">
-      <div class="gk-chat-header">
-        <div>
-          <div class="gk-chat-header__title">Ask Glory Kids 👋</div>
-          <div class="gk-chat-header__sub">Ask a question or talk to a live agent</div>
-        </div>
-        <button class="gk-chat-header__close" id="gk-chat-close">✕</button>
-      </div>
-      <div class="gk-chat-body" id="gk-chat-body"></div>
-      <div id="gk-chat-form-slot"></div>
-      <div class="gk-chat-inputrow" id="gk-chat-inputrow">
-        <input type="text" id="gk-chat-input" placeholder="Type your question..." />
-        <button id="gk-chat-send" aria-label="Send">➤</button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(wrapper);
-
-  const panel = document.getElementById('gk-chat-panel');
-  const body = document.getElementById('gk-chat-body');
-  const input = document.getElementById('gk-chat-input');
-  const formSlot = document.getElementById('gk-chat-form-slot');
-  const inputRow = document.getElementById('gk-chat-inputrow');
-  const badge = document.getElementById('gk-chat-badge');
-
-  function addMessage(role, html, opts) {
-    opts = opts || {};
-    const el = document.createElement('div');
-    el.className = 'gk-msg gk-msg--' + role;
-    el.innerHTML = html;
-    body.appendChild(el);
-    if (opts.chips) {
-      const chipsEl = document.createElement('div');
-      chipsEl.className = 'gk-chips';
-      opts.chips.forEach(c => {
-        const btn = document.createElement('button');
-        btn.className = 'gk-chip' + (c.escalate ? ' gk-chip--escalate' : '');
-        btn.textContent = c.label;
-        btn.onclick = () => c.onClick();
-        chipsEl.appendChild(btn);
-      });
-      body.appendChild(chipsEl);
-    }
-    body.scrollTop = body.scrollHeight;
-    if (!opts.skipSave) {
-      const history = loadHistory();
-      history.push({ role, text: html, time: Date.now() });
-      saveHistory(history);
-    }
-    return el;
+  function team(q) {
+    var u = me(), f = sheet('Message the team', u ? 'We’ll reply to ' + u.email + '.' : 'A real person will reply by email.'), go = el('button', 'gkh-btn', 'Send');
+    if (!u) f.append(field('Your name', 'text', 'name', 'name'), field('Email', 'email', 'email', 'email'));
+    f.append(field('Your message', 'area', 'text', '', q || '')); f.elements.text.maxLength = 4000;
+    var hp = el('input', 'hp'); hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');
+    f.append(hp, go);
+    f.onsubmit = async function (e) {
+      e.preventDefault(); go.disabled = true; go.textContent = 'Sending';
+      try {
+        var t = await token(), E = f.elements, r = await fetch('/api/chat', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}),
+          body: JSON.stringify({ action: 'message', text: E.text.value, name: E.name && E.name.value ? E.name.value : '', email: E.email ? E.email.value : '', _hp: hp.value, history: talk.slice(-6).map(function (x) { return { q: x.q, a: x.a, s: x.s }; }) }) }), j = await r.json().catch(function () { return {}; });
+        if (!r.ok) throw new Error(j.error || 'We couldn’t send that. Please email ' + EMAIL + '.');
+        f.remove(); var a = el('div', 'gkh-a'); write(a, 'Sent. We’ll reply to **' + (u ? u.email : E.email.value.trim()) + '**.'); log.append(a); down(true); track('chat_message'); box.focus();
+      } catch (x) { go.disabled = false; go.textContent = 'Send'; f.fail(x instanceof TypeError ? 'We couldn’t send that. Please check your connection.' : x.message); }
+    };
+    down(true); (f.elements.name && f.elements.name.focus ? f.elements.name : f.elements.text).focus({ preventScroll: true });
   }
 
-  function showTyping(cb) {
-    const el = document.createElement('div');
-    el.className = 'gk-typing';
-    el.innerHTML = '<span></span><span></span><span></span>';
-    body.appendChild(el);
-    body.scrollTop = body.scrollHeight;
-    setTimeout(() => { el.remove(); cb(); }, 550 + Math.random() * 400);
-  }
+  /* ── opening and closing ── */
+  function show() { check(); hello(); draw(); panel.classList.add('open'); document.documentElement.classList.add('gkh-on'); open.setAttribute('aria-expanded', 'true'); if (matchMedia('(hover:hover)').matches) box.focus({ preventScroll: true }); else shut.focus({ preventScroll: true }); track('chat_open'); }
+  function hide() { panel.classList.remove('open'); document.documentElement.classList.remove('gkh-on'); open.setAttribute('aria-expanded', 'false'); open.focus({ preventScroll: true }); }
+  open.onclick = show; shut.onclick = hide;
+  panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); hide(); } });
+  function grow() { box.style.height = '50px'; box.style.height = Math.min(130, box.scrollHeight + 4) + 'px'; }
+  box.addEventListener('input', grow);
+  box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+  form.onsubmit = function (e) { e.preventDefault(); var q = box.value; if (!q.trim() || busy) return; box.value = ''; grow(); ask(q); };
 
-  function offerEscalation(reason) {
-    addMessage('bot', reason, {
-      chips: [
-        { label: '📧 Email us directly', onClick: () => { window.location.href = 'mailto:' + SUPPORT_EMAIL; } },
-        { label: '📝 Leave a message for our team', escalate: true, onClick: showEscalationForm }
-      ]
-    });
-  }
+  /* A talk belongs to one person. Signing out or changing account wipes it. */
+  function check() { var id = (me() || {}).uid || ''; if (owner && owner !== id) { if (busy) busy.abort(); forget(); owner = id; if (panel.classList.contains('open')) { hello(); home(); } } }
+  function watch() { var A = fire(); if (A && A.onAuthStateChanged) A.onAuthStateChanged(function (u) { if (u === undefined) return; check(); if (panel.classList.contains('open')) { hello(); if (!talk.length && !busy && !log.querySelector('.gkh-form,.gkh-me')) home(); } }); }
+  if (fire()) watch(); else document.addEventListener('DOMContentLoaded', watch);
 
-  function showEscalationForm() {
-    inputRow.style.display = 'none';
-    formSlot.innerHTML = `
-      <div class="gk-chat-form">
-        <input type="text" id="gk-form-name" placeholder="Your name" />
-        <input type="email" id="gk-form-email" placeholder="Your email address" />
-        <textarea id="gk-form-message" rows="3" placeholder="What can we help with?"></textarea>
-        <div class="gk-form-actions">
-          <button class="gk-submit" id="gk-form-submit">Send Message</button>
-          <button class="gk-cancel" id="gk-form-cancel">Cancel</button>
-        </div>
-      </div>
-    `;
-    document.getElementById('gk-form-cancel').onclick = closeEscalationForm;
-    document.getElementById('gk-form-submit').onclick = submitEscalationForm;
-  }
-
-  function closeEscalationForm() {
-    formSlot.innerHTML = '';
-    inputRow.style.display = 'flex';
-  }
-
-  function submitEscalationForm() {
-    const name = document.getElementById('gk-form-name').value.trim();
-    const email = document.getElementById('gk-form-email').value.trim();
-    const message = document.getElementById('gk-form-message').value.trim();
-    if (!name || !email || !message) {
-      alert('Please fill in your name, email, and message so we can get back to you.');
-      return;
-    }
-    const transcript = loadHistory().map(m => ({ role: m.role, text: m.text }));
-    if (typeof GK !== 'undefined') {
-      GK.addTicket({ name, email, message, transcript });
-    }
-    closeEscalationForm();
-    addMessage('bot', `Thanks, ${name}! 🙏 Your message has been sent to our team — we'll reply to <strong>${email}</strong> within 24 hours.`);
-  }
-
-  function respondTo(text) {
-    addMessage('user', escapeHtml(text));
-    const t = text.toLowerCase();
-    if (ESCALATE_KEYWORDS.some(k => t.includes(k))) {
-      showTyping(function () { offerEscalation("Sure thing — here's the fastest way to reach our team:"); });
-      return;
-    }
-    const kb = bestKbMatch(text);
-    showTyping(function () {
-      searchSite(text).then(function (result) {
-        // A strong, specific content match (e.g. "Noah's Ark") should win
-        // over a generic KB answer like the one for the word "lesson".
-        if (result.posts.length && (kb.score === 0 || (result.topScore >= kb.score && result.topScore >= 2))) {
-          const list = result.posts.map(function (p) {
-            return '<li><a href="' + postUrl(p) + '">' + escapeHtml(p.title) + '</a></li>';
-          }).join('');
-          addMessage('bot', "Here's what I found in our library:<ul style=\"margin:0.4rem 0 0;padding-left:1.1rem;\">" + list + "</ul>");
-        } else if (kb.score > 0) {
-          addMessage('bot', kb.entry.answer);
-        } else {
-          offerEscalation("I couldn't quite find an answer to that in what I know. Want to reach a real person?");
-        }
-      }).catch(function () {
-        if (kb.score > 0) addMessage('bot', kb.entry.answer);
-        else offerEscalation("I couldn't quite find an answer to that in what I know. Want to reach a real person?");
-      });
-    });
-  }
-
-  function escapeHtml(s) {
-    const d = document.createElement('div');
-    d.textContent = s;
-    return d.innerHTML;
-  }
-
-  function sendFromInput() {
-    const text = input.value.trim();
-    if (!text) return;
-    input.value = '';
-    respondTo(text);
-  }
-
-  document.getElementById('gk-chat-send').onclick = sendFromInput;
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') sendFromInput(); });
-
-  let greeted = false;
-  function openPanel() {
-    panel.classList.add('open');
-    badge.style.display = 'none';
-    if (!greeted) {
-      greeted = true;
-      addMessage('bot', "Hi! 👋 I'm Ask Glory Kids. Ask me about free lessons, curriculum, membership pricing, your dashboard, or anything else — and if I can't help, I'll connect you straight to our team.", {
-        chips: [
-          { label: '💰 Membership pricing', onClick: () => respondTo('membership pricing') },
-          { label: '📖 Free lessons', onClick: () => respondTo('free lessons') },
-          { label: '🧭 My Dashboard', onClick: () => respondTo('how do I navigate my dashboard') },
-          { label: '🔎 Find a lesson', onClick: () => { input.value = ''; input.placeholder = 'e.g. Noah\'s Ark, prayer, forgiveness…'; input.focus(); } },
-          { label: '🙋 Talk to a live agent', escalate: true, onClick: () => offerEscalation("Of course! Here's the fastest way to reach our team:") }
-        ],
-        skipSave: true
-      });
-    }
-  }
-
-  document.getElementById('gk-chat-btn').onclick = openPanel;
-  document.getElementById('gk-chat-close').onclick = () => panel.classList.remove('open');
+  function settings() { var c = window.GK_CHAT || {}, off = c.on === false; open.hidden = off; open.style.display = off ? 'none' : ''; if (off) panel.classList.remove('open'); if (c.name) name.textContent = String(c.name).slice(0, 40); }
+  document.addEventListener('gk-chat-settings', settings); settings();
+  window.GKHelper = { open: show, close: hide, ask: function (q) { show(); ask(q); } };
 })();

@@ -50,19 +50,19 @@
     s.textContent = [
       '.gk-mem-ov{position:fixed;inset:0;background:rgba(10,12,16,.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:1.25rem;z-index:9999;opacity:0;visibility:hidden;transition:opacity .2s}',
       '.gk-mem-ov.open{opacity:1;visibility:visible}',
-      '.gk-mem-modal{background:#fff;color:#1f2430;border-radius:18px;max-width:420px;width:100%;padding:1.75rem;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:translateY(12px);transition:transform .2s}',
+      '.gk-mem-modal{background:#FFF9ED;color:#06245A;border-radius:20px;max-height:calc(100dvh - 32px);overflow:auto;max-width:460px;width:100%;padding:1.75rem;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:translateY(12px);transition:transform .2s}',
       '.gk-mem-ov.open .gk-mem-modal{transform:none}',
-      '.gk-mem-modal h3{font:800 1.25rem/1.3 Poppins,system-ui,sans-serif;margin:0 0 .4rem;color:#1f2430;-webkit-text-fill-color:#1f2430;background:none}',
-      '.gk-mem-modal p{font:400 .9rem/1.55 Poppins,system-ui,sans-serif;color:#5b6472;margin:0 0 1.1rem}',
-      '.gk-mem-modal p strong{color:#1f2430}',
-      '.gk-mem-modal label{display:block;font:700 .78rem Poppins,system-ui,sans-serif;margin:0 0 .35rem;color:#1f2430}',
-      '.gk-mem-modal input{width:100%;padding:.7rem .85rem;border:1px solid #d5d9e0;border-radius:10px;font:400 .95rem Poppins,system-ui,sans-serif;margin-bottom:.85rem;color:#1f2430;background:#fff}',
+      '.gk-mem-modal h3{font:800 1.6rem/1.15 Fraunces,Georgia,serif;margin:0 0 .4rem;color:#06245A;-webkit-text-fill-color:#06245A;background:none}',
+      '.gk-mem-modal p{font:500 1.03rem/1.55 Figtree,system-ui,sans-serif;color:#06245A;margin:0 0 1.1rem}',
+      '.gk-mem-modal p strong{color:#06245A}',
+      '.gk-mem-modal label{display:block;font:700 1rem Figtree,system-ui,sans-serif;margin:0 0 .35rem;color:#06245A}',
+      '.gk-mem-modal input{width:100%;padding:.7rem .85rem;border:2px solid rgba(6,36,90,.32);border-radius:12px;font:600 1.03rem Figtree,system-ui,sans-serif;margin-bottom:.85rem;color:#06245A;background:#fff}',
       '.gk-mem-modal input:focus{outline:none;border-color:#66249A;box-shadow:0 0 0 3px rgba(102,36,154,.12)}',
-      '.gk-mem-btn{width:100%;border:0;border-radius:10px;padding:.85rem 1rem;font:700 .95rem Poppins,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#FF4B32,#FF6B4A);cursor:pointer}',
+      '.gk-mem-btn{width:100%;border:0;border-radius:99px;min-height:52px;padding:.85rem 1rem;font:800 1.08rem Fraunces,Georgia,serif;color:#17191C;background:#FF4B32;cursor:pointer}',
       '.gk-mem-btn:disabled{opacity:.6;cursor:not-allowed}',
-      '.gk-mem-x{position:absolute;top:.6rem;right:.9rem;background:none;border:0;font-size:1.4rem;color:#9aa2af;cursor:pointer;line-height:1}',
-      '.gk-mem-note{font:600 .9rem/1.5 Poppins,system-ui,sans-serif;padding:1rem;border-radius:12px;background:#e7f6ec;color:#1b7a3d}',
-      '.gk-mem-err{color:#c0392b;font:600 .82rem Poppins,system-ui,sans-serif;margin:-.4rem 0 .7rem;display:none}'
+      '.gk-mem-x{position:absolute;top:.6rem;right:.9rem;background:none;border:0;font-size:1.4rem;color:#4a526b;cursor:pointer;line-height:1}',
+      '.gk-mem-note{font:600 1rem/1.5 Figtree,system-ui,sans-serif;padding:1rem;border-radius:12px;background:#e7f6ec;color:#1b7a3d}',
+      '.gk-mem-err{color:#c0392b;font:600 .97rem Figtree,system-ui,sans-serif;margin:-.4rem 0 .7rem;display:none}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -94,7 +94,7 @@
   function showWaitlist(plan) {
     open();
     if (lsGet(WAIT_FLAG)) {
-      body().innerHTML = '<div class="gk-mem-note">✅ You’re already on the waitlist — we’ll email you the moment Glory Kids Membership opens.</div>';
+      body().innerHTML = '<div class="gk-mem-note">You’re already on the waitlist — we’ll email you the moment Glory Kids Membership opens.</div>';
       return;
     }
     var planNote = plan && PLAN_LABEL[plan] ? ' (' + PLAN_LABEL[plan] + ' plan)' : '';
@@ -102,11 +102,11 @@
       '<h3>Join the waitlist</h3>' +
       '<p>Glory Kids Membership opens <strong>September 15, 2026</strong>' + planNote + '. Add your email and we’ll let you know the moment it’s live.</p>' +
       '<div class="gk-mem-err" id="gk-mem-err"></div>' +
-      '<label for="gk-mem-name">Your name <span style="font-weight:400;color:#9aa2af">(optional)</span></label>' +
+      '<label for="gk-mem-name">Your name <span style="font-weight:400;color:#4a526b">(optional)</span></label>' +
       '<input id="gk-mem-name" type="text" autocomplete="name" placeholder="First name">' +
       '<label for="gk-mem-email">Email</label>' +
       '<input id="gk-mem-email" type="email" required autocomplete="email" placeholder="you@example.com">' +
-      '<button class="gk-mem-btn" id="gk-mem-go">Notify me at launch →</button>';
+      '<button class="gk-mem-btn" id="gk-mem-go">Notify me at launch</button>';
 
     var go = body().querySelector('#gk-mem-go');
     go.addEventListener('click', function () {
@@ -130,8 +130,8 @@
             lsSet(WAIT_FLAG, '1');
             body().innerHTML = '<div class="gk-mem-note">' +
               (res.already
-                ? '✅ You’re already on the waitlist — hang tight, we’ll be in touch soon.'
-                : '✅ You’re on the list! We’ll email <strong>' + email.replace(/[<>&]/g, '') + '</strong> the moment Glory Kids Membership opens.') +
+                ? 'You’re already on the waitlist — hang tight, we’ll be in touch soon.'
+                : 'You’re on the list! We’ll email <strong>' + email.replace(/[<>&]/g, '') + '</strong> the moment Glory Kids Membership opens.') +
               '</div>';
           } else { throw new Error((res && res.error) || 'Something went wrong'); }
         })
@@ -186,7 +186,7 @@
       var idToken = results[0], res = results[1], paypal = results[2];
       if (!res.ok) {
         body().innerHTML = '<h3>Hold on</h3><p>' + ((res.d && res.d.error) || 'We couldn’t start checkout just now.') + '</p>' +
-          (res.d && res.d.already ? '<a class="gk-mem-btn" style="display:block;text-align:center;text-decoration:none" href="dashboard.html">Go to my dashboard →</a>' : '');
+          (res.d && res.d.already ? '<a class="gk-mem-btn" style="display:block;text-align:center;text-decoration:none" href="dashboard.html">Go to my dashboard</a>' : '');
         return;
       }
       var subId = res.d.subId, ppPlanId = res.d.ppPlanId, quantity = res.d.quantity || 1;
@@ -248,7 +248,7 @@
       '<div class="gk-mem-err" id="gk-mem-err"></div>' +
       '<label for="gk-locations">Number of church locations</label>' +
       '<input id="gk-locations" type="number" min="1" step="1" value="1">' +
-      '<button class="gk-mem-btn" id="gk-loc-go">Continue to payment →</button>';
+      '<button class="gk-mem-btn" id="gk-loc-go">Continue to payment</button>';
     body().querySelector('#gk-loc-go').addEventListener('click', function () {
       var n = parseInt(body().querySelector('#gk-locations').value, 10);
       var err = body().querySelector('#gk-mem-err');
@@ -282,7 +282,7 @@
           '<div class="gk-mem-err" id="gk-mem-err"></div>' +
           '<label for="gk-org">Church / ministry name</label>' +
           '<input id="gk-org" type="text" placeholder="Grace Community Church">' +
-          '<button class="gk-mem-btn" id="gk-org-go">Continue →</button>';
+          '<button class="gk-mem-btn" id="gk-org-go">Continue</button>';
         body().querySelector('#gk-org-go').addEventListener('click', function () {
           var v = (body().querySelector('#gk-org').value || '').trim();
           var err = body().querySelector('#gk-mem-err');
@@ -319,7 +319,7 @@
 
     // Arriving back from signup with ?checkout=1&plan=… → resume automatically.
     if (LIVE) {
-      var m = /[?&]plan=([a-z-]+)/.exec(location.search);
+      var m = /[?&]plan=([a-z_-]+)/.exec(location.search);
       if (m && PLAN_LABEL[m[1]] && forceCheckout) {
         var tries = 0;
         var t = setInterval(function () {

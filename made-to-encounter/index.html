@@ -23,7 +23,7 @@
   <meta name="twitter:image" content="https://www.glorykidsministry.com/made-to-encounter/art/og/og-dreamer.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,100;1,9..144,400..700,100&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DaRvzig.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/fraunces/v40/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92usiIk_WBq8U_9v0c2Wa0KxC9TeP2Xz5c.woff2" crossorigin><link rel="stylesheet" href="/gk-fonts.css">
   <link rel="stylesheet" href="/made-to-encounter/assets/mte.css" />
   <!-- gk:managed:start -->
   <link rel="icon" href="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/site-assets%2F1788629595584_Glory_Kids_Ministry_Favicon.png?alt=media&amp;token=83c6e1b8-c7af-4308-a5aa-d025d679360e">
@@ -54,48 +54,55 @@
     <div class="wrap">
       <div>
         <h1 id="hero-title"><span class="hero__pre">Glory Kids presents</span>Made to <span class="hl">Encounter</span></h1>
-        <h2 class="hero__tag">Jesus loves to meet with your kids.</h2>
-        <p class="hero__sub">Jesus welcomed children, took them in His arms and blessed them. I love that picture because it shows us what He’s like with our kids today. Jesus sees them. He knows them by name. And even while they’re little, they can know Jesus, hear His voice and respond to His love.</p>
+        <h2 class="hero__tag">Your kids were created to encounter Jesus.</h2>
+        <p class="hero__sub">And Jesus loves encountering them. When parents brought their children to Him, He took them in His arms and blessed them. I created Made to Encounter so you and your child can enjoy being with Him too.</p>
+        <p class="define"><span class="define__word"><dfn>encounter</dfn> <i>noun</i></span><span class="define__is">A moment when Jesus makes Himself known to us.</span></p>
         <a class="btn" href="/made-to-encounter/quiz/">Find a guide for your child</a>
-        <ul class="chips" aria-label="The six guides">
-          <li style="--c:var(--explorer)">The Explorer</li>
-          <li style="--c:var(--feeler)">The Heart-Keeper</li>
-          <li style="--c:var(--listener)">The Listener</li>
-          <li style="--c:var(--knower)">The Word-Lover</li>
-          <li style="--c:var(--dreamer)">The Dreamer</li>
-          <li style="--c:var(--wonderer)">The Wonderer</li>
+        <ul class="chips chips--pick" id="hero-pick" aria-label="See the six guides">
+          <li style="--c:var(--explorer)"><button type="button" data-way="explorer" aria-pressed="false">The Explorer</button></li>
+          <li style="--c:var(--feeler)"><button type="button" data-way="feeler" aria-pressed="false">The Heart-Keeper</button></li>
+          <li style="--c:var(--listener)"><button type="button" data-way="listener" aria-pressed="false">The Listener</button></li>
+          <li style="--c:var(--knower)"><button type="button" data-way="knower" aria-pressed="false">The Word-Lover</button></li>
+          <li style="--c:var(--dreamer)"><button type="button" data-way="dreamer" aria-pressed="true">The Dreamer</button></li>
+          <li style="--c:var(--wonderer)"><button type="button" data-way="wonderer" aria-pressed="false">The Wonderer</button></li>
         </ul>
       </div>
       <div class="hero__art">
         <figure class="hero__print print" style="--r:1.6deg"><img class="print__img" src="/made-to-encounter/art/way-dreamer.webp" srcset="/made-to-encounter/art/way-dreamer-640.webp 640w, /made-to-encounter/art/way-dreamer.webp 1254w" sizes="(min-width: 900px) min(36vw, 560px), min(86vw, 560px)" width="1254" height="1254" alt="A child asleep in bed while other children climb a long ladder into a starry sky." fetchpriority="high" decoding="async" /></figure>
         <span class="tape" aria-hidden="true"></span>
+        <p class="hero__note" id="hero-note"><strong>The Dreamer</strong><span>Pictures, dreams and imagination</span></p>
       </div>
     </div>
   </section>
 
-  <!-- 1b · ALL OF IT / ENCOUNTER / HOLY SPIRIT  (copy v3; plain statements, same component as the safety note) -->
-  <section class="safe safe--intro band band--paper" aria-labelledby="all-title">
+  <!-- 1b · WHAT IT MEANS  (copy v3, shortened under one heading) -->
+  <section class="mean band band--paper" data-edge="swoop" aria-labelledby="mean-title">
     <div class="wrap">
-      <h2 id="all-title">All of it, with Jesus</h2>
-      <div class="safe__body"><p>Your child’s questions, feelings, imagination and wonder all came from Jesus. Everything comes from Him and through Him and is for Him. (Romans 11:36; Colossians 1:16) So there’s nothing your child has to leave at the door. They can bring all of it to Jesus, who loves to be with them in it.</p></div>
-    </div>
-  </section>
-  <section class="safe safe--intro band band--paper" aria-labelledby="enc-title">
-    <div class="wrap">
-      <h2 id="enc-title">What do we mean by encounter?</h2>
-      <div class="safe__body">
-        <p>An encounter is a moment when Jesus makes Himself known to us. Jesus is the One who shows up. Your child doesn’t have to pray perfectly or know the right answers.</p>
-        <p>Your child might sense that Jesus is close as they walk into school feeling nervous. They might be playing outside and suddenly want to thank Jesus for what they see. They can talk to Jesus right where they are. He loved them first. (1 John 4:19)</p>
-      </div>
-    </div>
-  </section>
-  <section class="safe safe--intro safe--last band band--paper" aria-labelledby="spirit-title">
-    <div class="wrap">
-      <h2 id="spirit-title">The Holy Spirit is our Helper</h2>
-      <div class="safe__body">
-        <p>Jesus promised the Holy Spirit would be with us, teach us and remind us of what Jesus said. The Holy Spirit lives in us as we trust in Jesus. The Holy Spirit helps us know Jesus and bears witness with our spirit that we are God’s children. Your child doesn’t have to try hard. Jesus makes Himself known to them, and the Holy Spirit helps them know Jesus.</p>
-        <p>This is what we mean by sonship: God is our Father, and in Jesus we’re welcomed as His sons and daughters. Your child can talk to God their Father on the playground, in their room or in the middle of a hard day. “Father, I belong to You. Holy Spirit, show me who Jesus is today.” (John 14:16–17, 26; John 15:26; Romans 8:14–17)</p>
-      </div>
+      <h2 id="mean-title">What does it mean to <span class="uline">encounter</span> Jesus?</h2>
+      <ul class="mean__cards">
+        <li class="mean__card" style="--c:var(--explorer);--r:-1.4deg">
+          <div class="mean__pic"><img src="/made-to-encounter/art/mean-door.webp" data-line="/made-to-encounter/art/mean-door-line.webp" alt="" width="760" height="760" loading="lazy" decoding="async"></div>
+          <h3>Jesus comes to them</h3>
+          <p>He’s the One who shows up. Your child might be walking into school feeling nervous and sense that Jesus is close. They don’t have to pray perfectly or know the right answers. He loved them first.</p>
+          <span class="mean__ref">1 John 4:19</span>
+        </li>
+        <li class="mean__card" style="--c:var(--feeler);--r:1deg">
+          <div class="mean__pic"><img src="/made-to-encounter/art/mean-heart.webp" data-line="/made-to-encounter/art/mean-heart-line.webp" alt="" width="760" height="760" loading="lazy" decoding="async"></div>
+          <h3>They bring all of it</h3>
+          <p>Your child’s questions, feelings, imagination and wonder all came from Jesus. There’s nothing they have to leave at the door. They can bring all of it to Him, and He loves to be with them in it.</p>
+          <span class="mean__ref">Romans 11:36; Colossians 1:16</span>
+        </li>
+        <li class="mean__card" style="--c:var(--listener);--r:-.7deg">
+          <div class="mean__pic"><img src="/made-to-encounter/art/mean-ribbon.webp" data-line="/made-to-encounter/art/mean-ribbon-line.webp" alt="" width="760" height="760" loading="lazy" decoding="async"></div>
+          <h3>The Holy Spirit helps them</h3>
+          <p>Jesus promised the Holy Spirit would be with us, teach us and remind us of what He said. The Holy Spirit helps us know Jesus, and know that God is our Father and we’re His sons and daughters.</p>
+          <span class="mean__ref">John 14:16–17, 26; Romans 8:14–17</span>
+        </li>
+      </ul>
+      <figure class="mean__prayer">
+        <figcaption class="kicker">A prayer for the playground, their room or a hard day</figcaption>
+        <blockquote><span>“Father, I belong to You.</span><br><span>Holy Spirit, show me who Jesus is today.”</span></blockquote>
+      </figure>
     </div>
   </section>
 
@@ -175,19 +182,15 @@
   <section class="how band band--gold" data-edge="scallop" aria-labelledby="how-title">
     <div class="wrap">
       <h2 id="how-title">Find a place to begin together</h2>
-      <div class="how__grid">
-        <div class="how__num" aria-hidden="true"><span class="how__num-inner"><span class="scrap scrap--gold" id="how-num">1</span></span></div>
-        <ol class="how__steps">
-          <li class="how__step" style="--c:var(--dreamer)" data-step="1" data-active="true">
-            <div><h3>Think about your child.</h3><p>Choose their age and answer a few questions about moments you’ve shared or things you’d enjoy together. There are no right answers.</p></div>
-          </li>
-          <li class="how__step" style="--c:var(--wonderer)" data-step="2">
-            <div><h3>Choose a guide.</h3><p>We’ll suggest a place to begin. You can also browse all six and choose whichever one you’d like.</p></div>
-          </li>
-          <li class="how__step" style="--c:var(--listener)" data-step="3">
-            <div><h3>Enjoy time with Jesus together.</h3><p>Your free eight-page guide includes a Bible story, three simple activities and a reflection or family challenge. Read one story together, then give your child a short prayer they can use anytime.</p></div>
-          </li>
+      <div class="walk" id="walk">
+        <svg class="walk__trail" aria-hidden="true" focusable="false"></svg>
+        <ol class="walk__steps">
+          <li class="walk__step"><span class="walk__no" aria-hidden="true">1</span><div><h3>Think about your child.</h3><p>Choose their age and answer a few questions about moments you’ve shared or things you’d enjoy together. There are no right answers.</p></div></li>
+          <li class="walk__step"><span class="walk__no" aria-hidden="true">2</span><div><h3>Choose a guide.</h3><p>We’ll suggest a place to begin. You can also browse all six and choose whichever one you’d like.</p></div></li>
+          <li class="walk__step"><span class="walk__no" aria-hidden="true">3</span><div><h3>Enjoy time with Jesus together.</h3><p>Read one Bible story from your free guide and pick an activity. Then give your child a short prayer they can use anytime.</p></div></li>
         </ol>
+        <img class="walk__door" src="/made-to-encounter/art/walk-door.webp" alt="" width="343" height="344" loading="lazy" decoding="async">
+        <img class="walk__child" src="/made-to-encounter/art/walk-child.webp" alt="" width="229" height="366" loading="lazy" decoding="async">
       </div>
       <a class="btn btn--ink how__cta" href="/made-to-encounter/quiz/">Find a guide for your child</a>
     </div>
@@ -197,55 +200,61 @@
   <section class="guide band band--purple on-ink" data-edge="ripple" aria-labelledby="guide-title">
     <div class="wrap">
       <div class="guide__head">
-        <h2 id="guide-title">What the free <span class="scrap scrap--gold">8-page guide</span> includes</h2>
-        <p class="guide__lede">Each free guide focuses on one of the six ways and gives you a Bible story, simple activities and ideas for walking beside your child as they get to know Jesus. Eight pages, ready to use this week.</p>
+        <h2 id="guide-title">What the free <span class="scrap scrap--gold">6-page guide</span> includes</h2>
+        <p class="guide__lede">Each free guide focuses on one of the six ways and gives you a Bible story, simple activities and ideas for walking beside your child as they get to know Jesus. Six pages, ready to use this week.</p>
       </div>
-      <div class="book-stage">
-        <div class="book" id="book" data-state="start" aria-hidden="true">
-          <div class="leaf" data-leaf="0">
-            <div class="leaf__face leaf__face--cover"><span class="leaf__no">Cover</span><span class="leaf__title">Made to Encounter</span><div class="ph">Art needed · guide cover<br>(way name + optional nickname)</div></div>
-            <div class="leaf__face leaf__face--back"><span class="leaf__no">Page 2</span><span class="leaf__title">Welcome and encouragement</span><div class="ph">Page preview needed</div></div>
+      <div class="pop" id="pop" data-mode="pop">
+        <div class="pop__stage">
+          <div class="pop__book" id="book" aria-hidden="true">
+            <span class="pop__board pop__board--l"></span><span class="pop__board pop__board--r"></span>
+              <div class="leaf" data-flipped="true"><div class="leaf__face"><img src="/made-to-encounter/art/guides/explorer-1.webp" data-n="1" alt="" width="620" height="878" loading="lazy" decoding="async"></div><div class="leaf__face leaf__face--back"><img src="/made-to-encounter/art/guides/explorer-2.webp" data-n="2" alt="" width="620" height="878" loading="lazy" decoding="async"></div></div>
+              <div class="leaf" data-flipped="false"><div class="leaf__face"><img src="/made-to-encounter/art/guides/explorer-3.webp" data-n="3" alt="" width="620" height="878" loading="lazy" decoding="async"></div><div class="leaf__face leaf__face--back"><img src="/made-to-encounter/art/guides/explorer-4.webp" data-n="4" alt="" width="620" height="878" loading="lazy" decoding="async"></div></div>
+              <div class="leaf" data-flipped="false"><div class="leaf__face"><img src="/made-to-encounter/art/guides/explorer-5.webp" data-n="5" alt="" width="620" height="878" loading="lazy" decoding="async"></div><div class="leaf__face leaf__face--back"><img src="/made-to-encounter/art/guides/explorer-6.webp" data-n="6" alt="" width="620" height="878" loading="lazy" decoding="async"></div></div>
           </div>
-          <div class="leaf" data-leaf="1">
-            <div class="leaf__face"><span class="leaf__no">Page 3</span><span class="leaf__title">What this way includes</span><div class="ph">Page preview needed</div></div>
-            <div class="leaf__face leaf__face--back"><span class="leaf__no">Page 4</span><span class="leaf__title">A Bible story and conversation</span><div class="ph">Page preview needed</div></div>
-          </div>
-          <div class="leaf" data-leaf="2">
-            <div class="leaf__face"><span class="leaf__no">Page 5</span><span class="leaf__title">Five ways to walk beside your child</span><div class="ph">Page preview needed</div></div>
-            <div class="leaf__face leaf__face--back"><span class="leaf__no">Page 6</span><span class="leaf__title">Three practical activities</span><div class="ph">Page preview needed</div></div>
-          </div>
-          <div class="leaf" data-leaf="3">
-            <div class="leaf__face"><span class="leaf__no">Page 7</span><span class="leaf__title">Reflection or seven-day challenge</span><div class="ph">Page preview needed</div></div>
-            <div class="leaf__face leaf__face--back"><span class="leaf__no">Page 8</span><span class="leaf__title">Next steps</span><div class="ph">Page preview needed</div></div>
-          </div>
+          <img class="pop__cut" src="/made-to-encounter/art/cut-explorer.webp" alt="" width="562" height="620" loading="lazy" decoding="async">
         </div>
         <div class="book-ctrl">
-          <button type="button" id="book-prev" aria-label="Previous pages">←</button>
-          <output id="book-out" aria-live="polite">Cover</output>
-          <button type="button" id="book-next" aria-label="Next pages">→</button>
+          <button type="button" id="book-prev" aria-label="Previous page">←</button>
+          <output id="book-out" aria-live="polite">The Explorer guide</output>
+          <button type="button" id="book-next" aria-label="Next page">→</button>
         </div>
+        <button type="button" class="pop__back" id="book-back">Back to the pop-up</button>
       </div>
+      <div class="guide__side">
+      <p class="kicker" id="pop-pick">Pick a guide and look inside</p>
+      <ul class="pop__tabs" id="pop-tabs" aria-labelledby="pop-pick"><li><button type="button" data-guide="explorer" style="--c:var(--explorer)" aria-pressed="true">Explorer</button></li><li><button type="button" data-guide="feeler" style="--c:var(--feeler)" aria-pressed="false">Heart-Keeper</button></li><li><button type="button" data-guide="listener" style="--c:var(--listener)" aria-pressed="false">Listener</button></li><li><button type="button" data-guide="knower" style="--c:var(--knower)" aria-pressed="false">Word-Lover</button></li><li><button type="button" data-guide="dreamer" style="--c:var(--dreamer)" aria-pressed="false">Dreamer</button></li><li><button type="button" data-guide="wonderer" style="--c:var(--wonderer)" aria-pressed="false">Wonderer</button></li></ul>
       <ol class="toc" aria-label="Guide contents">
         <li><button type="button" data-page="1">Cover</button></li>
-        <li><button type="button" data-page="2">Welcome and encouragement</button></li>
-        <li><button type="button" data-page="3">What this way includes</button></li>
-        <li><button type="button" data-page="4">A Bible story and conversation</button></li>
-        <li><button type="button" data-page="5">Five ways to walk beside your child</button></li>
-        <li><button type="button" data-page="6">Three practical activities</button></li>
-        <li><button type="button" data-page="7">Reflection or seven-day challenge</button></li>
-        <li><button type="button" data-page="8">Next steps</button></li>
+        <li><button type="button" data-page="2">A welcome from Jandré</button></li>
+        <li><button type="button" data-page="3">A Bible story to talk about</button></li>
+        <li><button type="button" data-page="4">Five ways to walk beside your child</button></li>
+        <li><button type="button" data-page="5">Three simple activities</button></li>
+        <li><button type="button" data-page="6">A prayer and a page to draw on</button></li>
       </ol>
+      </div>
     </div>
   </section>
 
   <!-- 5 · AT HOME, AT CHURCH AND IN THE CLASSROOM  (copy v3) -->
   <section class="who band band--paper" data-edge="swoop" aria-labelledby="who-title">
     <div class="wrap">
-      <h2 class="kicker who__label" id="who-title">At home, at church and in the classroom</h2>
-      <ul class="who__list">
-        <li class="who__item"><h3><span class="uline" style="--u:var(--feeler)">Parents</span> <span class="italic">and</span> homeschoolers</h3><p>Enjoy a Bible story, a prayer or a conversation over breakfast or at bedtime. A few minutes is plenty. Then give your child a prayer they can take with them into their day.</p></li>
-        <li class="who__item"><h3><span class="uline" style="--u:var(--listener)">Church</span> leaders</h3><p>Help your team make room for kids to respond to Jesus during worship, Scripture and small-group prayer.</p></li>
-        <li class="who__item"><h3><span class="italic">Christian</span> <span class="uline" style="--u:var(--wonderer)">schools</span></h3><p>Use the group activities during a class devotion. Invite students to share if they want to, and use the guide without collecting individual results.</p></li>
+      <h2 class="who__title" id="who-title">At home, at church <span class="italic">and</span> in the classroom</h2>
+      <ul class="who__cards">
+        <li class="who__card" style="--c:var(--feeler)">
+          <figure class="who__photo"><img src="/made-to-encounter/art/who-home.webp" alt="A parent and young child smiling over a book together" width="900" height="506" style="object-position:52% 30%" loading="lazy" decoding="async"><figcaption>At home</figcaption></figure>
+          <h3>Parents <span class="italic">and</span> homeschoolers</h3>
+          <p>Enjoy a Bible story, a prayer or a conversation over breakfast or at bedtime. A few minutes is plenty. Then give your child a prayer they can take with them into their day.</p>
+        </li>
+        <li class="who__card" style="--c:var(--listener)">
+          <figure class="who__photo"><img src="/made-to-encounter/art/who-church.webp" alt="Church leaders around a table with open Bibles" width="900" height="600" style="object-position:5% 10%" loading="lazy" decoding="async"><figcaption>At church</figcaption></figure>
+          <h3>Church leaders</h3>
+          <p>Help your team make room for kids to respond to Jesus during worship, Scripture and small-group prayer.</p>
+        </li>
+        <li class="who__card" style="--c:var(--wonderer)">
+          <figure class="who__photo"><img src="/made-to-encounter/art/who-school.webp" alt="Children in a classroom" width="900" height="502" style="object-position:50% 60%" loading="lazy" decoding="async"><figcaption>In the classroom</figcaption></figure>
+          <h3><span class="italic">Christian</span> schools</h3>
+          <p>Use the group activities during a class devotion. Invite students to share if they want to, and use the guide without collecting individual results.</p>
+        </li>
       </ul>
     </div>
   </section>
@@ -254,7 +263,7 @@
   <section class="founder band band--coral" data-edge="wave" aria-labelledby="founder-title">
     <div class="wrap">
       <article class="letter">
-        <div class="letter__photo pin"><div class="ph" role="img" aria-label="Portrait of Jandré van der Walt, founder of Glory Kids Ministries">Founder photo</div></div>
+        <div class="letter__photo pin"><img src="/made-to-encounter/art/jandre.webp" alt="Jandré van der Walt, founder of Glory Kids Ministries" width="480" height="480" loading="lazy" decoding="async"></div>
         <h2 id="founder-title">Why I made this for you</h2>
         <p>I’ve spent more than twelve years in children’s ministry, and I want kids to know they can talk to Jesus wherever they are. I want the child who’s nervous on their first day at school to know Jesus is already with them and the Holy Spirit is their Helper. I want the child who feels left out to remember, even before they’ve found the words to tell someone, “I belong to my Father. I’m loved.”</p>
         <p class="letter__p">That’s why I made this for you. You can show your child how to pray, and then give them words they can use when you’re somewhere else. Here’s a prayer you can pray with them tonight. “Father, thank You that I’m Your child. Holy Spirit, help me know Jesus and remember what He says.”</p>
@@ -314,6 +323,7 @@
       <h2 id="final-title">Every child is invited to meet Jesus.</h2>
       <a class="btn" href="/made-to-encounter/quiz/">Find a guide for your child</a>
     </div>
+    <div class="final__kids" aria-hidden="true"><img src="/made-to-encounter/art/cut-explorer.webp" alt="" width="562" height="620" loading="lazy" decoding="async"><img src="/made-to-encounter/art/cut-feeler.webp" alt="" width="439" height="620" loading="lazy" decoding="async"><img src="/made-to-encounter/art/cut-listener.webp" alt="" width="452" height="620" loading="lazy" decoding="async"><img src="/made-to-encounter/art/cut-knower.webp" alt="" width="430" height="620" loading="lazy" decoding="async"><img src="/made-to-encounter/art/cut-dreamer.webp" alt="" width="508" height="620" loading="lazy" decoding="async"><img src="/made-to-encounter/art/cut-wonderer.webp" alt="" width="591" height="620" loading="lazy" decoding="async"></div>
   </section>
 </main>
 

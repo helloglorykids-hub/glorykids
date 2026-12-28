@@ -5,477 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shop | Glory Kids Ministries</title>
   <meta name="description" content="Shop Bible lesson packs, curriculum bundles, activity sheets, and more. Instant PDF downloads for children's ministry." />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="auth.css" />
-  <link rel="stylesheet" href="homepage.css" />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <style>
-    /* ── SHOP-SPECIFIC STYLES ─────────────────────────── */
-    body { background: var(--gray-50); }
-
-    /* HERO — uses the shared .page-hero component; only local tweaks here */
-    .shop-hero__badge {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      background: rgba(255,176,0,0.2); border: 1px solid rgba(255,176,0,0.4);
-      color: var(--gold); font-family: var(--font-heading);
-      font-size: 0.8rem; font-weight: 700; padding: 0.4rem 1rem;
-      border-radius: var(--radius-full); margin-bottom: 1.25rem;
-    }
-    .shop-hero h1 span { color: var(--gold); }
-    .shop-hero p { margin-bottom: 2rem; }
-    .shop-hero__trust {
-      display: flex; align-items: center; justify-content: center; gap: 2rem;
-      flex-wrap: wrap; margin-top: 1.5rem;
-    }
-    .shop-hero__trust-item {
-      display: flex; align-items: center; gap: 0.5rem;
-      color: rgba(255,255,255,0.7); font-size: 0.85rem; font-weight: 500;
-    }
-    .shop-hero__trust-item span { font-size: 1.1rem; }
-
-    /* FILTER BAR */
-    .shop-filter-bar {
-      background: var(--glory-cream, #FFF9ED); border-bottom: 1px solid rgba(0,0,0,0.08);
-      padding: 3.5rem 0 1.25rem; position: sticky; top: 100px; z-index: 50;
-      transition: top 0.25s ease;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    /* The site nav hides itself on scroll-down (see app.js) — once it's
-       gone, stick this bar flush to the top instead of leaving the gap
-       where the nav used to be. */
-    body.nav-hidden .shop-filter-bar { top: 0; }
-    .shop-filter-bar .container {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 1rem; flex-wrap: wrap;
-      position: relative; z-index: 2;
-    }
-    .shop-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .shop-filter-btn {
-      padding: 0.5rem 1.1rem;
-      border: 1.5px solid rgba(0,0,0,0.14);
-      background: transparent;
-      border-radius: var(--radius-full);
-      font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600;
-      color: #5b5c60; cursor: pointer; transition: var(--transition);
-    }
-    .shop-filter-btn:hover { border-color: var(--primary); color: var(--primary); }
-    .shop-filter-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
-    .shop-search {
-      position: relative; flex-shrink: 0;
-    }
-    .shop-search input {
-      padding: 0.55rem 1rem 0.55rem 2.5rem;
-      border: 1.5px solid rgba(0,0,0,0.14); border-radius: var(--radius-full);
-      font-family: var(--font-body); font-size: 0.875rem; outline: none;
-      width: 220px; transition: var(--transition); background: rgba(0,0,0,0.03); color: var(--glory-charcoal, #17191C);
-    }
-    .shop-search input:focus { border-color: var(--primary); background: white; width: 280px; box-shadow: 0 0 0 3px rgba(123,94,167,0.1); }
-    .shop-search__icon { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); font-size: 0.9rem; pointer-events: none; }
-
-    /* FEATURED PRODUCT */
-    .featured-product {
-      background: linear-gradient(135deg, var(--primary-light), var(--gold-light));
-      border: 1px solid var(--primary-lighter);
-      border-radius: var(--radius-xl);
-      padding: 1.75rem;
-      display: grid; grid-template-columns: 300px 1fr;
-      gap: 2rem; align-items: center;
-      margin-bottom: 2.5rem; position: relative; overflow: hidden;
-    }
-    @media(max-width:768px) { .featured-product { grid-template-columns: 1fr; padding: 1.25rem; } }
-    .featured-product__cover {
-      /* A4 portrait (210×297mm) — matches the actual curriculum-pack cover
-         art, so it fills the frame instead of letterboxing inside a
-         landscape box sized for a different shape. */
-      aspect-ratio: 210 / 297; border-radius: 14px; overflow: hidden;
-      box-shadow: 0 14px 40px rgba(11,46,103,.22);
-      background: linear-gradient(135deg, var(--primary-light), var(--gold-light));
-    }
-    .featured-product__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .featured-product__info h2 { font-size: 1.4rem; }
-    .featured-product__includes li { font-size: .82rem; }
-    .featured-product::before {
-      content: '⭐ BEST SELLER';
-      position: absolute; top: 1.25rem; right: -2rem;
-      background: var(--gold); color: white;
-      font-family: var(--font-heading); font-size: 0.7rem; font-weight: 800;
-      padding: 0.35rem 3rem; transform: rotate(35deg);
-      letter-spacing: 0.1em;
-    }
-    .featured-product__mock {
-      background: linear-gradient(145deg, var(--primary), var(--primary-dark));
-      border-radius: var(--radius-xl);
-      padding: 2.5rem 2rem;
-      text-align: center;
-      box-shadow: 0 20px 60px rgba(123,94,167,0.35);
-      position: relative;
-    }
-    .featured-product__mock-icon { font-size: 4rem; display: block; margin-bottom: 1rem; }
-    .featured-product__mock-title { color: white; font-size: 1.1rem; font-weight: 800; margin-bottom: 0.25rem; }
-    .featured-product__mock-sub { color: rgba(255,255,255,0.7); font-size: 0.8rem; }
-    .featured-product__mock-badge {
-      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-      background: var(--gold); color: white;
-      font-family: var(--font-heading); font-size: 0.7rem; font-weight: 800;
-      padding: 0.3rem 1rem; border-radius: var(--radius-full);
-      white-space: nowrap;
-    }
-    .featured-product__pages-chip {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      background: rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.12);
-      color: #4b5563; font-size: 0.72rem; font-weight: 600;
-      padding: 0.3rem 0.7rem; border-radius: var(--radius-full); margin-top: 0.85rem;
-    }
-    .featured-product__info h2 { font-size: 1.75rem; color: #17191C; margin-bottom: 0.75rem; line-height: 1.2; }
-    .featured-product__info p  { color: #4b5563; line-height: 1.7; margin-bottom: 1.25rem; }
-    .featured-product__includes { list-style: none; padding: 0; margin: 0 0 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    .featured-product__includes li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.875rem; color: #374151; }
-    .featured-product__includes li::before { content: '✓'; color: var(--primary); font-weight: 800; flex-shrink: 0; }
-    .featured-product__price-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .featured-product__price { font-family: var(--font-heading); font-size: 2rem; font-weight: 900; color: var(--primary); }
-    .featured-product__price-orig { font-size: 1rem; color: var(--gray-400); text-decoration: line-through; }
-    .featured-product__save-chip {
-      background: #DCFCE7; color: #15803D;
-      font-family: var(--font-heading); font-size: 0.75rem; font-weight: 700;
-      padding: 0.3rem 0.7rem; border-radius: var(--radius-full);
-    }
-
-    /* SECTION TITLE */
-    .shop-section-head {
-      display: flex; align-items: flex-end; justify-content: space-between;
-      margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;
-    }
-    .shop-section-head h2 { font-size: 1.5rem; color: var(--white); margin: 0; }
-    .shop-section-head p  { color: var(--gray-500); font-size: 0.875rem; margin: 0.25rem 0 0; }
-    .shop-section-head a  { font-size: 0.82rem; color: var(--primary); font-weight: 600; white-space: nowrap; }
-
-    /* PRODUCT GRID */
-    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-bottom: 2.5rem; }
-    @media(max-width:900px)  { .product-grid { grid-template-columns: repeat(2,1fr); } }
-    @media(max-width:520px)  { .product-grid { grid-template-columns: 1fr; } }
-
-    /* ── COMPACT PRODUCT CARD (gk-pc) ───────────────────────── */
-    .gk-pc {
-      background: var(--color-card); border: 1px solid var(--gray-200);
-      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
-      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-    }
-    .gk-pc:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,.14); border-color: var(--primary-lighter); }
-    .gk-pc__cover { aspect-ratio: 3 / 4; position: relative; overflow: hidden; background: var(--gray-100); }
-    .gk-pc__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .gk-pc__ph {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: .4rem; text-align: center; padding: 1rem;
-      background: linear-gradient(140deg, var(--g1, #66249A), var(--g2, #00BFC4));
-    }
-    .gk-pc__ph::after {
-      content: '✝'; position: absolute; right: -0.5rem; bottom: -1.5rem;
-      font-size: 7rem; color: rgba(255,255,255,.12); line-height: 1;
-    }
-    .gk-pc__ph-name {
-      position: relative; font-family: var(--font-heading); font-weight: 800;
-      color: #fff; font-size: .95rem; line-height: 1.25; text-shadow: 0 2px 10px rgba(0,0,0,.25);
-      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .gk-pc__ph-kind {
-      position: relative; font-size: .62rem; font-weight: 800; letter-spacing: .12em;
-      text-transform: uppercase; color: rgba(255,255,255,.8);
-    }
-    .gk-pc__tag {
-      position: absolute; top: .6rem; left: .6rem; z-index: 2;
-      background: var(--gold); color: #3d2c00; font-family: var(--font-heading);
-      font-size: .62rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
-      padding: .22rem .55rem; border-radius: 999px;
-    }
-    .gk-pc__note {
-      position: absolute; bottom: .55rem; right: .55rem; z-index: 2;
-      background: rgba(0,0,0,.55); backdrop-filter: blur(3px); color: #fff;
-      font-size: .62rem; font-weight: 700; padding: .18rem .5rem; border-radius: 999px;
-    }
-    .gk-pc__body { padding: .9rem .95rem 1rem; display: flex; flex-direction: column; flex: 1; }
-    .gk-pc__title {
-      font-family: var(--font-heading); font-weight: 800; font-size: .92rem; line-height: 1.3;
-      color: var(--white); margin: 0 0 .3rem;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .gk-pc__blurb {
-      font-size: .78rem; color: var(--gray-500); line-height: 1.5; margin: 0 0 .8rem; flex: 1;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .gk-pc__foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-    .gk-pc__price { font-family: var(--font-heading); font-weight: 900; font-size: 1.15rem; color: var(--primary); }
-    .gk-pc__price s { font-size: .72rem; color: var(--gray-400); font-weight: 600; margin-left: .35rem; }
-    .gk-pc__add {
-      background: var(--primary); color: #fff; border: none; cursor: pointer;
-      font-family: var(--font-heading); font-weight: 700; font-size: .78rem;
-      padding: .5rem .95rem; border-radius: 999px; transition: background .15s ease, transform .15s ease;
-    }
-    .gk-pc__add:hover { background: var(--primary-dark); transform: translateY(-1px); }
-
-    /* PRODUCT CARD */
-    .product-card {
-      background: var(--color-card);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow);
-      border: 1px solid var(--gray-100);
-      overflow: hidden;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-      display: flex; flex-direction: column;
-      position: relative;
-    }
-    .product-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-xl); }
-    .product-card__badge {
-      position: absolute; top: 0.85rem; left: 0.85rem; z-index: 5;
-      font-family: var(--font-heading); font-size: 0.68rem; font-weight: 800;
-      padding: 0.3rem 0.75rem; border-radius: var(--radius-full);
-      text-transform: uppercase; letter-spacing: 0.06em;
-    }
-    .badge--new      { background: var(--primary); color: white; }
-    .badge--sale     { background: var(--coral); color: white; }
-    .badge--popular  { background: var(--gold); color: white; }
-    .badge--bundle   { background: var(--navy); color: white; }
-    .badge--free     { background: #3BAB5A; color: white; }
-
-    .product-card__cover {
-      height: 180px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 3.5rem;
-      position: relative; flex-shrink: 0;
-    }
-    .product-card__cover-inner {
-      text-align: center;
-    }
-    .product-card__cover-title {
-      font-family: var(--font-heading); font-weight: 800; font-size: 0.75rem;
-      color: white; margin-top: 0.5rem; opacity: 0.9;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.3);
-    }
-    .product-card__pdf-chip {
-      position: absolute; bottom: 0.6rem; right: 0.6rem;
-      background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
-      color: white; font-size: 0.65rem; font-weight: 700;
-      padding: 0.2rem 0.55rem; border-radius: var(--radius-full);
-      display: flex; align-items: center; gap: 0.3rem;
-    }
-    .product-card__body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
-    .product-card__category {
-      font-family: var(--font-heading); font-size: 0.68rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--primary); margin-bottom: 0.35rem;
-    }
-    .product-card__title {
-      font-family: var(--font-heading); font-size: 1rem; font-weight: 800;
-      color: var(--white); margin-bottom: 0.4rem; line-height: 1.3;
-    }
-    .product-card__desc { font-size: 0.82rem; color: var(--gray-500); line-height: 1.55; margin-bottom: 0.85rem; flex: 1; }
-    .product-card__meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
-    .product-card__chip {
-      display: inline-flex; align-items: center; gap: 0.25rem;
-      background: var(--gray-100); color: var(--gray-600);
-      font-size: 0.7rem; font-weight: 600;
-      padding: 0.25rem 0.6rem; border-radius: var(--radius-full);
-    }
-    .product-card__footer {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 0.5rem; padding-top: 0.85rem;
-      border-top: 1px solid var(--gray-100);
-    }
-    .product-card__price { font-family: var(--font-heading); font-weight: 900; font-size: 1.2rem; color: var(--primary); }
-    .product-card__price-orig { font-size: 0.78rem; color: var(--gray-400); text-decoration: line-through; margin-top: 1px; }
-    .product-card__buy {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      background: var(--primary); color: white;
-      font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700;
-      padding: 0.55rem 1.1rem; border-radius: var(--radius-full);
-      border: none; cursor: pointer; transition: var(--transition); text-decoration: none;
-      white-space: nowrap;
-    }
-    .product-card__buy:hover { background: var(--primary-dark); transform: translateY(-1px); }
-    .product-card__buy--gold { background: var(--gold); }
-    .product-card__buy--gold:hover { background: #E09E00; }
-
-    /* BUNDLE BANNER */
-    .bundle-banner {
-      background: linear-gradient(135deg, var(--navy), var(--primary-dark));
-      border-radius: var(--radius-xl); padding: 2.5rem 3rem;
-      display: grid; grid-template-columns: 1fr auto;
-      gap: 2rem; align-items: center;
-      margin-bottom: 3rem; position: relative; overflow: hidden;
-    }
-    @media(max-width:700px) { .bundle-banner { grid-template-columns: 1fr; } }
-    .bundle-banner::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse at 80% 50%, rgba(255,176,0,0.15), transparent 60%);
-    }
-    .bundle-banner > * { position: relative; z-index: 1; }
-    .bundle-banner__kicker { color: var(--gold); font-family: var(--font-heading); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
-    .bundle-banner h2 { color: white; font-size: 1.625rem; margin-bottom: 0.5rem; }
-    .bundle-banner p  { color: rgba(255,255,255,0.7); font-size: 0.9rem; line-height: 1.65; margin: 0; }
-    .bundle-banner__pricing { text-align: center; flex-shrink: 0; }
-    .bundle-banner__price { font-family: var(--font-heading); font-size: 3rem; font-weight: 900; color: var(--gold); line-height: 1; }
-    .bundle-banner__orig  { color: rgba(255,255,255,0.45); text-decoration: line-through; font-size: 0.9rem; margin-bottom: 0.75rem; }
-    .bundle-banner__save  { background: rgba(255,176,0,0.2); border: 1px solid rgba(255,176,0,0.4); color: var(--gold); font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.8rem; border-radius: var(--radius-full); margin-bottom: 1rem; display: inline-block; }
-
-    /* CART DRAWER */
-    .cart-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-      z-index: 500; opacity: 0; visibility: hidden;
-      transition: opacity 0.3s ease, visibility 0.3s;
-    }
-    .cart-overlay.open { opacity: 1; visibility: visible; }
-    .cart-drawer {
-      position: fixed; top: 0; right: 0; bottom: 0;
-      width: 420px; max-width: 100vw;
-      background: var(--color-card); z-index: 501;
-      transform: translateX(100%); transition: transform 0.35s cubic-bezier(.4,0,.2,1);
-      display: flex; flex-direction: column;
-      box-shadow: -8px 0 40px rgba(0,0,0,0.15);
-    }
-    .cart-drawer.open { transform: translateX(0); }
-    .cart-drawer__header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 1.5rem; border-bottom: 1px solid var(--gray-100);
-      flex-shrink: 0;
-    }
-    .cart-drawer__title { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 800; color: var(--white); display: flex; align-items: center; gap: 0.5rem; }
-    .cart-count-badge {
-      background: var(--primary); color: white;
-      font-size: 0.7rem; font-weight: 800;
-      width: 20px; height: 20px; border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .cart-drawer__close {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--gray-100); border: none; cursor: pointer;
-      font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
-      transition: var(--transition);
-    }
-    .cart-drawer__close:hover { background: var(--gray-200); }
-    .cart-drawer__items { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
-    .cart-empty {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      height: 100%; text-align: center; padding: 2rem;
-    }
-    .cart-empty__icon { font-size: 3.5rem; margin-bottom: 1rem; }
-    .cart-empty h3 { color: var(--white); margin-bottom: 0.5rem; }
-    .cart-empty p  { color: var(--gray-500); font-size: 0.875rem; }
-    .cart-item {
-      display: flex; gap: 1rem; align-items: flex-start;
-      padding: 1rem 0; border-bottom: 1px solid var(--gray-100);
-    }
-    .cart-item:last-child { border-bottom: none; }
-    .cart-item__icon {
-      width: 56px; height: 56px; border-radius: var(--radius);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.75rem; flex-shrink: 0;
-    }
-    .cart-item__info { flex: 1; }
-    .cart-item__name  { font-family: var(--font-heading); font-size: 0.875rem; font-weight: 700; color: var(--white); margin-bottom: 0.2rem; }
-    .cart-item__type  { font-size: 0.72rem; color: var(--gray-400); }
-    .cart-item__price { font-family: var(--font-heading); font-weight: 800; color: var(--primary); font-size: 0.95rem; margin-top: 0.3rem; }
-    .cart-item__remove {
-      background: none; border: none; cursor: pointer;
-      color: var(--gray-300); font-size: 1.1rem; line-height: 1;
-      transition: color 0.15s; padding: 0.25rem;
-    }
-    .cart-item__remove:hover { color: var(--rose); }
-    .cart-drawer__footer {
-      border-top: 1px solid var(--gray-100); padding: 1.25rem 1.5rem;
-      flex-shrink: 0; background: var(--gray-50);
-    }
-    .cart-subtotal {
-      display: flex; justify-content: space-between;
-      font-family: var(--font-heading); font-weight: 700;
-      font-size: 1rem; color: var(--white); margin-bottom: 0.35rem;
-    }
-    .cart-subtotal span:last-child { color: var(--primary); font-size: 1.1rem; }
-    .cart-note { font-size: 0.75rem; color: var(--gray-400); margin-bottom: 1rem; }
-    .cart-checkout-btn {
-      width: 100%;
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: white; border: none;
-      border-radius: var(--radius-lg);
-      padding: 1rem; font-family: var(--font-heading);
-      font-size: 1rem; font-weight: 700; cursor: pointer;
-      transition: var(--transition); box-shadow: 0 4px 14px rgba(255,75,50,0.35);
-      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-    }
-    .cart-checkout-btn:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 10px 26px rgba(255,75,50,0.5); filter: brightness(1.06); }
-    .cart-checkout-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    .cart-payfast-note {
-      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-      margin-top: 0.85rem; font-size: 0.72rem; color: var(--gray-400);
-    }
-
-    /* FLOATING CART BUTTON */
-    .cart-fab {
-      position: fixed; bottom: 2rem; right: 2rem;
-      background: var(--primary); color: white;
-      border: none; border-radius: var(--radius-full);
-      padding: 1rem 1.5rem;
-      font-family: var(--font-heading); font-weight: 700; font-size: 0.9rem;
-      cursor: pointer; box-shadow: 0 6px 24px rgba(255,75,50,0.45);
-      display: flex; align-items: center; gap: 0.6rem;
-      transition: var(--transition); z-index: 100;
-      transform: scale(0); opacity: 0;
-    }
-    .cart-fab.visible { transform: scale(1); opacity: 1; }
-    .cart-fab:hover { background: var(--primary-dark); transform: scale(1.08); box-shadow: 0 10px 30px rgba(255,75,50,0.55); }
-    .cart-fab__count {
-      background: var(--gold); color: white;
-      font-size: 0.7rem; font-weight: 800;
-      width: 20px; height: 20px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-    }
-
-    /* CHECKOUT MODAL */
-    /* TESTIMONIALS STRIP */
-    .shop-testimonials {
-      background: var(--primary-dark);
-      border-radius: var(--radius-xl); padding: 2.5rem;
-      display: grid; grid-template-columns: repeat(3,1fr);
-      gap: 1.5rem; margin-bottom: 3rem;
-    }
-    @media(max-width:768px) { .shop-testimonials { grid-template-columns: 1fr; } }
-    .shop-testimonial { }
-    .shop-testimonial__stars { color: var(--gold); margin-bottom: 0.5rem; font-size: 0.85rem; letter-spacing: 2px; }
-    .shop-testimonial__text  { color: rgba(255,255,255,0.85); font-size: 0.875rem; line-height: 1.65; font-style: italic; margin-bottom: 0.75rem; }
-    .shop-testimonial__author { display: flex; align-items: center; gap: 0.6rem; }
-    .shop-testimonial__avatar { font-size: 1.5rem; }
-    .shop-testimonial__name   { color: white; font-size: 0.82rem; font-weight: 700; display: block; }
-    .shop-testimonial__role   { color: rgba(255,255,255,0.5); font-size: 0.72rem; }
-
-    /* GUARANTEE STRIP */
-    .guarantee-strip {
-      display: grid; grid-template-columns: repeat(4,1fr);
-      gap: 1rem; margin-bottom: 3rem;
-    }
-    @media(max-width:768px) { .guarantee-strip { grid-template-columns: repeat(2,1fr); } }
-    .guarantee-item {
-      background: var(--color-card); border-radius: var(--radius-lg);
-      padding: 1.25rem; text-align: center;
-      border: 1px solid var(--gray-100); box-shadow: var(--shadow-sm);
-    }
-    .guarantee-item__icon { font-size: 1.75rem; margin-bottom: 0.5rem; }
-    .guarantee-item h4 { font-size: 0.875rem; color: var(--white); margin-bottom: 0.25rem; }
-    .guarantee-item p  { font-size: 0.75rem; color: var(--gray-500); margin: 0; line-height: 1.5; }
-
-    /* TOAST */
-    .toast {
-      position: fixed; bottom: 6rem; right: 2rem;
-      background: var(--navy); color: white;
-      padding: 0.85rem 1.25rem; border-radius: var(--radius-lg);
-      font-family: var(--font-heading); font-size: 0.875rem; font-weight: 600;
-      box-shadow: var(--shadow-xl); z-index: 700;
-      transform: translateY(20px); opacity: 0;
-      transition: transform 0.3s ease, opacity 0.3s ease;
-      display: flex; align-items: center; gap: 0.6rem;
-    }
-    .toast.show { transform: translateY(0); opacity: 1; }
-  </style>
   <!-- gk:managed:start -->
   <link rel="icon" href="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/site-assets%2F1788629595584_Glory_Kids_Ministry_Favicon.png?alt=media&amp;token=83c6e1b8-c7af-4308-a5aa-d025d679360e">
   <link rel="canonical" href="https://www.glorykidsministry.com/shop.html">
@@ -498,198 +27,127 @@
   <!-- gk:head-code -->
 <meta name="p:domain_verify" content="f83fe9a5d725dc83211625f017a62206"/>
 <!-- /gk:head-code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DaRvzig.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/fraunces/v40/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92usiIk_WBq8U_9v0c2Wa0KxC9TeP2Xz5c.woff2" crossorigin><link rel="stylesheet" href="/gk-fonts.css">
+  <link rel="stylesheet" href="/gk-shell.css" />
+  <link rel="stylesheet" href="/gk-app.css" />
+  <style>
+
+:root{--black:#17191C;--char:#24272C;--cream:#FFF9ED;--coral:#FF4B32;--gold:#FFB000;--navy:#06245A;--teal:#00BFC4;--purple:#66249A;--soft:#bdbbb5;--glow:#5aa9e6;
+  --font:'Figtree','Figtree Hold','Segoe UI',sans-serif;--disp:'Fraunces','Fraunces Hold',Georgia,serif;--soft-cut:'SOFT' 100,'opsz' 144;--small-cut:'SOFT' 100,'opsz' 40;--h1:clamp(2.6rem,min(4.7vw,8.6svh),5.2rem);--h2:clamp(1.95rem,3.1vw,3rem);--h3:clamp(1.2rem,1.5vw,1.4rem);--ease:cubic-bezier(.2,.75,.15,1)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:96px;background:var(--black)}
+body{margin:0;background:var(--black);color:var(--cream);font:450 1.0625rem/1.65 var(--font)}
+h1,h2,h3,p,ul,ol,figure{margin:0}ul,ol{padding:0;list-style:none}img{display:block;max-width:100%;height:auto}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3,.btn,.kick,summary,i{font-family:var(--disp)}h1,h2{font-variation-settings:var(--soft-cut);font-weight:800;line-height:1.08;letter-spacing:-.018em;text-wrap:balance}h3,.btn,summary{font-variation-settings:var(--small-cut)}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}:focus-visible{outline:3px solid var(--coral);outline-offset:4px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 24px;border-radius:99px;background:var(--coral);color:var(--black);font-weight:800;font-size:1.03rem;line-height:1.1;text-decoration:none;text-align:center;transition:transform .35s var(--ease),background .25s}.btn:hover{background:#ff6a54;transform:translateY(-2px)}.btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.btn.line:hover{background:var(--cream);color:var(--black)}
+.top{padding:clamp(24px,3vw,44px) 0 clamp(36px,4vw,60px)}.top .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(28px,4.4vw,64px);align-items:center}
+.crumb{color:var(--soft);font-size:.95rem;margin-bottom:18px}.crumb a{text-underline-offset:4px}
+.kick{color:var(--gold);font-style:italic;font-weight:500;font-size:1.2rem;font-variation-settings:var(--soft-cut);line-height:1.2;margin-bottom:8px}
+h1{font-size:clamp(2.2rem,3.9vw,3.6rem)}h1 span{display:block;font:600 clamp(1.05rem,1.3vw,1.2rem)/1.4 var(--font);letter-spacing:0;margin-top:12px;color:var(--soft)}
+.top .d{margin:14px 0 22px;max-width:34em}.acts{display:flex;flex-wrap:wrap;gap:12px}.by{color:var(--soft);font-size:.95rem;margin-top:18px}
+.pic{border-radius:16px;overflow:hidden;background:var(--char)}.pic img{width:100%;aspect-ratio:2/1;object-fit:cover;animation:near 1.6s var(--ease)}@keyframes near{from{transform:scale(1.08)}}
+.page{background:var(--cream);color:var(--navy);padding:clamp(28px,3.4vw,48px) 0 clamp(48px,5vw,76px)}
+.glance{display:grid;grid-template-columns:1.25fr 1fr;border-radius:18px;overflow:hidden;background:#fff}
+.glance>div{padding:clamp(22px,2.6vw,36px)}.verse{background:var(--gold);display:flex;flex-direction:column;justify-content:center}.verse p{font:600 clamp(1.25rem,1.75vw,1.6rem)/1.32 var(--disp);font-variation-settings:var(--small-cut);text-wrap:pretty}.verse cite{display:block;font-style:normal;font-weight:700;margin-top:12px}
+.glance dl{margin:0;display:grid;gap:14px;line-height:1.45}.glance dt{font-weight:800}.glance dd{margin:0}
+.cols{display:grid;grid-template-columns:210px minmax(0,680px);gap:clamp(36px,6vw,92px);justify-content:center;margin-top:clamp(32px,4vw,56px)}
+.rail{position:sticky;top:94px;align-self:start}.rail details{padding:10px 18px;margin:0}.rail summary{display:none}.rail a{display:flex;align-items:center;gap:12px;padding:6px 0;text-decoration:none;font-weight:600;line-height:1.25;transition:color .2s}.rail a:hover{color:var(--purple)}
+i{font-style:normal;font-variation-settings:var(--small-cut);font-weight:800;display:grid;place-items:center;border-radius:50%;flex:none;line-height:1}.rail i{width:30px;height:30px;font-size:.95rem;box-shadow:inset 0 0 0 2px var(--navy);transition:background .3s,color .3s,box-shadow .3s}.rail [aria-current] i{background:var(--purple);color:var(--cream);box-shadow:none}.rail [aria-current]{color:var(--purple)}
+.body section{padding-bottom:clamp(30px,3.2vw,44px)}.body section+section{border-top:2px solid rgba(6,36,90,.13);padding-top:clamp(30px,3.2vw,44px)}.body section:last-child{padding-bottom:0}
+.body h2{display:flex;gap:14px;align-items:flex-start;font-size:clamp(1.5rem,2.1vw,1.9rem);line-height:1.15;margin-bottom:16px}.body h2 i{width:36px;height:36px;font-size:1.1rem;background:var(--navy);color:var(--cream);letter-spacing:0}
+.body h3{font-size:1.3rem;font-weight:800;line-height:1.2;margin:30px 0 8px}.body h2+h3{margin-top:0}.body h3 span{display:block;font:600 1rem/1.4 var(--font);color:var(--purple);margin-top:2px}
+.body p+p,.body ul+p,.body ol+p,.body div+p,.body details+p{margin-top:14px}.body em{font-style:italic}
+.need{background:#fff;border-radius:12px;padding:12px 18px}.need b{display:block}
+.say,.pray,.ask{border-radius:14px;padding:18px 22px;margin-top:20px}.say b,.pray b,.ask b{display:block;margin-bottom:4px}.say{background:#FFE3A1;font-size:1.12rem;line-height:1.55}.say b{font-size:1rem}.pray{background:var(--purple);color:var(--cream)}.ask{background:#BFEDEC}.ask p{margin-top:10px}h2+.pray{margin-top:0}
+.dots li{position:relative;padding-left:20px}.dots li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:currentColor}.dots li+li{margin-top:6px}
+.songs{counter-reset:s;margin:14px 0}.songs li{counter-increment:s;display:flex;flex-wrap:wrap;gap:0 10px;padding:7px 0 7px 32px;position:relative;line-height:1.4;border-top:1px solid rgba(6,36,90,.16)}.songs li::before{content:counter(s);position:absolute;left:4px;font-weight:700;color:var(--purple)}
+details{background:#fff;border-radius:12px;padding:0 18px;margin-bottom:14px}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:800;padding:13px 0;line-height:1.2}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:1.5rem;line-height:.8;color:var(--coral);transition:transform .3s var(--ease)}[open]>summary::after{transform:rotate(45deg)}details .dots{padding-bottom:16px}
+.mirror{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.mirror li{background:var(--teal);border-radius:99px;padding:6px 16px;font-weight:700;line-height:1.35}
+.qs{counter-reset:q;display:grid;gap:10px;margin-bottom:16px}.qs li{counter-increment:q;background:#fff;border-radius:12px;padding:13px 18px 13px 52px;position:relative;font-weight:600;line-height:1.45}.qs li::before{content:counter(q);position:absolute;left:20px;font:800 1.2rem/1.35 var(--disp);color:var(--purple)}
+.next{padding:clamp(44px,4.6vw,68px) 0}.next h2{font-size:clamp(1.6rem,2.4vw,2.2rem)}.nh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:24px}.rel{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.rel a{text-decoration:none;line-height:1.35}.rel img{border-radius:12px;width:100%;margin-bottom:10px;transition:transform .5s var(--ease)}.rel a:hover img{transform:translateY(-4px)}
+.talk{background:var(--char);margin:34px 0 0;padding:0 22px}.talk form{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:22px}.talk label{font-weight:700}.talk .w{grid-column:1/-1}.talk input,.talk textarea{display:block;width:100%;margin-top:4px;border:0;border-radius:12px;background:var(--black);color:inherit;font:inherit;padding:11px 16px;box-shadow:inset 0 0 0 2px var(--soft)}.talk .btn{justify-self:start}.talk output{align-self:center;color:var(--gold);font-weight:700}
+@media(max-width:900px){.top .wrap,.glance,.cols{grid-template-columns:1fr}.top .wrap{gap:22px}.top figure{order:-1}.top{padding-top:14px}.crumb{display:none}html{scroll-padding-top:138px}
+.cols{gap:28px;margin-top:24px}.rail{top:70px;z-index:5;margin-inline:-20px;background:var(--cream);padding:8px 20px}.rail details{padding:0 18px}.rail summary{display:flex;font-size:1rem}.rail ol{padding-bottom:14px}.rail a{padding:8px 0}}
+@media(max-width:620px){.rel{grid-template-columns:1fr}.rel a{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}.rel img{margin:0}.talk form{grid-template-columns:1fr}.top .btn{flex:1 0 auto;padding-inline:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.rail,.acts,.crumb,.next,.pic{display:none!important}body,.page,html{background:#fff;color:#000;font-size:11.5pt}.top{padding:0 0 12pt}.top .wrap,.cols{display:block}h1 span,.by,.kick{color:#333}.page{padding:0}.glance,.say,.pray,.ask,.need,.qs li,details{border:1px solid #999;background:#fff;color:#000}.verse{background:#fff}.body h2{break-after:avoid}.say,.pray,.ask{break-inside:avoid}}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bag{position:relative;display:flex;align-items:center;min-height:46px;padding:0 8px;transition:color .2s}.bag:hover{color:var(--gold)}.bag svg{width:28px}.bag b{position:absolute;right:-1px;top:3px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--gold);color:var(--black);font:800 .8rem/21px var(--font);text-align:center}.bag[data-n="0"] b{display:none}
+.shelf{padding:clamp(18px,2.4vw,34px) 0 clamp(30px,3.4vw,48px);text-align:center;overflow:clip;background:radial-gradient(ellipse 46% 52% at 50% 56%,#4b3511,transparent) var(--black)}
+.shelf h1{font-size:clamp(2.1rem,3.7vw,3.3rem)}.shelf .d{margin:8px auto 0;max-width:36em}
+.flow{--w:clamp(150px,min(17vw,25svh),236px);position:relative;height:calc(var(--w)*1.48 + 46px);margin-top:clamp(18px,2.2vw,30px);perspective:1300px;touch-action:pan-y;user-select:none}
+.flow li{position:absolute;left:50%;top:0;width:var(--w);margin-left:calc(var(--w)/-2);transition:transform .7s var(--ease),opacity .5s;transform-style:preserve-3d}
+.flow button{display:block;width:100%;border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:0 26px 30px -16px #000;position:relative}.flow img{width:100%;aspect-ratio:1/1.48;object-fit:cover;background:var(--char);pointer-events:none}.flow button::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.28),transparent 3%,rgba(0,0,0,.24) 5%,transparent 9%),rgba(23,25,28,var(--dim,0));transition:background .5s}
+.now{min-height:5.7em;line-height:1.4}.now h2{font-size:clamp(1.5rem,2.1vw,1.95rem)}.now p{max-width:36em;margin:4px auto 0}.now .m{color:var(--gold);font-weight:700}
+.ctl{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}.arr{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px currentColor;transition:background .25s,color .25s}.arr:hover{background:var(--cream);color:var(--black)}.arr svg{width:22px}
+.lib{background:var(--cream);color:var(--navy);padding:clamp(34px,3.8vw,56px) 0 clamp(44px,4.6vw,68px)}.lh{display:flex;justify-content:space-between;align-items:center;gap:14px 30px;flex-wrap:wrap;margin-bottom:26px}.lh h2,.deal h2,.know h2{font-size:clamp(1.8rem,2.8vw,2.6rem)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{min-height:44px;padding:4px 17px;border-radius:99px;font-weight:700;box-shadow:inset 0 0 0 2px var(--navy);transition:background .25s,color .25s}.seg button:hover{background:#fff}.seg [aria-pressed=true]{background:var(--navy);color:var(--cream)}
+.goods{display:grid;grid-template-columns:repeat(5,1fr);gap:36px clamp(16px,2vw,26px)}.goods li{display:flex;flex-direction:column}.cov{position:relative;display:block;border-radius:4px 10px 10px 4px;overflow:hidden;background:#e9e1cf;box-shadow:0 14px 22px -14px rgba(6,36,90,.7);transition:transform .45s var(--ease)}.cov img{width:100%;aspect-ratio:1/1.48;object-fit:cover}.cov span{position:absolute;inset:auto 0 0;padding:11px;background:var(--navy);color:var(--cream);font-weight:700;transform:translateY(101%);transition:transform .35s var(--ease)}.cov:hover,.cov:focus-visible{transform:translateY(-6px) rotate(-1deg)}.cov:hover span,.cov:focus-visible span{transform:none}
+.goods h3{font-size:1.18rem;font-weight:800;line-height:1.2;margin:14px 0 3px}.goods p{line-height:1.4}.buy{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px}.buy b{font:800 1.3rem/1 var(--disp);font-variation-settings:var(--small-cut)}
+.add{min-height:44px;padding:4px 15px;border-radius:99px;background:var(--coral);color:var(--black);font-weight:800;line-height:1.1;transition:background .25s}.add:hover{background:#ff6a54}.add.in{display:block;grid-template-columns:none;white-space:nowrap;background:var(--teal)}
+.know{padding:clamp(44px,4.8vw,72px) 0}.know .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,72px)}.know dl{margin:0}.know dl div{display:grid;grid-template-columns:11em 1fr;gap:4px 24px;padding:14px 0;border-top:2px solid rgba(255,249,237,.18)}.know dl div:first-child{border:0;padding-top:4px}.know dt{font:800 1.15rem/1.3 var(--disp);font-variation-settings:var(--small-cut);color:var(--gold)}.know dd{margin:0}
+.deal{display:grid;grid-template-columns:1fr 1fr}.deal>div{padding:clamp(34px,4vw,58px) clamp(20px,4vw,56px)}.deal>div:first-child{background:var(--purple);padding-left:max(20px,calc((100vw - 1160px)/2))}.deal>div:last-child{background:var(--navy);padding-right:max(20px,calc((100vw - 1160px)/2))}.deal p{margin:8px 0 18px;max-width:30em}
+dialog{border:0;padding:0;color:var(--navy);background:var(--cream)}dialog::backdrop{background:rgba(10,11,13,.78)}.x{position:absolute;right:14px;top:14px;z-index:2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--cream)}.x svg{width:20px}
+#look{width:min(1040px,100% - 32px);max-width:none;max-height:calc(100dvh - 32px);border-radius:18px;overflow:auto}#look[open]{animation:rise .45s var(--ease)}@keyframes rise{from{opacity:0;transform:translateY(34px)}}.in{display:grid;grid-template-columns:1fr 1fr}
+.see{background:#e6dcc6;padding:22px;display:grid;gap:14px;align-content:center;position:relative}.big{height:min(60vh,520px);display:grid;place-items:center}.big img{max-width:100%;max-height:min(60vh,520px);width:auto;border-radius:4px;box-shadow:0 16px 28px -16px rgba(6,36,90,.8);background:#fff}.th{display:flex;gap:8px;overflow-x:auto;padding:4px;justify-content:safe center}.th button{flex:none;width:46px;height:64px;border-radius:4px;overflow:hidden;background:#fff}.th img{width:100%;height:100%;object-fit:cover}.th [aria-current]{outline:3px solid var(--purple);outline-offset:1px}
+.tx{padding:clamp(22px,3vw,40px);padding-top:clamp(40px,4vw,56px);align-self:center}.tx h2{font-size:clamp(1.7rem,2.5vw,2.3rem);padding-right:40px}.tx .m{font-weight:700;margin:6px 0 10px}.tx ul{margin:14px 0 20px;display:grid;gap:6px}.tx li{padding-left:28px;position:relative;line-height:1.45}.tx li::before{content:"";position:absolute;left:3px;top:.32em;width:14px;height:7px;border:solid var(--purple);border-width:0 0 3px 3px;transform:rotate(-45deg)}.tx .row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.tx .row b{font:900 2rem/1 var(--disp);font-variation-settings:var(--soft-cut)}.tx .btn.in{background:var(--teal)}.tx a{display:inline-block;font-weight:700;text-underline-offset:4px;padding:10px 0;margin-top:6px}
+@keyframes slide{from{transform:translateX(100%)}}.items{flex:1;overflow:auto;padding:0 24px}.items li{display:grid;grid-template-columns:62px 1fr auto;gap:2px 14px;padding:14px 0;border-top:2px solid rgba(6,36,90,.13);line-height:1.35}.items li:first-child{border:0}.items img{width:62px;height:92px;object-fit:cover;border-radius:3px 6px 6px 3px;grid-row:1/4}.items h3{font-size:1.12rem;font-weight:800}.items b{font-weight:800}.items button,.tip button{font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:36px;justify-self:start;grid-column:2}
+.tip{margin:0 24px 12px;padding:14px 16px;border-radius:12px;background:var(--gold);line-height:1.45}.pay{padding:16px 24px 24px;border-top:2px solid rgba(6,36,90,.13)}.pay p{display:flex;justify-content:space-between;font-weight:800;font-size:1.2rem;margin-bottom:12px}.pay .btn{width:100%}.pay small{display:block;font-size:1rem;margin-top:10px;min-height:1.6em}.fly{position:fixed;z-index:99;border-radius:4px;pointer-events:none;object-fit:cover}
+@media(max-width:1000px){.goods{grid-template-columns:repeat(3,1fr)}.know .wrap{grid-template-columns:1fr}}
+@media(max-width:760px){.in,.deal{grid-template-columns:1fr}.big,.big img{height:auto;max-height:44vh}.tx{padding-top:24px}.tx h2{padding-right:0}.goods{grid-template-columns:1fr 1fr;gap:28px 16px}.buy{flex-wrap:wrap}.add{width:100%}.know dl div{grid-template-columns:1fr}.shelf .d{font-size:1rem}.now{min-height:7.4em}.flow{--w:min(46vw,24svh)}}
+@media(max-width:560px){.lh{display:block}.lh h2{margin-bottom:14px}}
+@media(max-width:560px){.now{min-height:8.6em}.now h2{padding-inline:52px;font-size:1.4rem}.ctl{position:relative;gap:10px;margin-top:12px}.arr{position:absolute;width:46px;height:46px;top:calc(-8.6em - 20px)}.arr:first-child{left:0}.arr:last-child{right:0}.ctl .btn{flex:1}}.bag{flex:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--hero:clamp(600px,100svh - 70px,640px)}
+main h1{font-size:clamp(2.2rem,3.9vw,3.6rem)!important}
+@media(min-width:901px){main>.shelf{min-height:var(--hero);padding-block:28px!important;display:grid;align-content:center}.shelf>.wrap{width:min(1160px,100% - 40px);max-width:none}.shelf .flow{--w:calc((var(--hero) - 386px)/1.48);margin-top:20px}}
+.tx a[hidden]{display:none}
+.fly{z-index:9998!important}.goods h3 a{text-decoration:none}.goods h3 a:hover{text-decoration:underline;text-underline-offset:4px}.goods .bl{color:#4a526b;font-size:.98rem;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.buy s{font:600 1rem/1 var(--font);opacity:.7}.nocov{display:grid;place-items:center;aspect-ratio:1/1.48;background:var(--purple);color:var(--cream);font:800 1.2rem/1.2 var(--disp);padding:14px;text-align:center}.cov .nocov{position:static;transform:none}.nav__actions .bag{margin-left:4px}@media(max-width:560px){.nav__actions .bag{width:42px}}
+  .now{display:grid;grid-template-rows:auto auto calc(1.4em*2);min-height:0;align-content:start}.now h2,.now .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now p:last-child{max-width:44em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#nowadd{min-width:9.6em}
+@media(min-width:901px){.shelf{height:clamp(600px,100svh - 70px,640px);padding-block:24px!important;display:grid;align-content:center}.flow{--w:min(17vw,198px);height:calc(var(--w)*1.48 + 34px);margin-top:16px}.shelf h1{font-size:clamp(2.1rem,3.4vw,3rem)!important}.ctl{margin-top:12px}}
+@media(max-width:560px){.now{grid-template-rows:auto auto calc(1.4em*4)}.now p:last-child{-webkit-line-clamp:4}}
+@media(min-width:1300px){.nav__inner{position:relative}.nav__actions .bag{position:absolute;right:-56px;top:50%;margin:-24px 0 0}}
+</style>
 </head>
 <body>
-
-<!-- PAGE LOADER -->
-<div id="page-loader" class="page-loader">
-  <div class="page-loader__spinner"></div>
-</div>
-
-<!-- SCROLL PROGRESS -->
-<div class="scroll-progress" id="scroll-progress"></div>
-
-<!-- NAV -->
-<nav class="nav" id="nav">
-  <div class="container">
-    <div class="nav__inner">
-      <a href="index.html" class="nav__logo">
-<img class="nav__logo-img" src="images/glory-kids-logo.png" alt="Glory Kids Ministries logo" width="42" height="42" />
-        <span class="nav__logo-text">Glory <span>Kids</span> Ministries</span>
-      </a>
-      <ul class="nav__links">
-        <li><a href="free-bible-lessons.html" class="nav__link">Free Lessons</a></li>
-        <li><a href="this-month.html" class="nav__link">This Month's Pack</a></li>
-        <li><a href="church.html" class="nav__link">For Churches</a></li>
-        <li><a href="shop.html" class="nav__link">Shop</a></li>
-        <li class="nav__dropdown">
-          <a href="blog.html" class="nav__link">Resources ▾</a>
-          <div class="nav__dropdown-menu">
-            <a href="blog.html#parents" class="nav__dropdown-item"><span>👨‍👩‍👧</span> For Parents</a>
-            <a href="blog.html#pastors" class="nav__dropdown-item"><span>⛪</span> For Pastors</a>
-            <a href="blog.html#kidmin" class="nav__dropdown-item"><span>🌟</span> For Kidmin Leaders</a>
-          </div>
-        </li>
-        <li><a href="about.html" class="nav__link">About</a></li>
-      </ul>
-      <div class="nav__actions">
-        <a href="login.html" class="gk-nav-btn gk-nav-btn--ghost">Login</a>
-        <a href="church.html" class="gk-nav-btn gk-nav-btn--cta">Get Church License →</a>
-      </div>
-      <button class="nav__hamburger" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav__inner">
+    <a href="/index.html" class="nav__logo"><img class="em" src="/images/rd/emblem.webp" alt="" width="46" height="46"><img class="wm" src="/images/rd/wordmark.webp" alt="Glory Kids" width="138"></a>
+    <ul class="nav__links"><li><a href="/free-bible-lessons.html" class="nav__link">Free Lessons</a></li><li><a href="/glory-kids-curriculum.html" class="nav__link">Curriculum</a></li><li><a href="/church.html" class="nav__link">For Churches</a></li><li><a href="/shop.html" class="nav__link">Shop</a></li><li><a href="/blog.html" class="nav__link">Resources</a></li><li><a href="/about.html" class="nav__link">About</a></li></ul>
+    <div class="nav__actions"><a href="/login.html" class="gk-nav-btn gk-nav-btn--ghost">Login</a><a href="/glory-kids-curriculum.html#pricing" class="gk-nav-btn gk-nav-btn--cta">Start Membership</a></div>
+    <button class="nav__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
-</nav>
+</nav><script>/*gk-nav-now: draws the top bar in its final state before it is seen*/(function(d){['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){d.documentElement.classList.add('gk-rdy')},{once:true,capture:true})});try{var L=localStorage,n=d.getElementById('nav'),sl=function(s){return String(s||'').replace(/^https?:\/\/[^\/]+/i,'').replace(/[#?].*$/,'').replace(/^(\.{0,2}\/)+/,'').replace(/(^|\/)index\.html$/i,'$1').replace(/\/$/,'').replace(/\.html$/i,'').toLowerCase()},here=sl(location.pathname.split('/').pop()||'');if(!n)return;n.querySelectorAll('.nav__link').forEach(function(a){if(here&&sl(a.getAttribute('href')).split('/').pop()===here&&!/\/index\.html$/.test(location.pathname))a.classList.add('active')});var m=JSON.parse(L.getItem('gk_menu')||'null');if(m){n.querySelectorAll('.nav__links').forEach(function(u){[].slice.call(u.children).map(function(li){var k=sl(li.firstElementChild&&li.firstElementChild.getAttribute('href'));if(m.h[k])li.style.display='none';return[m.o[k]==null?99:m.o[k],li]}).sort(function(a,b){return a[0]-b[0]}).forEach(function(x){u.appendChild(x[1])})})}var u=L.getItem('gk_nav_user'),c=n.querySelector('.nav__actions');if(u&&c)c.innerHTML=u;var b=JSON.parse(L.getItem('gk_bar')||'null');if(b&&sessionStorage.getItem('gk_announce_dismissed')!==b.t){n.style.top=b.h+'px';d.body.style.paddingTop=b.h+'px'}}catch(e){}})(document)</script>
+<div class="nav__mobile"><a href="/free-bible-lessons.html" class="nav__mobile-link">Free Lessons</a><a href="/glory-kids-curriculum.html" class="nav__mobile-link">Curriculum</a><a href="/church.html" class="nav__mobile-link">For Churches</a><a href="/shop.html" class="nav__mobile-link">Shop</a><a href="/blog.html" class="nav__mobile-link">Resources</a><a href="/about.html" class="nav__mobile-link">About</a><a href="/login.html" class="nav__mobile-link">Login</a><a href="/glory-kids-curriculum.html#pricing" class="nav__mobile-link nav__mobile-join">Start Membership</a></div>
+<main id="products">
+<section class="shelf"><div class="wrap"><h1>Kids church curriculum to print and teach</h1><p class="d">Buy it once, download it right away, and print what you need.</p></div>
+<ul class="flow" aria-label="Browse the packs"><!--gk:flow--><!--/gk:flow--></ul>
+<div class="wrap"><div class="now" aria-live="polite"></div><div class="ctl"><button class="arr" data-d="-1" type="button" aria-label="Previous pack"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 6 10l7 7"/></svg></button><button class="btn" id="nowadd" type="button">Add to cart</button><button class="btn line" id="nowlook" type="button">Look inside</button><button class="arr" data-d="1" type="button" aria-label="Next pack"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg></button></div></div></section>
 
-<!-- Mobile Nav -->
-<div class="nav__mobile">
-  <a href="index.html" class="nav__mobile-link">🏠 Home</a>
-  <a href="free-bible-lessons.html" class="nav__mobile-link">📖 Free Lessons</a>
-  <a href="this-month.html" class="nav__mobile-link">📦 This Month's Pack</a>
-  <a href="church.html" class="nav__mobile-link">⛪ For Churches</a>
-  <a href="shop.html" class="nav__mobile-link">🛒 Shop</a>
-  <a href="blog.html" class="nav__mobile-link">📝 Resources</a>
-  <a href="about.html" class="nav__mobile-link">ℹ️ About</a>
-  <a href="login.html" class="nav__mobile-link">👤 Login</a>
-  <div class="nav__mobile-cta">
-    <a href="church.html" class="gk-btn gk-btn--cta gk-btn--lg" style="width:100%;justify-content:center;">Get Church License →</a>
-  </div>
-</div>
+<section class="lib" id="packs"><div class="wrap"><div class="lh"><h2>All packs</h2><div class="seg" role="group" aria-label="Show"><button data-f="" aria-pressed="true">All</button><button data-f="any" aria-pressed="false">Any time of year</button><button data-f="easter" aria-pressed="false">Easter</button><button data-f="hol" aria-pressed="false">Thanksgiving &amp; Christmas</button><button data-f="mte" aria-pressed="false">Family toolkits</button></div></div>
+<ul class="goods"><!--gk:goods--><!--/gk:goods--></ul></div></section>
 
-<!-- ══════════════════════ SHOP HERO ══════════════════════════ -->
-<section class="page-hero shop-hero page-hero--flanked">
-  <div class="page-hero__fx" aria-hidden="true">
-    <span class="ph-orb ph-orb--a"></span>
-    <span class="ph-orb ph-orb--b"></span>
-    <span class="ph-orb ph-orb--c"></span>
-    <span class="ph-spark" style="top:14%;left:10%;animation-delay:0s">✨</span>
-    <span class="ph-spark" style="top:22%;left:88%;animation-delay:.6s">⭐</span>
-    <span class="ph-spark" style="top:68%;left:6%;animation-delay:1.1s">✨</span>
-    <span class="ph-spark" style="top:78%;left:92%;animation-delay:1.6s">⭐</span>
-    <span class="ph-spark" style="top:8%;left:52%;animation-delay:2s">✨</span>
-  </div>
-  <div class="container">
-    <div class="hero-flank-row">
-      <div class="hero-flank-side hero-flank-side--left" aria-hidden="true">
-        <img class="hero-flank-img hero-flank-img--back" src="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/post-images%2F1786636017417_featured.jpg?alt=media&token=50b2b70a-a7a6-4f62-b6cd-079e93166e9b" alt="Daniel in the Lions' Den" loading="lazy" decoding="async">
-        <img class="hero-flank-img hero-flank-img--front" src="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/post-images%2F1786637416732_featured.jpg?alt=media&token=877e030b-86dc-47fe-ab7d-530202991dfa" alt="The Lord's Prayer, Explained for Kids" loading="lazy" decoding="async">
-      </div>
-      <div class="hero-flank-text">
-    <h1>Resources That <span>Transform</span><br>Children's Ministry</h1>
-    <p>Professional, print-ready lesson packs, curriculum bundles, and activity sheets — instant PDF downloads, secure checkout, used in 50+ countries.</p>
-    </div>
-      <div class="hero-flank-side hero-flank-side--right" aria-hidden="true">
-        <img class="hero-flank-img hero-flank-img--front" src="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/post-images%2F1786894478782_featured.jpg?alt=media&token=31f23597-4ab4-484c-ab00-16f55b3df25a" alt="The Nativity Story" loading="lazy" decoding="async">
-        <img class="hero-flank-img hero-flank-img--back" src="https://firebasestorage.googleapis.com/v0/b/glorykidsministries-3d279.firebasestorage.app/o/post-images%2F1786524910495_featured.jpg?alt=media&token=814095e5-63ba-49ba-928d-e74e3364b90b" alt="Noah's Ark" loading="lazy" decoding="async">
-      </div>
-    </div>
-  </div>
-</section>
+<section class="deal"><div><h2>Teaching every week?</h2><p>Most of these packs are included in Membership. You get 52 weeks of curriculum, with a new series every month, for $29.99 a month. Cancel anytime.</p><a class="btn" href="/glory-kids-curriculum.html#pricing">Start Membership</a></div><div><h2>Teaching as a team?</h2><p>The Church License covers your whole team of volunteers, from $59 a month.</p><a class="btn" href="/church.html">See the Church License</a></div></section>
 
-<!-- ══════════════════════ FILTER BAR ════════════════════════ -->
-<div class="shop-filter-bar">
-  <svg style="position:absolute;left:0;right:0;top:-1px;width:100%;height:56px;z-index:1;pointer-events:none;" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 0H1440V33C1245 59 1090 14 760 31 470 46 245 9 0 30Z" fill="#101114"/>
-  </svg>
-  <div class="container">
-    <div class="shop-filters">
-      <button class="shop-filter-btn active" onclick="filterProducts('all', this)">All Products</button>
-      <button class="shop-filter-btn" onclick="filterProducts('curriculum', this)">✨ Curriculum</button>
-      <button class="shop-filter-btn" onclick="filterProducts('bundle', this)">📦 Bundles</button>
-      <button class="shop-filter-btn" onclick="filterProducts('resource', this)">🎨 Activities &amp; Printables</button>
-    </div>
-    <div class="shop-search">
-      <span class="shop-search__icon">🔍</span>
-      <input type="text" placeholder="Search products..." oninput="searchProducts(this.value)" />
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════ MAIN CONTENT ══════════════════════ -->
-<main id="products" style="padding: 3rem 0;background:var(--glory-cream, #FFF9ED);">
-  <div class="container">
-    <div class="shop-filter-note" style="text-align:center;color:#5b5c60;font-size:0.85rem;margin-bottom:1.5rem;">Prices in USD · Instant digital download · Secure checkout with card or Apple Pay</div>
-    <div id="shop-loading" style="text-align:center;color:#5b5c60;padding:4rem 0;">Loading products…</div>
-  </div>
+<section class="know"><div class="wrap"><h2>Before you buy</h2><dl><div><dt>Instant download</dt><dd>Your files are ready right after payment. Nothing is shipped.</dd></div><div><dt>Prints anywhere</dt><dd>A4 and US Letter, on any printer.</dd></div><div><dt>Yours to keep</dt><dd>Download your packs again anytime from your dashboard.</dd></div><div><dt>Who can use it</dt><dd>Everyone in your classroom, church, school or home. <a href="/terms-of-use.html">Read the terms</a></dd></div><div><dt>Refunds</dt><dd>Digital sales are generally final, so look inside first or <a href="/contact.html">ask us a question</a>. <a href="/refund-policy.html">Refund policy</a></dd></div></dl></div></section>
 </main>
-
-<!-- FOOTER (consistent with rest of site) -->
-<footer class="gk-footer">
-  <div class="container">
-    <div class="gk-footer__grid">
-      <div class="gk-footer__brand">
-        <div class="gk-footer__logo"><img class="footer__logo-img" src="images/glory-kids-logo.png" alt="Glory Kids Ministries logo" width="32" height="32" /> Glory Kids Ministries</div>
-        <p class="gk-footer__desc">Spirit-filled Bible lessons and curriculum designed for kids to encounter Jesus. Free printable Bible lessons, complete curriculum, and resources for creating real encounters with God at home, in church, and at school. Raising a generation that encounters Jesus.</p>
-        <div class="gk-footer__social">
-          <a href="https://www.instagram.com/glorykidsministry/" aria-label="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.148 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
-          <a href="https://www.youtube.com/@Glorykidsministry" aria-label="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a2.994 2.994 0 0 0-2.107-2.117C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.391.524A2.994 2.994 0 0 0 .502 6.186 31.26 31.26 0 0 0 0 12a31.26 31.26 0 0 0 .502 5.814 2.994 2.994 0 0 0 2.107 2.117c1.886.524 9.391.524 9.391.524s7.505 0 9.391-.524a2.994 2.994 0 0 0 2.107-2.117A31.26 31.26 0 0 0 24 12a31.26 31.26 0 0 0-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
-          <a href="https://www.pinterest.com/glorykidsbiblelessons/" aria-label="Pinterest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.768 1.518 1.688 0 1.029-.653 2.567-.992 3.995-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.4.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.365 18.592 0 12.017 0z"/></svg></a>
-          <a href="https://www.tiktok.com/@glorykidsministry" aria-label="TikTok" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82c-.9-.98-1.4-2.26-1.4-3.62h-3.45v13.3a3.3 3.3 0 1 1-2.33-3.15V8.9a6.75 6.75 0 1 0 5.78 6.68V9.4a8.16 8.16 0 0 0 4.9 1.63V7.57a4.85 4.85 0 0 1-3.5-1.75z"/></svg></a>
-          <a href="https://www.etsy.com/shop/GloryKidsMinistries" aria-label="Etsy Shop" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z"/></svg></a>
-        </div>
-      </div>
-
-      <div>
-        <div class="gk-footer__title">Resources</div>
-        <ul class="gk-footer__links">
-          <li><a href="free-bible-lessons.html">Free Bible Lessons</a></li>
-          <li><a href="curriculum-packs.html">Curriculum Packs</a></li>
-          <li><a href="glory-kids-curriculum.html">Glory Kids Membership</a></li>
-          <li><a href="blog.html">Blog</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <div class="gk-footer__title">Company</div>
-        <ul class="gk-footer__links">
-          <li><a href="about.html">About Us</a></li>
-          <li><a href="faq/index.html">FAQ</a></li>
-          <li><a href="contact.html">Contact</a></li>
-          <li><a href="about.html#donate">Donate</a></li>
-          <li><a href="contact.html">Partner With Us</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <div class="gk-footer__title">Stay Inspired</div>
-        <p class="gk-footer__desc">Get free lessons, tips, and ministry inspiration.</p>
-        <form class="newsletter-form gk-newsletter" data-gk-form="newsletter">
-          <input type="email" name="email" required placeholder="Enter your email" />
-          <button type="submit">Subscribe</button>
-        </form>
-      </div>
-    </div>
-
-    <div class="gk-footer__bottom">
-      <span>© 2026 Glory Kids Ministries. All rights reserved.</span>
-      <div class="gk-footer__legal">
-        <a href="privacy-policy.html">Privacy Policy</a>
-        <a href="terms-of-use.html">Terms of Service</a>
-        <a href="refund-policy.html">Refund Policy</a>
-        <a href="delivery-policy.html">Delivery Policy</a>
-        <a href="contact.html">Contact</a>
-      </div>
-    </div>
-  </div>
-</footer>
-
-<!-- ══════════════════ CART DRAWER ══════════════════════════ -->
+<footer class="ft gk-footer"><div class="ft-line" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="wrap"><div class="ft-sign"><div><h2>Free lessons in your inbox</h2><p>New lessons, tips and ministry inspiration.</p></div><form class="gk-newsletter" data-gk-form="newsletter"><label class="h3">First name<input name="firstName" required maxlength="60" autocomplete="given-name"></label><label class="h3">Last name<input name="lastName" required maxlength="60" autocomplete="family-name"></label><label class="h2">Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label><label class="h2">I am a<select name="role" required><option value="" disabled selected>Choose one</option><option value="parent">Parent or grandparent</option><option value="homeschool">Homeschool parent</option><option value="church_leader">Children’s pastor or ministry leader</option><option value="volunteer">Sunday School teacher or volunteer</option><option value="school">Christian school teacher</option><option value="other">Other</option></select></label><button class="btn" type="submit">Sign me up</button></form></div><div class="ft-grid"><div class="ft-us"><a class="ft-logo" href="/index.html"><img src="/images/rd/emblem.webp" alt="" width="58" height="58"><img src="/images/rd/wordmark.webp" alt="Glory Kids" width="164"></a><p>Spirit-filled Bible lessons and curriculum designed for kids to encounter Jesus at home, at church and at school.</p><div class="ft-soc"><a href="https://www.instagram.com/glorykidsministry/" aria-label="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.148 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a><a href="https://www.youtube.com/@Glorykidsministry" aria-label="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a2.994 2.994 0 0 0-2.107-2.117C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.391.524A2.994 2.994 0 0 0 .502 6.186 31.26 31.26 0 0 0 0 12a31.26 31.26 0 0 0 .502 5.814 2.994 2.994 0 0 0 2.107 2.117c1.886.524 9.391.524 9.391.524s7.505 0 9.391-.524a2.994 2.994 0 0 0 2.107-2.117A31.26 31.26 0 0 0 24 12a31.26 31.26 0 0 0-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a href="https://www.pinterest.com/glorykidsbiblelessons/" aria-label="Pinterest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.768 1.518 1.688 0 1.029-.653 2.567-.992 3.995-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.4.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.365 18.592 0 12.017 0z"/></svg></a><a href="https://www.tiktok.com/@glorykidsministry" aria-label="TikTok" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82c-.9-.98-1.4-2.26-1.4-3.62h-3.45v13.3a3.3 3.3 0 1 1-2.33-3.15V8.9a6.75 6.75 0 1 0 5.78 6.68V9.4a8.16 8.16 0 0 0 4.9 1.63V7.57a4.85 4.85 0 0 1-3.5-1.75z"/></svg></a><a href="https://www.etsy.com/shop/GloryKidsMinistries" aria-label="Etsy Shop" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z"/></svg></a></div></div><nav aria-label="Teach"><h2>Teach</h2><ul><li><a href="/free-bible-lessons.html">Free Bible Lessons</a></li><li><a href="/curriculum-packs.html">Curriculum Packs</a></li><li><a href="/this-month.html">This Month’s Pack</a></li><li><a href="/church.html">For Churches</a></li><li><a href="/glory-kids-curriculum.html">Glory Kids Membership</a></li></ul></nav><nav aria-label="Resources"><h2>Resources</h2><ul><li><a href="/blog.html">Blog</a></li><li><a href="/made-to-encounter/">Free quiz for parents</a></li><li><a href="/comparison.html">Compare curriculum</a></li><li><a href="/faq/index.html">FAQ</a></li></ul></nav><nav aria-label="Glory Kids"><h2>Glory Kids</h2><ul><li><a href="/about.html">About Us</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/about.html#donate">Donate</a></li><li><a href="/login.html">Log in</a></li></ul></nav></div><div class="ft-end"><p>© 2027 Glory Kids Ministries. All rights reserved.</p><ul><li><a href="/privacy-policy.html">Privacy Policy</a></li><li><a href="/terms-of-use.html">Terms of Service</a></li><li><a href="/refund-policy.html">Refund Policy</a></li><li><a href="/delivery-policy.html">Delivery Policy</a></li></ul></div></div></footer>
+<dialog id="look" aria-labelledby="lt"><button class="x" type="button" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m3 3 14 14M17 3 3 17"/></svg></button><div class="in"><div class="see"><div class="big"><img alt=""></div><div class="th"></div></div><div class="tx"><h2 id="lt"></h2><p class="m"></p><p class="l"></p><ul></ul><div class="row"><b></b><button class="btn" type="button">Add to cart</button></div><a>Read the full details</a></div></div></dialog>
 <div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
 <div class="cart-drawer" id="cart-drawer">
   <div class="cart-drawer__header">
     <div class="cart-drawer__title">
-      🛒 Your Cart
+      Your cart
       <span class="cart-count-badge" id="cart-count-badge">0</span>
     </div>
-    <button class="cart-drawer__close" onclick="closeCart()">✕</button>
+    <button type="button" aria-label="Close cart" class="cart-drawer__close" onclick="closeCart()">✕</button>
   </div>
   <div class="cart-drawer__items" id="cart-items">
     <div class="cart-empty">
-      <div class="cart-empty__icon">🛒</div>
+      
       <h2>Your cart is empty</h2>
-      <p>Add some products to get started!</p>
+      <p>Pick a pack to get started.</p>
     </div>
   </div>
   <div class="cart-drawer__footer" id="cart-footer" style="display:none;">
@@ -697,33 +155,19 @@
       <span>Subtotal</span>
       <span id="cart-total">$0</span>
     </div>
-    <div class="cart-note">💡 Instant digital downloads — no shipping</div>
+    <div class="cart-note">Instant digital download. Prices in US dollars.</div>
     <button class="cart-checkout-btn" onclick="goToCheckout()">
-      🔒 Proceed to Checkout
+      Go to checkout
     </button>
-    <div class="cart-payfast-note">
-      <span>Secure checkout</span>
-      <span>· Visa · Mastercard · Apple Pay</span>
-    </div>
+    
   </div>
 </div>
 
-<!-- Checkout now happens on its own page: checkout.html (see goToCheckout()) -->
 
-<!-- FLOATING CART FAB -->
-<div class="cart-fab" id="cart-fab" onclick="openCart()">
-  🛒 Cart
-  <span class="cart-fab__count" id="fab-count">0</span>
-</div>
-
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
-
-<!-- Checkout happens on checkout.html — see goToCheckout() below. -->
-
-
-<!-- SCRIPTS -->
-<script src="app.js"></script>
+<div class="toast" id="toast" role="status"></div>
+<script type="application/json" id="packData">[]</script>
+<script src="/app.js"></script>
+<script src="/lib/listings.js"></script>
 <script>
   /* ══════════════════════════════════════════════════════════════
      SHOP CART & CHECKOUT LOGIC
@@ -739,15 +183,18 @@
   function addToCart(product) {
     const existing = cart.find(i => i.id === product.id);
     if (existing) {
-      showToast('✅ Already in cart! Open cart to checkout.');
+      showToast('Already in your cart.');
       openCart();
       return;
     }
+    // all six toolkits and a single one of them would charge for the same file twice
+    const KIT = /^made-to-encounter-.+-toolkit$/, ALL = 'made-to-encounter-toolkit-bundle', slugOf = id => (D.find(d => d.id === id) || {}).slug || '', mine = slugOf(product.id);
+    if (KIT.test(mine) && cart.some(i => slugOf(i.id) === ALL)) { showToast('All six toolkits are already in your cart.'); openCart(); return; }
+    if (mine === ALL && cart.some(i => KIT.test(slugOf(i.id)))) { cart = cart.filter(i => !KIT.test(slugOf(i.id))); showToast('Your single toolkit is part of all six, so we took it out.'); }
     cart.push(product);
     saveCart();
     renderCart();
     updateCartBadges();
-    showToast('✅ Added to cart: ' + product.name.split('—')[0].trim());
     openCart();
   }
 
@@ -778,21 +225,20 @@
     if (cart.length === 0) {
       container.innerHTML = `
         <div class="cart-empty">
-          <div class="cart-empty__icon">🛒</div>
           <h2>Your cart is empty</h2>
-          <p>Add some products to get started!</p>
+          <p>Pick a pack to get started.</p>
         </div>`;
       footer.style.display = 'none';
     } else {
       container.innerHTML = cart.map(item => `
         <div class="cart-item">
-          <div class="cart-item__icon" style="overflow:hidden;background:#66249A22;">${item.image ? `<img src="${item.image}" alt="" style="width:100%;height:100%;object-fit:cover;">` : '📖'}</div>
+          <div class="cart-item__icon" style="overflow:hidden;background:#66249A22;">${item.image ? `<img src="${item.image}" alt="" style="width:100%;height:100%;object-fit:cover;">` : ''}</div>
           <div class="cart-item__info">
             <div class="cart-item__name">${item.name}</div>
             <div class="cart-item__type">${item.type || 'Digital download'}</div>
             <div class="cart-item__price">${'$' + Number(item.price).toFixed(2).replace(/\.00$/, '')}</div>
           </div>
-          <button class="cart-item__remove" onclick="removeFromCart('${item.id}')" title="Remove">✕</button>
+          <button class="cart-item__remove" onclick="removeFromCart('${item.id}')" aria-label="Remove">Remove</button>
         </div>
       `).join('');
       footer.style.display = 'block';
@@ -819,8 +265,8 @@
       const el = document.getElementById(id);
       if (el) el.textContent = n;
     });
-    const fab = document.getElementById('cart-fab');
-    if (fab) fab.classList.toggle('visible', n > 0);
+        document.querySelectorAll('.bag').forEach(x => { x.dataset.n = n; x.querySelector('b').textContent = n; });
+  if (window.gkMarks) gkMarks();
   }
 
   // ── CHECKOUT ─────────────────────────────────────────────────────
@@ -832,31 +278,6 @@
     window.location.href = 'checkout.html';
   }
 
-  // ── FILTER & SEARCH ──────────────────────────────────────────────
-  function filterProducts(category, btn) {
-    if (btn) {
-      document.querySelectorAll('.shop-filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
-    document.querySelectorAll('.gk-pc, .featured-product').forEach(card => {
-      const match = category === 'all' || card.dataset.category === category;
-      card.style.display = match ? '' : 'none';
-    });
-    document.querySelectorAll('.shop-section-head').forEach(h => {
-      const grid = h.nextElementSibling;
-      const anyVisible = grid && [...grid.children].some(c => c.style.display !== 'none');
-      h.style.display = anyVisible ? '' : 'none';
-    });
-  }
-
-  function searchProducts(query) {
-    const q = query.toLowerCase();
-    document.querySelectorAll('.gk-pc').forEach(card => {
-      const name = (card.dataset.name || '').toLowerCase();
-      card.style.display = (!q || name.includes(q)) ? '' : 'none';
-    });
-  }
-
   // ── TOAST ────────────────────────────────────────────────────────
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -865,142 +286,53 @@
     setTimeout(() => t.classList.remove('show'), 3000);
   }
 
-  // ── FIRESTORE PRODUCTS ────────────────────────────────────────────
-  // When the admin has added products, render them in place of the
-  // hard-coded demo cards. Falls back to the static markup otherwise.
-  const CATEGORY_META = {
-    curriculum: { icon: '📚', title: 'Curriculum Series', blurb: 'Multi-week, fully scripted teaching series' },
-    bundle:     { icon: '📦', title: 'Bundles', blurb: 'Best value — big collections at a discount' },
-    resource:   { icon: '🎨', title: 'Activities & Printables', blurb: 'Coloring pages, bookmarks, crafts and printable resources' }
-  };
-  const money = n => '$' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
-  const priceOf = p => Number(p.priceUSD != null ? p.priceUSD : p.priceZAR || 0);
-  const GRADS = [['#66249A', '#00BFC4'], ['#FF4B32', '#FFB000'], ['#0B2E67', '#00BFC4'], ['#FFB000', '#66249A'], ['#00BFC4', '#7ED6A5'], ['#E13C24', '#009BA0']];
-  function gradFor(s) { let h = 0; for (let i = 0; i < (s || '').length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return GRADS[h % GRADS.length]; }
-  const KIND = { curriculum: 'Curriculum', bundle: 'Bundle', resource: 'Printable' };
-
-  function coverHtml(p) {
-    if (p.images && p.images[0]) return `<img src="${p.images[0]}" alt="${(p.title || '').replace(/"/g, '')}" loading="lazy">`;
-    const g = gradFor(p.title || p.id || '');
-    return `<div class="gk-pc__ph" style="--g1:${g[0]};--g2:${g[1]}">
-      <span class="gk-pc__ph-kind">${KIND[p.category] || 'Resource'}</span>
-      <span class="gk-pc__ph-name">${p.title || ''}</span>
-    </div>`;
+  
+let D = JSON.parse(document.getElementById('packData').textContent || '[]');
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],STILL=matchMedia('(prefers-reduced-motion: reduce)').matches,usd=n=>'$'+Number(n).toFixed(2).replace(/\.00$/,''),meta=d=>[d.s,d.a&&d.a[0].toLowerCase()+d.a.slice(1)].filter(Boolean).join(', '),safe=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+{const a=$('.nav__actions');if(a)a.insertAdjacentHTML('beforeend','<button class="bag" type="button" data-n="0" aria-label="Open your cart" onclick="openCart()"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 9h18l-1.4 15H6.4zM9.5 12V8a4.500 4.500 0 0 1 9 0v4"/></svg><b>0</b></button>')}
+const put=i=>{const d=D[i];if(window.gkMine&&gkMine(d.slug)){location.href=(window.GK_ROOT||'/')+'dashboard.html#library';return}addToCart({id:d.id,name:d.full||d.n,price:d.p,image:d.im[0]||'',type:d.file||'Digital download'})},has=i=>D[i]&&cart.some(x=>x.id===D[i].id);
+const fly=(i,from)=>{const bag=$('.bag');if(has(i)||STILL||!from||!from.animate||!bag||!D[i].im[0])return put(i);const a=from.getBoundingClientRect(),z=bag.getBoundingClientRect(),f=new Image;f.src=D[i].im[0];f.className='fly';f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;document.body.append(f);f.animate([{},{transform:`translate(${z.left+z.width/2-a.left-a.width/2}px,${z.top+z.height/2-a.top-a.height/2}px) scale(.07) rotate(12deg)`,opacity:.7}],{duration:620,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});setTimeout(()=>{f.remove();put(i)},640)};
+const look=$('#look'),flow=$('.flow');let books=[],at=0,seen=0,sx=null,moved=false;
+const turn=i=>{const N=books.length;if(!N)return;at=(i+N)%N;books.forEach((b,k)=>{let o=k-at;if(o>N/2)o-=N;if(o<-N/2)o+=N;const a=Math.abs(o),s=Math.sign(o);b.style.transform=o?`translateX(${s*(62+a*56)}%) translateZ(${-90-a*46}px) rotateY(${-s*46}deg)`:'translateZ(40px)';b.style.zIndex=20-a;b.style.opacity=a>4?0:1;b.style.setProperty('--dim',Math.min(.72,a*.2));b.style.visibility=a>4?'hidden':'visible';$('button',b).tabIndex=o?-1:0});
+  const d=D[at];$('.now').innerHTML=`<h2>${safe(d.n)}, ${usd(d.p)}</h2><p class="m">${safe(meta(d))}</p><p>${safe(d.l)}</p>`;gkMarks()};
+window.gkMarks=()=>{const own=i=>window.gkMine&&D[i]&&gkMine(D[i].slug);$$('[data-add]').forEach(b=>{const i=has(+b.dataset.add);b.classList.toggle('in',i);b.textContent=i?'In your cart':'Add to cart'});$('#nowadd').textContent=own(at)?'Open your library':has(at)?'In your cart':'Add to cart';if(look.open){const b=$('.tx .btn'),i=has(seen);b.classList.toggle('in',i);b.textContent=own(seen)?'Open your library':i?'In your cart':'Add to cart'}};
+$$('.arr').forEach(b=>b.onclick=()=>turn(at+ +b.dataset.d));
+flow.onpointerdown=e=>{sx=e.clientX;moved=false};addEventListener('pointerup',e=>{if(sx===null)return;const m=e.clientX-sx;sx=null;if(Math.abs(m)>40){moved=true;turn(at+(m<0?1:-1))}});addEventListener('pointercancel',()=>sx=null);
+flow.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();turn(at+d);$('button',books[at]).focus()}};
+const big=$('.big img'),pageAt=(d,k)=>{big.src=d.im[k]||'';big.alt=k?`${d.n}, sample page ${k}`:`${d.n} cover`;$$('.th button').forEach((b,j)=>j===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(!STILL)big.animate([{opacity:0,transform:'translateX(18px)'},{}],{duration:300,easing:'ease-out'})};
+const openPack=i=>{seen=i;const d=D[i];$('#lt').textContent=d.n;$('.tx .m').textContent=[meta(d),d.file].filter(Boolean).join('. ')+'.';$('.tx .l').textContent=d.l;$('.tx ul').innerHTML=d.f.slice(0,8).map(x=>'<li>'+safe(x)+'</li>').join('');$('.tx .row b').textContent=usd(d.p);const a=$('.tx a');a.href='/pack/'+encodeURIComponent(d.slug)+'/';a.hidden=false;$('.th').innerHTML=d.im.map((s,k)=>`<button type="button" aria-label="${k?'Sample page '+k:'Cover'}"><img src="${s}" alt=""></button>`).join('');$$('.th button').forEach((b,k)=>b.onclick=()=>pageAt(d,k));look.showModal();look.scrollTop=0;pageAt(d,0);gkMarks()};
+const wire=()=>{books=$$('.flow li');books.forEach((b,k)=>$('button',b).onclick=()=>{if(moved){moved=false;return}k===at?openPack(k):turn(k)});$$('[data-add]').forEach(b=>b.onclick=()=>fly(+b.dataset.add,$('img',b.closest('li'))));$$('[data-look]').forEach(b=>b.onclick=()=>openPack(+b.dataset.look));turn(Math.min(at,Math.max(0,books.length-1)))};
+$('#nowadd').onclick=()=>fly(at,$('img',books[at]));$('#nowlook').onclick=()=>openPack(at);$('.tx .btn').onclick=()=>{look.close();fly(seen,$('img',books[seen]))};
+$('.x',look).onclick=()=>look.close();look.addEventListener('click',e=>{if(e.target===look)look.close()});
+$$('.seg button').forEach(b=>b.onclick=()=>{$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));let n=0;$$('.goods li').forEach(l=>{l.hidden=!!b.dataset.f&&l.dataset.g!==b.dataset.f;if(!l.hidden&&!STILL)l.animate([{opacity:0,transform:'translateY(22px)'},{}],{duration:420,delay:n++*35,easing:'cubic-bezier(.2,.75,.15,1)',fill:'backwards'})})});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
+if(D.length)wire();
+document.addEventListener('DOMContentLoaded', async () => {
+  renderCart(); updateCartBadges();
+  if (new URLSearchParams(location.search).get('cancelled')) showToast('Payment cancelled. Your cart is still here.');
+  /* fresh prices and new packs straight from the admin panel */
+  if (window.GK && GK.listActiveProducts && window.GKList) {
+    try { const F = GKList.packs(await GK.listActiveProducts()); if (F.length && JSON.stringify(F) !== JSON.stringify(D)) { D = F; $('.flow').innerHTML = GKList.flow(D); $('.goods').innerHTML = GKList.goods(D); wire(); } } catch (e) {}
   }
-
-  function productCardHtml(p) {
-    const compare = p.compareAtUSD && p.compareAtUSD > priceOf(p) ? `<s>${money(p.compareAtUSD)}</s>` : '';
-    const note = p.fileNote ? `<span class="gk-pc__note">${p.fileNote}</span>` : '';
-    const tag = p.weeks ? `<span class="gk-pc__tag">${p.weeks}</span>` : (p.ageRange ? `<span class="gk-pc__tag">${p.ageRange}</span>` : '');
-    const payload = JSON.stringify({ id: p.id, name: p.title, price: priceOf(p), image: (p.images && p.images[0]) || '', type: p.fileNote || KIND[p.category] || 'Digital download' }).replace(/"/g, '&quot;');
-    // Title/image link to the SEO detail page (curriculum-pack.html); the
-    // "Add to cart" button stays a separate sibling so it isn't nested
-    // inside the <a> (and so quick-add from the grid still works as before).
-    const detailHref = p.slug ? `/pack/${encodeURIComponent(p.slug)}` : null;
-    const coverInner = `${tag}${note}${coverHtml(p)}`;
-    return `
-      <div class="gk-pc reveal" data-category="${p.category || 'resource'}" data-name="${(p.title || '').toLowerCase()}">
-        ${detailHref ? `<a href="${detailHref}" class="gk-pc__cover" style="text-decoration:none;">${coverInner}</a>` : `<div class="gk-pc__cover">${coverInner}</div>`}
-        <div class="gk-pc__body">
-          ${detailHref ? `<a href="${detailHref}" style="text-decoration:none;"><h3 class="gk-pc__title">${p.title || ''}</h3></a>` : `<h3 class="gk-pc__title">${p.title || ''}</h3>`}
-          <p class="gk-pc__blurb">${p.blurb || ''}</p>
-          <div class="gk-pc__foot">
-            <div class="gk-pc__price">${money(priceOf(p))}${compare}</div>
-            <button class="gk-pc__add" onclick='addToCart(${payload})'>Add&nbsp;to&nbsp;cart</button>
-          </div>
-        </div>
-      </div>`;
+  // Deep link from the pack pages: shop.html?add=<productId>
+  const addId = new URLSearchParams(location.search).get('add');
+  const listed = addId ? D.findIndex(d => d.id === addId) : -1;
+  if (listed > -1) { put(listed); history.replaceState(null, '', 'shop.html'); }
+  else if (addId && window.GK && GK.getProduct) {
+    try { const p = await GK.getProduct(addId); if (p && p.active) { const d = GKList.pack(p); addToCart({ id: d.id, name: d.full, price: d.p, image: d.im[0] || '', type: d.file || 'Digital download' }); history.replaceState(null, '', 'shop.html'); } } catch (e) {}
   }
-
-  async function renderShopProducts() {
-    const container = document.querySelector('#products .container');
-    const loading = document.getElementById('shop-loading');
-    if (!window.GK || !GK.listActiveProducts) { if (loading) loading.textContent = 'Products are temporarily unavailable.'; return; }
-    let products;
-    try { products = await GK.listActiveProducts(); } catch (e) { if (loading) loading.textContent = 'Products are temporarily unavailable.'; return; }
-    if (!products || !products.length) { if (loading) loading.textContent = 'New products coming soon.'; return; }
-    if (!container) return;
-
-    const featured = products.find(p => p.featured) || null;
-    const rest = products.filter(p => p !== featured);
-    const byCat = {};
-    rest.forEach(p => { (byCat[p.category] = byCat[p.category] || []).push(p); });
-
-    let html = '';
-    if (featured) {
-      const fPayload = JSON.stringify({ id: featured.id, name: featured.title, price: priceOf(featured), image: (featured.images && featured.images[0]) || '', type: featured.fileNote || 'Digital download' }).replace(/"/g, '&quot;');
-      const fCover = featured.images && featured.images[0]
-        ? `<img src="${featured.images[0]}" alt="">`
-        : `<div class="gk-pc__ph" style="--g1:${gradFor(featured.title)[0]};--g2:${gradFor(featured.title)[1]}"><span class="gk-pc__ph-name" style="font-size:1.2rem;">${featured.title}</span></div>`;
-      const fDetailHref = featured.slug ? `/pack/${encodeURIComponent(featured.slug)}` : null;
-      html += `
-      <div class="featured-product reveal" data-category="${featured.category || 'bundle'}">
-        ${fDetailHref ? `<a href="${fDetailHref}" class="featured-product__cover" style="text-decoration:none;">${fCover}</a>` : `<div class="featured-product__cover">${fCover}</div>`}
-        <div class="featured-product__info">
-          ${fDetailHref ? `<a href="${fDetailHref}" style="text-decoration:none;"><h2>${featured.title}</h2></a>` : `<h2>${featured.title}</h2>`}
-          <p>${featured.blurb || ''}</p>
-          ${(featured.features && featured.features.length) ? `<ul class="featured-product__includes">${featured.features.slice(0, 5).map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
-          <div class="featured-product__price-row">
-            <div>
-              <div class="featured-product__price">${money(priceOf(featured))}</div>
-              ${featured.compareAtUSD && featured.compareAtUSD > priceOf(featured) ? `<div class="featured-product__price-orig">${money(featured.compareAtUSD)}</div>` : ''}
-            </div>
-            <button class="btn btn--gold btn--lg" onclick='addToCart(${fPayload})'>🛒 Add to Cart</button>
-          </div>
-        </div>
-      </div>`;
-    }
-    html += `
-      <div class="guarantee-strip">
-        <div class="guarantee-item"><div class="guarantee-item__icon">⚡</div><h4>Instant Download</h4><p>Receive your PDFs immediately after payment.</p></div>
-        <div class="guarantee-item"><div class="guarantee-item__icon">🖨️</div><h4>Print-Ready</h4><p>A4 &amp; US Letter. Works with any printer.</p></div>
-        <div class="guarantee-item"><div class="guarantee-item__icon">🔄</div><h4>Lifetime Access</h4><p>Re-download anytime from your dashboard.</p></div>
-        <div class="guarantee-item"><div class="guarantee-item__icon">💬</div><h4>Ministry Support</h4><p>Questions about a lesson? We're here to help.</p></div>
-      </div>`;
-
-    Object.keys(CATEGORY_META).forEach(cat => {
-      if (!byCat[cat] || !byCat[cat].length) return;
-      const m = CATEGORY_META[cat];
-      html += `
-        <div class="shop-section-head"><div><h2>${m.icon} ${m.title}</h2><p>${m.blurb}</p></div></div>
-        <div class="product-grid">${byCat[cat].map(productCardHtml).join('')}</div>`;
-    });
-
-    container.innerHTML = html;
-    // Re-reveal (app.js observer already ran)
-    container.querySelectorAll('.reveal').forEach(el => el.classList.add('revealed'));
-  }
-
-  // ── INIT ──────────────────────────────────────────────────────────
-  document.addEventListener('DOMContentLoaded', async () => {
-    renderCart();
-    updateCartBadges();
-    await renderShopProducts();
-    if (new URLSearchParams(location.search).get('cancelled')) {
-      showToast('Payment cancelled — your cart is still here.');
-    }
-    // Deep link from the Curriculum Packs page: shop.html?add=<productId>
-    const addId = new URLSearchParams(location.search).get('add');
-    if (addId && window.GK && GK.getProduct) {
-      try {
-        const p = await GK.getProduct(addId);
-        if (p && p.active) {
-          addToCart({ id: p.id, name: p.title, price: Number(p.priceUSD != null ? p.priceUSD : p.priceZAR || 0), image: (p.images && p.images[0]) || '', type: p.fileNote || 'Digital download' });
-          history.replaceState(null, '', 'shop.html');
-        }
-      } catch (e) {}
-    }
-  });
+});
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="admin-data.js"></script>
-<script src="site-settings.js" defer></script>
-<script src="gk-forms.js" defer></script>
-<script src="auth.js"></script>
-<script src="chatbot.js" defer></script>
+<script src="/firebase-config.js"></script>
+<script src="/admin-data.js"></script>
+<script src="/site-settings.js" defer></script>
+<script src="/gk-forms.js" defer></script>
+<script src="/auth.js"></script>
+<script src="/member-kits.js"></script>
+<script src="/chatbot.js" defer></script>
 </body>
 </html>
