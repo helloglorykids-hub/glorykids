@@ -50,6 +50,11 @@
 # reuse assets without a round-trip. HTML is still always fresh.
 # ─────────────────────────────────────────────────────────────
 [[headers]]
+  for = "/made-to-encounter/art/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"   # 30 days
+
+[[headers]]
   for = "/images/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"   # 30 days

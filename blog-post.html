@@ -62,8 +62,7 @@
 <div class="page"><div class="wrap"><div id="postGlance"></div><div class="cols"><nav class="rail" aria-label="On this page"><p id="railTitle">On this page</p><details open><summary>On this page</summary><ul id="postToc"></ul></details><div class="rail__go"><button type="button" class="btn" id="railPdf" hidden>Get the free PDF</button><a class="btn navy" href="/glory-kids-curriculum.html#pricing">Start Membership</a></div><ul id="postTocMobile" hidden></ul></nav>
 <article class="body">
 <div id="postGallery" class="lesson-carousel" style="display:none;"><div class="lesson-carousel__track" id="postGalleryTrack"></div><button type="button" class="lesson-carousel__btn lesson-carousel__btn--prev" onclick="moveGallery(-1)" aria-label="Previous image">‹</button><button type="button" class="lesson-carousel__btn lesson-carousel__btn--next" onclick="moveGallery(1)" aria-label="Next image">›</button><div class="lesson-carousel__dots" id="postGalleryDots"></div></div>
-<div id="signupLockWrapTop" class="pdf" style="display:none;"><div class="pdfi" aria-hidden="true"><!--gk:pdfpics--></div><div class="pdft"><p class="h signupLockHeading">Download the Printable Lesson Pack (Free PDF)</p><p class="signupLockDesc">The whole lesson, ready to teach: a timed plan, game, Bible story, Holy Spirit activation, small group questions and a prayer. Your name and email unlocks this lesson and all 37 free lesson PDFs.</p><form class="gkfl-inline" id="pdfForm"><div class="gkfl-error" style="display:none;" role="alert"></div><label>First name<input name="firstName" required maxlength="60" autocomplete="given-name"></label><label>Last name<input name="lastName" required maxlength="60" autocomplete="family-name"></label><label>Email<input type="email" name="email" required autocomplete="email"></label><label>I am a<select name="role" required><option value="" disabled selected>Choose one</option><option value="parent">Parent or grandparent</option><option value="homeschool">Homeschool parent</option><option value="church_leader">Children’s pastor or ministry leader</option><option value="volunteer">Sunday School teacher or volunteer</option><option value="school">Christian school teacher</option><option value="other">Other</option></select></label><button type="submit" class="btn">Send me the free PDF</button></form><p class="fine">Instant download. No credit card required.</p></div></div>
-<div id="memberDownloadWrap" class="mailerlite-box" style="display:none;"><h2>Download the Lesson Pack</h2><p id="memberDownloadBlurb"></p><div id="memberDownloadBody"></div></div>
+<div id="signupLockWrapTop" class="pdf" style="display:none;"><div class="pdfi" aria-hidden="true"><!--gk:pdfpics--></div><div class="pdft"><p class="h signupLockHeading">Download the Printable Lesson Pack (Free PDF)</p><p class="signupLockDesc">The whole lesson, ready to teach: a timed plan, game, Bible story, Holy Spirit activation, small group questions and a prayer. Your name and email unlocks this lesson and all 37 free lesson PDFs.</p><form class="gkfl-inline" id="pdfForm"><div class="gkfl-error" style="display:none;" role="alert"></div><label>First name<input name="firstName" required maxlength="60" autocomplete="given-name"></label><label>Last name<input name="lastName" required maxlength="60" autocomplete="family-name"></label><label>Email<input type="email" name="email" required autocomplete="email"></label><label>I am a<select name="role" required><option value="" disabled selected>Choose one</option><option value="parent">Parent or grandparent</option><option value="homeschool">Homeschool parent</option><option value="church_leader">Children’s pastor or ministry leader</option><option value="volunteer">Sunday School teacher or volunteer</option><option value="school">Christian school teacher</option><option value="other">Other</option></select></label><button type="submit" class="btn">Send me the free PDF</button></form><p id="pdfLinks" class="pdfout" role="status"></p><p class="fine">Instant download. No credit card required.</p></div></div>
 <aside id="memberExtras" class="mx" style="display:none;"><div class="mx__pic" id="mxPic" aria-hidden="true"></div><div><p class="h" id="mxTitle">Coloring page and crafts</p><p id="mxText"></p><div class="acts" id="mxActs"><a class="btn" id="mxJoin" href="/glory-kids-curriculum.html#pricing">Start Membership</a><a class="mx__in" id="mxLogin" href="/login.html">Already a member? Log in</a><button type="button" class="btn" id="mxGet" hidden>Download for members</button></div><div id="mxLinks" role="status"></div></div></aside>
 <div id="postContent" class="post-prose"></div>
 <aside id="lessonMembershipUpsell" class="offer"><div><p class="h">Want every week planned like this?</p><p>A free lesson is one complete plan. Membership adds a choice of 60, 45 or 30 minutes, 3 games, 3 crafts and an object lesson every week, worship songs and a take-home page for every family. It also opens 89 coloring pages in your first year: one for each free lesson, plus a new one every week. You get 52 weeks of curriculum, with a brand-new series every month.</p><p class="offer__p"><strong>$29.99 a month.</strong> Cancel anytime.</p><div class="acts"><a href="/glory-kids-curriculum.html#pricing" class="btn" onclick="window.gtag&amp;&amp;gtag('event','membership_cta_clicked',{placement:'lesson'})">Start Membership</a><a class="offer__l" href="/church.html">Teaching as a church team?</a></div></div><img src="/images/rd/jan.webp" alt="Identity: who God says I am, a four-week series" loading="lazy"></aside>
@@ -338,7 +337,7 @@
     // The build already laid this text out. Only lay it out again if it was edited since.
     const lessonLook = post.category === 'free_lessons';
     if (contentEl.getAttribute('data-h') !== String(GKPost.hash(post.bodyHtml || ''))) {
-      const keep = ['signupLockWrapTop', 'memberDownloadWrap', 'lessonMembershipUpsell'].map(id => document.getElementById(id)).filter(Boolean);
+      const keep = ['signupLockWrapTop', 'lessonMembershipUpsell'].map(id => document.getElementById(id)).filter(Boolean);
       const home = document.querySelector('article.body');
       keep.forEach(el => home.insertBefore(el, contentEl));
       if (lessonLook) {
@@ -403,8 +402,10 @@
         document.getElementById('postDescription').textContent = post.excerpt;
         document.getElementById('postDescription').style.display = 'block';
       }
-      if (post.galleryImages && post.galleryImages.length) {
-        initGallery(post.galleryImages);
+      // Coloring pages are for members, so they never show in the public gallery.
+      var gallery = (post.galleryImages || []).filter(function (u) { return !/coloring-page/i.test(u); });
+      if (gallery.length) {
+        initGallery(gallery);
       }
     }
 
@@ -435,7 +436,7 @@
     // Copy varies slightly for the one flagged Premium Sample lesson — same
     // unlock mechanism (free account) as every other lesson, just framed as
     // a preview of the paid Membership curriculum rather than one of the 35.
-    function fillSignupLockBox(wrap, onUnlocked) {
+    function fillSignupLockBox(wrap) {
       wrap.style.display = 'block';
       var heading = wrap.querySelector('.signupLockHeading');
       var desc = wrap.querySelector('.signupLockDesc');
@@ -449,10 +450,6 @@
         if (heading) heading.textContent = 'Download the Printable Lesson Pack (Free PDF)';
         if (desc) desc.textContent = 'The whole lesson, ready to teach: a timed plan, game, Bible story, Holy Spirit activation, small group questions and a prayer. Your name and email unlocks this lesson and all 37 free lesson PDFs.';
       }
-      var cta = wrap.querySelector('.signupLockCta');
-      if (cta) cta.addEventListener('click', function () { GKFreeLibrary.requireAccess(onUnlocked); });
-      var inline = wrap.querySelector('form.gkfl-inline');
-      if (inline) GKFreeLibrary.bindForm(inline, onUnlocked);
     }
 
     var lessonFiles = Array.isArray(post.files) ? post.files.filter(function (f) { return f && f.path; }) : [];
@@ -466,29 +463,12 @@
     if (ctaBoxEl) ctaBoxEl.style.display = '';
 
     setupMemberExtras(post);
-    var downloadCtrl = setupMemberDownload(post, lessonFiles);
-
     if (hasPdfOffer) {
       if (window.gkPdfOffer) gkPdfOffer();
-      // Shown by default (we don't know unlock state synchronously yet);
-      // setupMemberDownload() hides these once we confirm the visitor has
-      // unlocked the free library and shows the real download box instead.
-      ['signupLockWrap', 'signupLockWrapTop', 'signupLockWrapMid'].forEach(function (id) {
-        var el = document.getElementById(id);
-        // Already unlocked (signed in, or signed up on this browser before):
-        // the download box is showing, so the signup offer stays hidden.
-        if (el && downloadCtrl && downloadCtrl.isShown && downloadCtrl.isShown()) { el.style.display = 'none'; return; }
-        if (el) fillSignupLockBox(el, function () {
-          ['signupLockWrap', 'signupLockWrapTop', 'signupLockWrapMid'].forEach(function (lid) {
-            var lel = document.getElementById(lid); if (lel) lel.style.display = 'none';
-          });
-          if (downloadCtrl && downloadCtrl.unlock) downloadCtrl.unlock();
-          var dl = document.getElementById('memberDlBtn'); if (dl) { dl.click(); if (window.gkGoToPdf) gkGoToPdf(); }
-        });
-      });
+      fillSignupLockBox(document.getElementById('signupLockWrapTop'));
+      setupPdfForm(post, lessonFiles);
       var ctaBoxFwa = document.getElementById('postCtaBox');
       if (ctaBoxFwa) ctaBoxFwa.style.display = 'none';
-    } else {
     }
     if (window.gkFormsRescan) window.gkFormsRescan();
 
@@ -559,11 +539,6 @@
     document.getElementById('relatedPostsGrid').innerHTML = GKPost.cards(posts.map(p => ({ t: p.title, u: canonicalPathFor(p), i: p.featuredImage || '', k: p.category === 'free_lessons' ? 'lesson' : 'article' })));
   }
 
-  /* ── Member download pack ─────────────────────────────────────────
-     Shows the download box for any lesson that has files attached.
-     Every lesson unlocks with a free account now — no membership check —
-     so this is just "signed in → working download links, else → hidden
-     (the signup-lock box above already carries the pitch + email capture)." */
   // Coloring page and crafts: shown on the lesson, downloaded by members only.
   // The server checks the membership; this only changes the buttons.
   function setupMemberExtras(post) {
@@ -573,7 +548,15 @@
     document.getElementById('mxText').textContent = names.text;
     box.style.display = '';
     var get = document.getElementById('mxGet'), join = document.getElementById('mxJoin'), login = document.getElementById('mxLogin'), out = document.getElementById('mxLinks');
-    auth.onAuthStateChanged(function (u) { get.hidden = !u; join.hidden = login.hidden = !!u; });
+    // Everyone sees Start Membership until the server says this person is a member.
+    auth.onAuthStateChanged(async function (u) {
+      get.hidden = true; join.hidden = false; login.hidden = !!u;
+      if (!u) return;
+      try {
+        var r = await fetch('/api/member', { headers: { Authorization: 'Bearer ' + await u.getIdToken() } }), d = await r.json();
+        if (auth.currentUser === u && r.ok && d.membership && d.membership.active) { get.hidden = false; join.hidden = true; }
+      } catch (e) {}
+    });
     get.addEventListener('click', async function () {
       get.disabled = true; get.textContent = 'Preparing…'; out.textContent = '';
       try {
@@ -589,78 +572,29 @@
     });
   }
 
-  function setupMemberDownload(post, files) {
-    var wrap = document.getElementById('memberDownloadWrap');
-    var blurb = document.getElementById('memberDownloadBlurb');
-    var bodyEl = document.getElementById('memberDownloadBody');
-    if (!wrap || !files || !files.length) return;
-
-    function showLocked() {
-      // Not unlocked yet: the signup-lock boxes carry the "Get All 35+"
-      // CTA, so keep our download box hidden until they unlock.
-      wrap.style.display = 'none';
-    }
-
-    var memberShown = false;
-    function showMember() {
-      memberShown = true;
-      wrap.style.display = 'block';
-      wrap.classList.remove('mailerlite-box--locked');
-      // Old lock/signup boxes are redundant once we show a real download.
-      ['membershipLockWrap', 'membershipLockWrapTop', 'signupLockWrap', 'signupLockWrapTop', 'signupLockWrapMid'].forEach(function (id) {
-        var el = document.getElementById(id); if (el) el.style.display = 'none';
-      });
-      var tb = document.getElementById('topPdf'); if (tb) tb.textContent = 'Download the free PDF';
-      blurb.textContent = 'Everything you need to teach this lesson, ready to print.';
-      bodyEl.innerHTML = '<button id="memberDlBtn" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base px-7 py-3.5 rounded-xl transition-colors">Get download links</button><div id="memberDlLinks" class="mt-4 space-y-2"></div>';
-      document.getElementById('memberDlBtn').addEventListener('click', fetchLinks);
-    }
-
-    async function fetchLinks() {
-      var btn = document.getElementById('memberDlBtn');
-      var links = document.getElementById('memberDlLinks');
-      btn.disabled = true; btn.textContent = 'Preparing…';
+  // The free PDF. The yellow box with its name and email form stays on the page for
+  // everyone, signed in or not. Sending the form is what starts the download.
+  function setupPdfForm(post, files) {
+    var box = document.getElementById('signupLockWrapTop'), form = document.getElementById('pdfForm');
+    if (!box || !form || !files.length) return;
+    box.style.display = '';
+    var out = document.getElementById('pdfLinks');
+    async function send() {
+      var email = GKFreeLibrary.unlockedEmail();
+      out.textContent = 'Preparing your PDF…';
       try {
-        // Free lessons need no auth at all now — any of the 35 lessons is
-        // free for anyone who's unlocked the library (or an existing
-        // signed-in account from the old model). Pass along whichever
-        // email identifies them (old account or new free-library capture)
-        // purely so the admin can see who downloaded what — the server
-        // never uses it to gate access.
-        var identEmail = (auth.currentUser && auth.currentUser.email) || GKFreeLibrary.unlockedEmail() || '';
-        var res = await fetch('/api/free-lesson-file?post=' + encodeURIComponent(post.id) + (identEmail ? '&email=' + encodeURIComponent(identEmail) : ''));
+        var res = await fetch('/api/free-lesson-file?post=' + encodeURIComponent(post.id) + '&email=' + encodeURIComponent(email));
         var data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Could not prepare the download.');
-        links.innerHTML = (data.files || []).map(function (f) {
-          return '<a href="' + f.url + '" class="block bg-[var(--color-card)] border border-white/10 rounded-lg px-4 py-3 text-white hover:border-emerald-500 transition-colors">' + (f.name || 'Download').replace(/[<>&]/g, '') + '</a>';
-        }).join('');
-        btn.style.display = 'none';
+        if (!res.ok || !data.files || !data.files.length) throw new Error(data.error || 'We couldn’t prepare the PDF. Please try again.');
+        out.textContent = 'Your PDF is downloading. If it doesn’t start, use this link: ';
+        data.files.forEach(function (f) { var a = document.createElement('a'); a.href = f.url; a.textContent = (f.name || 'Free PDF').replace(/\.[a-z0-9]+$/i, ''); out.appendChild(a); });
         GKFreeLibrary.track('free_lesson_downloaded', { post_id: post.id });
-      } catch (e) {
-        btn.disabled = false; btn.textContent = 'Get download links';
-        links.innerHTML = '<p class="text-sm text-orange-400">' + e.message + '</p>';
-      }
+        if (data.files.length === 1) location.href = data.files[0].url;
+      } catch (e) { out.textContent = e.message; }
     }
-
-    // Resolve auth state once it settles — an existing signed-in account
-    // (old model) OR having unlocked the free library (new model) both
-    // grant access, no membership check needed for these 35 lessons. Only
-    // decide once: onAuthStateChanged can fire again later, and re-running
-    // showMember() would wipe out download links the visitor already
-    // revealed. The signup-lock CTA's own unlock() call bypasses decide()
-    // entirely, so this guard doesn't block that path.
-    var handled = false;
-    function decide(user) {
-      if (handled) return; handled = true;
-      if (user || GKFreeLibrary.isUnlocked()) showMember(); else showLocked();
-    }
-    if (auth.currentUser !== null && auth.currentUser !== undefined) decide(auth.currentUser);
-    else {
-      var t = setTimeout(function () { decide(auth.currentUser || null); }, 2500);
-      auth.onAuthStateChanged(function (u) { clearTimeout(t); decide(u); });
-    }
-
-    return { unlock: showMember, isShown: function () { return memberShown; } };
+    GKFreeLibrary.bindForm(form, send);
+    GKFreeLibrary.prefill(form);
+    auth.onAuthStateChanged(function (u) { if (u) GKFreeLibrary.prefill(form, u); });
   }
 
   onFirebaseReady(loadPost);
@@ -687,7 +621,7 @@
     var btn = document.getElementById('topPdf'), free = document.getElementById('topFree'), form = document.getElementById('pdfForm');
     var shown = function (id) { var el = document.getElementById(id); return el && el.style.display !== 'none' ? el : null; };
     window.gkGoToPdf = function () {
-      var box = shown('memberDownloadWrap') || shown('signupLockWrapTop') || shown('postCtaBox');
+      var box = shown('signupLockWrapTop') || shown('postCtaBox');
       if (!box) return;
       var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY - (matchMedia('(max-width:900px)').matches ? 146 : 96), behavior: still ? 'auto' : 'smooth' });
@@ -698,7 +632,6 @@
     btn.addEventListener('click', gkGoToPdf);
     if (window.GKFreeLibrary) {
       GKFreeLibrary.bindForm(form);
-      if (GKFreeLibrary.isUnlocked()) { btn.textContent = 'Download the free PDF'; document.getElementById('railPdf').textContent = 'Download the free PDF'; document.getElementById('signupLockWrapTop').style.display = 'none'; }
     }
     window.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && String(e.key).toLowerCase() === 'p') { e.preventDefault(); e.stopPropagation(); gkGoToPdf(); }

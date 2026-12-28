@@ -123,3 +123,5 @@ main h1{font-size:clamp(2.2rem,3.9vw,3.6rem)!important}
 /* Articles with no headings have nothing to list under "On this page" */
 .rail:not(:has(#postToc li+li))>:is(p,details){display:none}
 @media(max-width:900px){.rail:not(:has(#postToc li+li)){display:none}#postDescription[style*="none"]+.acts{margin-top:18px}}
+
+.pdfout{font-weight:600}.pdfout:empty{display:none}.pdfout a{font-weight:800;text-decoration:underline;overflow-wrap:anywhere}

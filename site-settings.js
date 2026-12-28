@@ -115,7 +115,8 @@
 
   /* ---------- feature: favicon + icons ---------- */
   function applyIcons(cfg) {
-    if (cfg.faviconUrl) {
+    // build.js already puts a small copy of this icon in the page.
+    if (cfg.faviconUrl && cfg.faviconUrl.indexOf('1788629595584_Glory_Kids_Ministry_Favicon') < 0) {
       document.head.querySelectorAll('link[rel="icon"],link[rel="shortcut icon"]').forEach(function (n) { n.remove(); });
       upsertLink('icon', cfg.faviconUrl);
     }

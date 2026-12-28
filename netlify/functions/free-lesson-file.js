@@ -1,12 +1,11 @@
 /* GET /api/free-lesson-file
-   No auth header — the 35 free lessons are free for everyone, gated only
-   by the email-capture step on the client (see free-library.js), not by
-   who's asking here. Only ever serves posts in the free_lessons category;
-   everything else (curriculum, paid packs) still goes through
-   member-file.js and its membership check, untouched.
+   The 37 free lessons are free for anyone who gives their name and email first
+   (see free-library.js), so ?email= is required here. Only the free PDF is served:
+   coloring pages, crafts and templates go through member-file.js and its
+   membership check.
 
-     ?post=<postId>            → { files: [{ name, url }] }   (whole pack)
-     ?post=<postId>&f=<i>      → { url, name }                 (one file)
+     ?post=<postId>&email=     → { files: [{ name, url }] }   (whole pack)
+       …&f=<i>                 → { url, name }                 (one file)
 */
 'use strict';
 const { db, bucket, configured, FieldValue } = require('./_lib/firebase');
@@ -25,6 +24,9 @@ exports.handler = async (event) => {
 
   const q = event.queryStringParameters || {};
   if (!q.post) return json(400, { error: 'Nothing requested.' });
+
+  const email = String(q.email || '').trim().toLowerCase().slice(0, 250);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(401, { error: 'Please enter your name and email first.', needsEmail: true });
 
   const postSnap = await db.collection('posts').doc(String(q.post)).get();
   if (!postSnap.exists) return json(404, { error: 'Lesson not found.' });
@@ -54,7 +56,6 @@ exports.handler = async (event) => {
   // free-library capture; the client sends whichever it has. Best-effort:
   // never fail the actual download over a tracking write.
   try {
-    const email = String(q.email || '').trim().toLowerCase().slice(0, 250);
     await Promise.all([
       db.collection('lessonDownloads').add({
         postId: String(q.post), title, email, downloadedAt: Date.now()

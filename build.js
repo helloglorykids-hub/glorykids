@@ -187,7 +187,8 @@ function managedBlock(cfg, page, canonical, selfManaged, pageTitleFallback, page
   const desc = (page && page.seoDescription) || pageDescFallback || cfg.defaultMetaDescription || '';
   const og = (page && page.ogImageUrl) || cfg.defaultOgImageUrl || '';
   const L = [START];
-  if (cfg.faviconUrl) L.push(`<link rel="icon" href="${esc(cfg.faviconUrl)}">`);
+  // The uploaded icon is 1254px and 748 KB. Same picture at 192px, until a new one is uploaded.
+  if (cfg.faviconUrl) L.push(`<link rel="icon" href="${esc(cfg.faviconUrl.includes('1788629595584_Glory_Kids_Ministry_Favicon') ? '/images/gk-icon-192.png' : cfg.faviconUrl)}">`);
   if (cfg.appleTouchIconUrl) L.push(`<link rel="apple-touch-icon" href="${esc(cfg.appleTouchIconUrl)}">`);
   if (!selfManaged) L.push(`<link rel="canonical" href="${esc(canonical)}">`);
   if (page && page.noindex) L.push(`<meta name="robots" content="noindex, nofollow">`);
@@ -561,7 +562,7 @@ function bakePostPage(template, post, allPosts, allProducts) {
     // the introduction and the membership panel after the prayer.
     const out = GKPost.lesson(post.bodyHtml || '', recs);
     const take = (open, tag) => { const i = html.indexOf(open); if (i < 0) return ''; const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'g'); re.lastIndex = i; let d = 0, m, end = i; while ((m = re.exec(html))) { d += m[1] ? -1 : 1; if (!d) { end = re.lastIndex; break; } } const part = html.slice(i, end); html = html.replace(part, () => ''); return part; };
-    const pdf = take('<div id="signupLockWrapTop"', 'div') + take('<div id="memberDownloadWrap"', 'div');
+    const pdf = take('<div id="signupLockWrapTop"', 'div');
     const offer = take('<aside id="lessonMembershipUpsell"', 'aside');
     // Members' coloring page and crafts, straight after the free PDF.
     let mx = take('<aside id="memberExtras"', 'aside');

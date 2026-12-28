@@ -128,6 +128,8 @@ window.GKFreeLibrary = (function () {
     var role = form.role ? form.role.value : '';
     var errEl = form.querySelector('.gkfl-error');
     if (errEl) { errEl.style.display = 'none'; }
+    // Already signed up with this address: no second sign-up, straight to the PDF.
+    if (form.gkBound && email && email.toLowerCase() === unlockedEmail().toLowerCase()) { if (form.gkUnlocked) form.gkUnlocked(); return; }
     if (!name || !lastName || !email || !role) return;
 
     var btn = form.querySelector('button[type="submit"]');
@@ -172,11 +174,24 @@ window.GKFreeLibrary = (function () {
     form.addEventListener('submit', handleSubmit);
   }
 
+  // Fills in what we already know. Someone who signed up here before only has to press the button.
+  function prefill(form, user) {
+    var parts = String((user && user.displayName) || '').trim().split(/\s+/);
+    if (!form.email.value) form.email.value = unlockedEmail() || (user && user.email) || '';
+    if (parts[0] && !form.firstName.value) { form.firstName.value = parts[0]; form.lastName.value = form.lastName.value || parts.slice(1).join(' '); }
+    var fit = function () {
+      var known = !!unlockedEmail() && form.email.value.trim().toLowerCase() === unlockedEmail().toLowerCase();
+      [form.firstName, form.lastName, form.role].forEach(function (f) { f.required = !known; });
+    };
+    fit();
+    if (!form.gkFit) { form.gkFit = true; form.email.addEventListener('input', fit); }
+  }
+
   function requireAccess(onReady) {
     track('free_lesson_cta_clicked', {});
     if (isUnlocked()) { if (onReady) onReady(); return; }
     openModal(onReady);
   }
 
-  return { requireAccess: requireAccess, bindForm: bindForm, isUnlocked: isUnlocked, unlockedEmail: unlockedEmail, track: track };
+  return { requireAccess: requireAccess, prefill: prefill, bindForm: bindForm, isUnlocked: isUnlocked, unlockedEmail: unlockedEmail, track: track };
 })();

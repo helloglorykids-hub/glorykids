@@ -103,3 +103,14 @@ test('coloring pages and crafts on a free lesson open for members only', async (
   assert.equal((await call('member-file', 'solo', null, { post: 'f1', f: '1' })).name, 'Coloring Page.pdf');
   assert.equal((await call('member-file', 'solo', null, { post: 'f1' })).files.length, 2);
 });
+test('the free lesson PDF needs an email, and never includes members’ files', async () => {
+  store.posts.f1.memberFiles = [{ path: 'lesson-files/coloring.pdf', name: 'Coloring.pdf' }];
+  for (const email of [undefined, '', 'nope', 'a@b']) assert.equal((await call('free-lesson-file', null, null, { post: 'f1', email })).code, 401);
+  const d = await call('free-lesson-file', null, null, { post: 'f1', email: 'mom@x.org' });
+  assert.equal(d.code, 200); assert.equal(d.files.length, 1); assert.ok(!JSON.stringify(d).includes('coloring'));
+  assert.ok(!JSON.stringify(await call('free-lesson-file', null, null, { post: 'f1', email: 'mom@x.org', f: '1' })).includes('coloring'));
+  assert.equal((await call('member-file', null, null, { post: 'f1', extra: '1' })).code, 401);
+  assert.equal((await call('member-file', 'free', null, { post: 'f1', extra: '1' })).code, 403);
+  assert.equal((await call('member-file', 'free', null, { post: 'f1', f: '1' })).code, 403);
+  assert.equal((await call('member-file', 'solo', null, { post: 'f1', extra: '1' })).code, 200);
+});

@@ -6,6 +6,9 @@
    from the website and the person's account in plain sentences.
    The thinking, limits and safety rules are in _lib/chat.js. */
 import Anthropic from '@anthropic-ai/sdk';
+// Our _lib files use these two. Netlify only packs what this file names itself.
+import 'firebase-admin';
+import 'nodemailer';
 import firebase from './_lib/firebase.js';
 import memberArea from './member.js';
 import membership from './_lib/membership.js';
