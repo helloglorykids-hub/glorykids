@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Your activity suggestions | Made to Encounter</title>
+  <title>Your child’s guide | Made to Encounter</title>
   <meta name="robots" content="noindex" />
   <!-- Social cards: self-managed (id="metaOgTitle" tells build.js not to inject the generic site image).
        The result/thank-you way lives only in the browser (sessionStorage / #fragment), so scrapers see the
        default Dreamer card; per-way cards are ready in /made-to-encounter/art/og/. -->
   <link rel="canonical" href="https://www.glorykidsministry.com/made-to-encounter/result/" />
-  <meta property="og:title" id="metaOgTitle" content="Your activity suggestions | Made to Encounter" />
+  <meta property="og:title" id="metaOgTitle" content="Your child’s guide | Made to Encounter" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.glorykidsministry.com/made-to-encounter/result/" />
   <meta property="og:description" content="Jesus loves to meet with your kids. Find a free guide with a Bible story, a simple prayer and things to enjoy together at home." />
@@ -48,11 +48,6 @@
   <div class="wrap">
     <section id="reveal" aria-live="polite"><!-- rendered by result.js --></section>
 
-    <div class="any" id="any">
-      <p class="kicker">Or choose any way for your guide</p>
-      <ul id="any-list"></ul>
-    </div>
-
     <p class="disclaimer">This is a Christian resource to help you choose activities, not a validated assessment or a way to determine your child's spiritual identity.</p>
 
     <section class="capture" aria-labelledby="cap-title">
@@ -60,7 +55,6 @@
       <h2 id="cap-title">Where can we send your guide?</h2>
       <p>We’ll send your free guide to your inbox so you can read the Bible story, pray and enjoy the first activity together.</p>
       <p>Guide: <strong id="guide-name"></strong></p>
-      <p class="field-err" id="guide-err" hidden></p>
       <form id="capture" novalidate>
         <div class="row">
           <div class="field"><label for="fn">Your first name</label><input id="fn" name="firstName" autocomplete="given-name" maxlength="60" required aria-describedby="fn-err" /><p class="field-err" id="fn-err" hidden></p></div>

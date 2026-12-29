@@ -118,7 +118,7 @@ function answer(value) {
 }
 
 function finish() {
-  const result = scoreAnswers(list, state.answers); // { kind, suggested } — no numbers
+  const result = scoreAnswers(list, state.answers); // one guide, no numbers
   store.set(KEY_RESULT, result);
   count('quiz_complete'); // event name only — the result never leaves this tab
   location.href = new URL('../result/', location.href).href;
