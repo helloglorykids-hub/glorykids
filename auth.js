@@ -275,9 +275,18 @@ async function handleSignup(e) {
 // the button click isn't popup-blocked; if a browser blocks it anyway
 // (auth/popup-blocked), fall back to the redirect, which still works in
 // Chrome/Edge.
+// Google refuses to sign anyone in from the small browser inside apps like
+// Facebook and Instagram, so tell people what to do instead of failing.
+const IN_APP_BROWSER = /FBAN|FBAV|Instagram|Pinterest|TikTok|musical_ly|BytedanceWebview|Snapchat|; wv\)/i;
 async function signInWithGoogle() {
   clearAuthError('login-error');
   clearAuthError('signup-error');
+  if (IN_APP_BROWSER.test(navigator.userAgent)) {
+    const msg = 'Google doesn’t allow sign-in inside this app. Open this page in Safari or Chrome, or use your email and password below.';
+    showAuthError('login-error', msg);
+    showAuthError('signup-error', msg);
+    return;
+  }
   try {
     const result = await auth.signInWithPopup(googleProvider);
     if (result && result.user) {

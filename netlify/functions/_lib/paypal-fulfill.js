@@ -107,7 +107,15 @@ async function activateSubscription({ subId, ppEventId, amountUSD }) {
     pastDueSince: FieldValue.delete()
   };
   if (sub.orgName) userPatch.orgName = sub.orgName;
-  await db.collection('users').doc(String(sub.uid)).set(userPatch, { merge: true });
+  const userRef = db.collection('users').doc(String(sub.uid));
+  // Paying can create this record before the browser has saved the person's
+  // profile. Fill in who they are, or they show up as "No name".
+  const known = (await userRef.get()).data() || {};
+  if (!known.email && sub.email) userPatch.email = sub.email;
+  if (!known.displayName && sub.name) userPatch.displayName = sub.name;
+  if (known.isAdmin === undefined) userPatch.isAdmin = false;
+  if (!known.createdAt) userPatch.createdAt = sub.createdAt || Date.now();
+  await userRef.set(userPatch, { merge: true });
 
   if (accountPlan === 'church') {
     try {

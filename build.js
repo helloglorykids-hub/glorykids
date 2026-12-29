@@ -1026,11 +1026,12 @@ function packBody(prod, copy, faq, allPosts, allProducts) {
     pics.map(([u, l], i) => `<button type="button" aria-label="${esc(l)}"${i ? '' : ' aria-current="true"'}><img src="${esc(u)}" alt=""></button>`).join('') +
     `</div><button type="button" class="pkb gk-lit" aria-label="Enlarge this page"><img src="${esc(pics.length ? pics[0][0] : '')}" alt="${esc(short + ' cover')}" fetchpriority="high"><img class="gk-halo" src="${esc(pics.length ? pics[0][0] : '')}" alt="" aria-hidden="true"></button><p class="pkc" aria-live="polite">Click a page to look inside</p></div>` +
     `<div class="pki"><h1>${String(esc((pg && pg.h1) || (copy && copy.h1) || prod.title)).replace(/\d+-Week/g, '<span style=\"white-space:nowrap\">$&</span>')}</h1>${pg ? `<p class="sub">${esc(pg.sub)}</p>` : ''}<p class="d">${esc(pg ? pg.d : prod.blurb || '')}</p>` +
+    (kit ? `<div class="first"><p><b>Take the free quiz first</b>${pg.all ? 'These toolkits work best when you know how your child enjoys time with Jesus. The quiz shows you which one to start with.' : 'This toolkit works best when it matches your child. The quiz shows you which of the six fits them.'}</p><a class="btn" href="${KITS.QUIZ}">Take the free quiz</a></div>` : '') +
     `<div class="buy"${kit ? ` data-kit="${esc(prod.slug)}"` : ''}><b id="packPrice">${money(price)}</b>${hasFiles ? `<a class="btn" href="/shop.html?add=${encodeURIComponent(prod.id || '')}">Add to cart</a>` : '<a class="btn" aria-disabled="true">Coming soon</a>'}</div><small>${kit ? 'Pay once. Download it right away and print it as often as you like.' : 'Instant download, for your whole church, school or home.'}</small>` +
     `<div class="orjoin"><p>${member ? `<b>Included in Membership</b>Get ${kit ? 'all six toolkits' : 'this pack'} and a new series every month for $29.99 a month` : 'Teach a brand-new series every month for $29.99 a month'}</p><a class="btn line" href="${JOIN}">Start Membership</a></div>` +
     (free ? `<p class="try"><a href="${esc(postUrl(free))}">${esc((pg && pg.try) || 'Try a free lesson first')}</a></p>` : '') +
     (whole ? `<p class="try"><a href="${esc(packUrl(whole))}">Get all six toolkits for ${money(whole.priceUSD)}</a></p>` : '') +
-    (kit ? `<p class="try"><a href="${KITS.QUIZ}">Not sure which one? Take the free quiz</a></p>` : '') + '</div></div></section>';
+    '</div></div></section>';
   if (pg) {
     const ink = [['purple', 'cream'], ['teal', 'navy'], ['navy', 'cream'], ['coral', 'black']], w = pg.word === undefined ? 'Week' : pg.word;
     h += `<section class="wk"><div class="wrap"><h2>${esc(pg.head)}</h2><ol class="wks" data-n="${pg.weeks.length}">` + pg.weeks.map(([f, t, st, ref, line], i) =>

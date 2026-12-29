@@ -14,6 +14,7 @@
 const { admin, db, configured } = require('./_lib/firebase');
 const { cancelSubscription } = require('./_lib/payfast');
 const { api: paypalApi } = require('./_lib/paypal');
+const { syncFromPayPal } = require('./_lib/paypal-sync');
 const { json, parseBody } = require('./_lib/http');
 const { paidUntil } = require('./_lib/membership');
 
@@ -48,12 +49,24 @@ exports.handler = async (event) => {
     const snap = await db.collection('subscriptions').where('uid', '==', uid).get();
     const subs = snap.docs.map(d => ({ id: d.id, ...d.data() }))
       .filter(s => s.status === 'active' || s.status === 'pending' || s.status === 'past_due')
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      // The open membership first, never an unfinished attempt made after it.
+      .sort((a, b) => (a.status === 'pending') - (b.status === 'pending') || (b.createdAt || 0) - (a.createdAt || 0));
     if (!subs.length) return json(404, { error: 'No active membership found on your account.' });
     sub = subs[0];
   }
 
-  if (!sub.pfToken && !sub.ppSubscriptionId) {
+  const linked = sub.pfToken || sub.ppSubscriptionId;
+  if (!linked && sub.status !== 'pending' && !sub.paidOnce && !sub.comped) {
+    // Opened by hand with no PayPal number, so we can't stop the payment
+    // from here. Saying "cancelled" would leave PayPal charging them.
+    await db.collection('tickets').add({
+      name: sub.name || 'Member', email: sub.email,
+      message: `${sub.email} wants to cancel, but no PayPal payment is linked to their membership. Please find it in PayPal, link it in People, then cancel.`,
+      transcript: [], status: 'open', source: 'membership-cancel', createdAt: Date.now()
+    }).catch(() => {});
+    return json(502, { error: 'We couldn’t cancel automatically. Our team has been notified and will confirm your cancellation by email within one business day.' });
+  }
+  if (!linked && sub.status === 'pending') {
     // First payment hasn't cleared yet — just mark it so the notify/webhook
     // handler ignores it whenever it does show up.
     await db.collection('subscriptions').doc(sub.id).set({
@@ -62,7 +75,13 @@ exports.handler = async (event) => {
     return json(200, { ok: true, note: 'Your pending subscription has been stopped.' });
   }
 
-  if (sub.ppSubscriptionId) {
+  if (!linked) {
+    // Free, or one payment for the whole year: nothing left to stop.
+  } else if (sub.ppSubscriptionId) {
+    // Pick up the latest renewal first, so access runs to the end of the
+    // time they have really paid for.
+    const { patch } = await syncFromPayPal(db.collection('subscriptions').doc(sub.id), sub);
+    if (patch.lastPaymentAt) sub.lastPaymentAt = patch.lastPaymentAt;
     const r = await paypalApi('POST', `/v1/billing/subscriptions/${encodeURIComponent(sub.ppSubscriptionId)}/cancel`, {
       reason: 'Cancelled by ' + (adminSubId ? 'admin' : 'member')
     });

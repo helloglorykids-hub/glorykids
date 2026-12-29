@@ -10,12 +10,12 @@
    silently not happening looks identical to renewal succeeding until the
    member's access lapses with no warning.
 
-   Read-only against PayPal (GET only) and non-destructive against Firestore:
-   it never flips our own status/access, only records what PayPal reports
-   (ppRealStatus, ppRealStatusCheckedAt) so the admin can see and decide. */
+   Read-only against PayPal (GET only). It never flips our own status or
+   access. It records what PayPal reports and adds any renewal payment the
+   webhook missed (see _lib/paypal-sync.js). */
 'use strict';
 const { admin, db } = require('./_lib/firebase');
-const { api } = require('./_lib/paypal');
+const { syncFromPayPal } = require('./_lib/paypal-sync');
 const { json } = require('./_lib/http');
 
 exports.handler = async (event) => {
@@ -39,21 +39,20 @@ exports.handler = async (event) => {
     .where('status', 'in', ['active', 'past_due'])
     .get();
 
-  const results = [];
-  for (const doc of snap.docs) {
+  const results = [], unlinked = [];
+  await Promise.all(snap.docs.map(async doc => {
     const sub = doc.data();
-    if (!sub.ppSubscriptionId) continue; // legacy PayFast or never-linked — nothing to check
-    let realStatus = null;
-    try {
-      const { ok, data } = await api('GET', `/v1/billing/subscriptions/${encodeURIComponent(sub.ppSubscriptionId)}`);
-      realStatus = ok ? data.status : ('lookup-failed:' + (data.name || 'unknown'));
-    } catch (e) {
-      realStatus = 'lookup-error';
+    if (!sub.ppSubscriptionId) {
+      // Free and paid-once memberships have nothing to compare. Anyone else
+      // is marked as paying with no PayPal payment behind it, so say so.
+      if (!sub.comped && !sub.paidOnce && !sub.pfToken) unlinked.push({ id: doc.id, email: sub.email, name: sub.name || '' });
+      return;
     }
-    await doc.ref.set({ ppRealStatus: realStatus, ppRealStatusCheckedAt: Date.now() }, { merge: true }).catch(() => {});
-    const mismatch = !realStatus || !realStatus.startsWith('lookup') ? realStatus !== 'ACTIVE' : true;
-    results.push({ id: doc.id, email: sub.email, planKey: sub.planKey, ourStatus: sub.status, ppRealStatus: realStatus, mismatch });
-  }
+    const { status, renewals, patch } = await syncFromPayPal(doc.ref, sub);
+    results.push({ id: doc.id, email: sub.email, planKey: sub.planKey, ourStatus: sub.status, ppRealStatus: status,
+      lastPaymentAt: patch.ppLastPaymentAt || null, nextPaymentAt: patch.ppNextPaymentAt || null, failed: patch.ppFailedPayments || 0,
+      renewals, mismatch: status !== 'ACTIVE' });
+  }));
 
-  return json(200, { ok: true, checked: results.length, mismatches: results.filter(r => r.mismatch), all: results });
+  return json(200, { ok: true, checked: results.length, mismatches: results.filter(r => r.mismatch), all: results, unlinked });
 };

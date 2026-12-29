@@ -61,7 +61,10 @@ exports.handler = async (event) => {
     if (ppSub.status !== 'ACTIVE') return json(400, { error: `PayPal says this subscription is ${ppSub.status}, not ACTIVE — no payment to link.` });
     const expectedPlanId = EXPECTED_PP_PLAN_ID[sub.planKey];
     if (expectedPlanId && ppSub.plan_id !== expectedPlanId) return json(400, { error: 'That PayPal subscription is for a different plan.' });
-    if (ppSub.custom_id && ppSub.custom_id !== String(subId)) {
+    const other = ppSub.custom_id && ppSub.custom_id !== String(subId) ? (await db.collection('subscriptions').doc(ppSub.custom_id).get()).data() : null;
+    // An already-open membership may have been paid through another of the
+    // same person's attempts. That is still their payment.
+    if (ppSub.custom_id && ppSub.custom_id !== String(subId) && !(sub.status === 'active' && other && other.uid === sub.uid)) {
       // Paid through another of this member's checkout attempts — that
       // record is the one to activate (the webhook normally does it).
       return json(400, { error: 'That PayPal payment belongs to a different checkout record (' + ppSub.custom_id + '). Activate that row instead.' });
@@ -69,6 +72,8 @@ exports.handler = async (event) => {
     const lastPayment = ppSub.billing_info && ppSub.billing_info.last_payment;
     amountUSD = lastPayment && lastPayment.amount ? Number(lastPayment.amount.value) : undefined;
     await subRef.set({ ppSubscriptionId, ppPlanId: ppSub.plan_id || null }, { merge: true });
+    // Already open: only the link was missing. Don't log or email a second first payment.
+    if (sub.status === 'active') return json(200, { ok: true, linked: true });
   } else {
     await subRef.set({ comped: true, compedBy: adminUid, compedAt: Date.now() }, { merge: true });
   }

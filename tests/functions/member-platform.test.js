@@ -19,7 +19,7 @@ stub('rate-limit.js', { allow: async () => true });
 stub('tokens.js', { sign: () => 'token', verify: () => null });
 stub('mailerlite.js', { upsert: async () => {} });
 stub('payfast.js', { cancelSubscription: async () => ({ ok: true }) });
-stub('paypal.js', { api: async (m, url) => (paypalWorks ? (cancelled.push(url), { ok: true, status: 204, data: {} }) : { ok: false, status: 500, data: {} }) });
+stub('paypal.js', { api: async (m, url) => (paypalWorks ? (m === 'POST' && cancelled.push(url), { ok: true, status: 204, data: {} }) : { ok: false, status: 500, data: {} }) });
 
 const fn = n => require('../../netlify/functions/' + n).handler;
 const call = async (name, uid, body, qs) => { const r = await fn(name)({ httpMethod: body ? 'POST' : 'GET', headers: { ...(uid ? { authorization: 'Bearer ' + uid } : {}), 'content-type': 'application/json' }, queryStringParameters: qs || {}, body: body ? JSON.stringify(body) : '' }); return { code: r.statusCode, ...JSON.parse(r.body || '{}') }; };

@@ -49,7 +49,14 @@
     if (!user) return null;
     const ref = usersCol().doc(user.uid);
     const existing = await ref.get();
-    if (existing.exists) return { id: existing.id, ...existing.data() };
+    if (existing.exists) {
+      // A payment can create the record first, without a name. Fill the gap.
+      const have = existing.data(), name = (extra && extra.displayName) || user.displayName || '';
+      if (!have.displayName && name) {
+        try { await ref.set({ displayName: name }, { merge: true }); have.displayName = name; } catch (e) { console.warn('name not saved', e); }
+      }
+      return { id: existing.id, ...have };
+    }
     let role = '';
     try { role = localStorage.getItem('gk_signup_role') || ''; } catch (e) {}
     const rec = {

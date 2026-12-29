@@ -133,8 +133,8 @@ async function load(uid, email, verified) {
     billing: own && sub ? {
       price: sub.comped ? 0 : Number(sub.estimatedPriceUSD || sub.priceUSD || 0), comped: !!sub.comped,
       frequency: sub.frequency === 'annual' ? 'annual' : 'monthly', status: sub.status,
-      nextAt: sub.status === 'active' && !sub.comped ? paidUntil(sub) : null,
-      provider: sub.pfToken ? 'PayFast' : sub.ppSubscriptionId ? 'PayPal' : ''
+      nextAt: sub.status === 'active' && !sub.comped && !sub.paidOnce ? paidUntil(sub) : null,
+      provider: sub.pfToken ? 'PayFast' : sub.ppSubscriptionId || sub.paidOnce ? 'PayPal' : ''
     } : null,
     receipts: docs(paySnap).filter(p => p.status === 'paid' && Number(p.amount) > 0).sort((a, b) => (b.date || 0) - (a.date || 0))
       .map(p => ({ id: p.id, date: p.date, amount: Number(p.amount), note: p.note || 'Payment' })),
