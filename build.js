@@ -32,6 +32,7 @@ const END = '<!-- gk:managed:end -->';
    and preview pages, and the 404. These have no SEO value and shouldn't be
    surfaced in search. Matched against the bare filename. */
 const SITEMAP_EXCLUDE = new Set([
+  'hearing-gods-voice.html', // retired: netlify.toml sends it to the Encounter pack
   '404.html',
   'login.html',
   'signup.html',
@@ -637,7 +638,7 @@ function bakePostPage(template, post, allPosts, allProducts) {
   const breadcrumb = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_ORIGIN + '/index.html' },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_ORIGIN + '/' },
       post.category === 'free_lessons'
         ? { '@type': 'ListItem', position: 2, name: 'Free Bible Lessons for Kids', item: SITE_ORIGIN + '/free-bible-lessons.html' }
         : { '@type': 'ListItem', position: 2, name: CATEGORY_LABELS[post.category] || 'Blog', item: SITE_ORIGIN + '/blog.html' },
@@ -1107,7 +1108,7 @@ function bakePackPage(template, prod, allProducts, allPosts) {
   const breadcrumb = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_ORIGIN + '/index.html' },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_ORIGIN + '/' },
       { '@type': 'ListItem', position: 2, name: parent.label, item: SITE_ORIGIN + '/' + parent.href },
       { '@type': 'ListItem', position: 3, name: prod.title, item: url }
     ]
@@ -1212,7 +1213,7 @@ function packCardHtml(p) {
   const flist = p.features || [];
   let feats = flist.slice(0, 4).map(f => `<div class="pack-what-item">${esc(f)}</div>`).join('');
   if (flist.length > 4) feats += `<div class="pack-what-item" style="color:var(--gray-400);">+ ${flist.length - 4} more</div>`;
-  const detailHref = '/pack/' + encodeURIComponent(p.slug || p.id);
+  const detailHref = '/pack/' + encodeURIComponent(p.slug || p.id) + '/';
   const copy = PACK_COPY[p.slug];
   return (
     `<a href="${esc(detailHref)}" class="pack-card-full reveal" style="text-decoration:none;">` +

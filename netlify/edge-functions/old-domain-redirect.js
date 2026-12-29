@@ -114,7 +114,7 @@ const OLD_DOMAIN_MAP = {
   "/freelessons/free-bible-lessons": "https://www.glorykidsministry.com/free-bible-lessons.html",
   "/glory-kids-curriculum": "https://www.glorykidsministry.com/glory-kids-curriculum.html",
   "/glory-kids-membership-1": "https://www.glorykidsministry.com/glory-kids-curriculum.html#pricing",
-  "/hearing-gods-voice": "https://www.glorykidsministry.com/hearing-gods-voice.html",
+  "/hearing-gods-voice": "https://www.glorykidsministry.com/pack/6-week-encounter-series/",
   "/heroes-of-faith-bible-curriculum": "https://www.glorykidsministry.com/pack/heroes-of-faith-8-week-kids-church-bible-curriculum/",
   "/kids-bible-curriculum": "https://www.glorykidsministry.com/glory-kids-curriculum.html",
   "/kids-bible-lessons/childrens-ministry-lesson-on-jonah-and-the-whale-obedience-mercy": "https://www.glorykidsministry.com/free-bible-lessons/jonah-and-the-whale-teaching-kids-obedience-and-gods-mercy-kids-bible-lesson/",

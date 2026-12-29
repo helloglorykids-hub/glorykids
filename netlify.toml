@@ -12,6 +12,12 @@
   # restrictions + App Check). Tell Netlify's secret scanner it is expected.
   SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyBkGSjwewBHTwf1SSNb7hbNkLaD89X-onk"
 
+# Netlify's "Pretty URLs" rewrote every link in our pages from /church.html to
+# /church on publish, and _redirects then sent visitors (and Google) back to
+# /church.html. Off = links stay as written, straight to the canonical address.
+[build.processing.html]
+  pretty_urls = false
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
@@ -104,6 +110,18 @@
   for = "*.js"
   [headers.values]
     Cache-Control = "public, max-age=300, stale-while-revalidate=3600"
+
+# The Hearing God's Voice page is retired (its webinar is over). The series it sold has its own page.
+[[redirects]]
+  from = "/hearing-gods-voice.html"
+  to = "/pack/6-week-encounter-series/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/hearing-gods-voice"
+  to = "/pack/6-week-encounter-series/"
+  status = 301
+  force = true
 
 # Extra domains that only forward to the matching page (add each as a Netlify domain alias)
 # Links in the Made to Encounter toolkit email: {$guide_requested} fills in the last part.
