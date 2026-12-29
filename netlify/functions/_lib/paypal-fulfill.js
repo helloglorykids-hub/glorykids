@@ -59,14 +59,14 @@ async function sendReceiptEmail(order, tokens) {
 
    The FIRST payment reaches us three separate ways — the instant client-side
    confirm, PayPal's BILLING.SUBSCRIPTION.ACTIVATED webhook, and its
-   PAYMENT.SALE.COMPLETED webhook — each carrying its own distinct event id,
-   so a plain lastPpEventId match can't catch two of the three. Renewals only
-   ever arrive once, via PAYMENT.SALE.COMPLETED, where the event id IS a
-   reliable dedupe key. So: dedupe the first payment on a one-time
-   `firstPaymentRecorded` flag instead, and dedupe renewals on ppEventId as
-   before — both decided atomically in one transaction so two near-
-   simultaneous calls can't both see themselves as "the" new event. */
-async function activateSubscription({ subId, ppEventId, amountUSD }) {
+   PAYMENT.SALE.COMPLETED webhook — each with its own event id. So the first
+   payment is recorded once, on `firstPaymentRecorded`. After that only a real
+   PayPal charge (`sale`: { id, paidAt }) counts as a renewal, and only when it
+   is later than the payment we already have. Decided in one transaction so two
+   near-simultaneous calls can't both see themselves as "the" new payment. */
+const SAME_PAYMENT = 2 * 86400000; // PayPal's clock and ours can differ by hours; renewals are weeks apart
+async function activateSubscription({ subId, ppEventId, amountUSD, sale }) {
+  const paidAt = (sale && sale.paidAt) || Date.now();
   const subRef = db.collection('subscriptions').doc(String(subId));
 
   let sub, isNewEvent, firstPayment;
@@ -74,18 +74,16 @@ async function activateSubscription({ subId, ppEventId, amountUSD }) {
     const subSnap = await tx.get(subRef);
     if (!subSnap.exists) { sub = null; return; }
     sub = subSnap.data();
-    firstPayment = sub.status !== 'active';
-    isNewEvent = firstPayment
-      ? !sub.firstPaymentRecorded
-      : !(ppEventId && sub.lastPpEventId === ppEventId);
+    firstPayment = !sub.firstPaymentRecorded && sub.status !== 'active';
+    isNewEvent = firstPayment || !!(sale && sub.lastPpEventId !== ppEventId && paidAt > (sub.lastPaymentAt || 0) + SAME_PAYMENT);
 
     const patch = {
       status: 'active',
       lastPpEventId: ppEventId || sub.lastPpEventId || null,
-      lastPaymentAt: Date.now(),
       activatedAt: sub.activatedAt || Date.now()
     };
-    if (isNewEvent) patch.paymentCount = FieldValue.increment(1);
+    if (isNewEvent) { patch.paymentCount = FieldValue.increment(1); patch.lastPaymentAt = paidAt; }
+    if (sub.status === 'past_due') patch.pastDueSince = FieldValue.delete();
     if (firstPayment) patch.firstPaymentRecorded = true;
     tx.set(subRef, patch, { merge: true });
   });
@@ -145,11 +143,14 @@ async function activateSubscription({ subId, ppEventId, amountUSD }) {
   // doesn't log it twice or send duplicate emails.
   if (!isNewEvent) return { ok: true, already: true, sub };
 
-  await db.collection('payments').add({
+  // Named after PayPal's own charge id, so the admin's PayPal check and this
+  // can never log the same charge twice.
+  const payments = db.collection('payments');
+  await (sale && sale.id ? payments.doc('pp-' + sale.id) : payments.doc()).set({
     uid: sub.uid, email: sub.email, amount: paidUSD || 0,
     note: 'Membership' + (firstPayment ? ' — first payment' : ' — renewal') + ' (' + (sub.planKey || 'monthly') + (sub.locations ? `, ${sub.locations} locations` : '') + ')',
     status: 'paid', source: 'paypal-membership',
-    subscriptionId: subId, ppSubscriptionId: sub.ppSubscriptionId || null, date: Date.now()
+    subscriptionId: subId, ppSubscriptionId: sub.ppSubscriptionId || null, date: paidAt
   }).catch(e => console.error('membership payment log failed', e));
 
   // Netlify/Lambda can freeze or tear down the function process as soon as
@@ -178,6 +179,9 @@ async function deactivateSubscription({ subId, status }) {
   const sub = subSnap.data();
 
   const cancelled = status === 'cancelled';
+  // PayPal repeats itself (failed, then suspended; or a cancel we made
+  // ourselves). Act on the first one only, so nobody is emailed twice.
+  if (sub.status === (cancelled ? 'cancelled' : 'past_due')) return { ok: true, already: true, sub };
   const patch = { status: cancelled ? 'cancelled' : 'past_due' };
   if (!cancelled && sub.status !== 'past_due') patch.pastDueSince = Date.now();
   await subRef.set(patch, { merge: true });

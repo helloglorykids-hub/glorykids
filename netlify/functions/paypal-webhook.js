@@ -22,8 +22,10 @@ const { activateSubscription, deactivateSubscription, fulfillShopOrder } = requi
 const { json, parseBody } = require('./_lib/http');
 
 async function findSubIdByPpSubscriptionId(ppSubscriptionId) {
-  const snap = await db.collection('subscriptions').where('ppSubscriptionId', '==', ppSubscriptionId).limit(1).get();
-  return snap.empty ? null : snap.docs[0].id;
+  if (!ppSubscriptionId) return null;
+  const { docs } = await db.collection('subscriptions').where('ppSubscriptionId', '==', ppSubscriptionId).get();
+  const open = docs.find(d => ['active', 'past_due'].includes(d.data().status)) || docs[0];
+  return open ? open.id : null;
 }
 
 exports.handler = async (event) => {
@@ -47,7 +49,9 @@ exports.handler = async (event) => {
 
   try {
     if (type === 'BILLING.SUBSCRIPTION.ACTIVATED') {
-      const subId = resource.custom_id || await findSubIdByPpSubscriptionId(resource.id);
+      // The membership linked to this PayPal number wins: a member can have
+      // several checkout attempts, and custom_id may name an unused one.
+      const subId = await findSubIdByPpSubscriptionId(resource.id) || resource.custom_id;
       if (!subId) { console.error('paypal-webhook: no subId for activated', resource.id); return json(200, { ok: true }); }
       await db.collection('subscriptions').doc(subId).set({ ppSubscriptionId: resource.id, ppPlanId: resource.plan_id || null }, { merge: true });
       await activateSubscription({ subId, ppEventId: eventId });
@@ -57,17 +61,17 @@ exports.handler = async (event) => {
       // subscription id on recurring sale events (absent on one-off sales).
       const ppSubscriptionId = resource.billing_agreement_id;
       if (!ppSubscriptionId) return json(200, { ok: true }); // not a subscription payment — ignore
-      const subId = await findSubIdByPpSubscriptionId(ppSubscriptionId);
+      const subId = await findSubIdByPpSubscriptionId(ppSubscriptionId) || resource.custom;
       if (!subId) { console.error('paypal-webhook: no subId for sale', ppSubscriptionId); return json(200, { ok: true }); }
       const amountUSD = resource.amount && resource.amount.total != null ? Number(resource.amount.total) : undefined;
-      await activateSubscription({ subId, ppEventId: eventId, amountUSD });
+      await activateSubscription({ subId, ppEventId: eventId, amountUSD, sale: { id: resource.id, paidAt: Date.parse(resource.create_time) || Date.now() } });
 
     } else if (type === 'BILLING.SUBSCRIPTION.CANCELLED') {
-      const subId = resource.custom_id || await findSubIdByPpSubscriptionId(resource.id);
+      const subId = await findSubIdByPpSubscriptionId(resource.id) || resource.custom_id;
       if (subId) await deactivateSubscription({ subId, status: 'cancelled' });
 
     } else if (type === 'BILLING.SUBSCRIPTION.SUSPENDED' || type === 'BILLING.SUBSCRIPTION.PAYMENT.FAILED') {
-      const subId = resource.custom_id || await findSubIdByPpSubscriptionId(resource.id || resource.billing_agreement_id);
+      const subId = await findSubIdByPpSubscriptionId(resource.id || resource.billing_agreement_id) || resource.custom_id;
       if (subId) await deactivateSubscription({ subId, status: 'past_due' });
 
     } else if (type === 'PAYMENT.CAPTURE.COMPLETED') {
