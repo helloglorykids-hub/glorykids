@@ -167,6 +167,23 @@
     return paypalSdkPromise;
   }
 
+  function priceLine(d) {
+    var usd = Number(d.estimatedUsd || d.priceUSD);
+    if (!usd) return '';
+    return '<strong>$' + (usd % 1 ? usd.toFixed(2) : usd) + ' a ' + (d.frequency === 'annual' ? 'year' : 'month') + '.</strong> ';
+  }
+  // Says what happened and how to get help, above the PayPal buttons.
+  function payNote(text) {
+    var e = ov && body().querySelector('#gk-mem-err');
+    if (!e) return;
+    e.textContent = text + ' Still stuck? Email ';
+    var a = document.createElement('a');
+    a.href = 'mailto:hello.glorykids@gmail.com?subject=Help%20joining%20Glory%20Kids'; a.textContent = 'hello.glorykids@gmail.com';
+    a.style.color = 'inherit';
+    e.appendChild(a); e.appendChild(document.createTextNode(' and we’ll help you join.'));
+    e.style.margin = '0 0 1rem'; e.style.display = 'block';
+  }
+
   // Shared by individual + church checkout once we know exactly which plan
   // key, org name (church only) and location count (church only) to send.
   function runPaypalCheckout(user, planKey, extra) {
@@ -193,15 +210,20 @@
 
       body().innerHTML =
         '<h3>' + PLAN_LABEL[planKey] + ' Membership</h3>' +
-        '<p>Complete your subscription with PayPal below.</p>' +
-        '<div class="gk-mem-err" id="gk-mem-err"></div>' +
+        '<p>' + priceLine(res.d) + 'Pay with your PayPal account, or choose <strong>Debit or Credit Card</strong> if you see it. PayPal takes the payment, so its login is separate from your Glory Kids password.</p>' +
+        '<div class="gk-mem-err" id="gk-mem-err" role="alert"></div>' +
         '<div id="gk-paypal-btn"></div>';
 
       paypal.Buttons({
         style: { shape: 'pill', color: 'blue', layout: 'vertical', label: 'subscribe' },
         createSubscription: function (data, actions) {
-          return actions.subscription.create({ plan_id: ppPlanId, quantity: quantity, custom_id: subId });
+          var order = { plan_id: ppPlanId, quantity: quantity, custom_id: subId };
+          // Nothing is posted to members, so PayPal must not ask for (or check)
+          // a delivery address. If PayPal ever refuses the setting, pay without it.
+          return actions.subscription.create(Object.assign({ application_context: { shipping_preference: 'NO_SHIPPING', user_action: 'SUBSCRIBE_NOW' } }, order))
+            .catch(function (e) { console.warn('PayPal refused NO_SHIPPING', e); return actions.subscription.create(order); });
         },
+        onCancel: function () { payNote('You closed PayPal before finishing, so your membership hasn’t started. Try again below.'); },
         onApprove: function (data) {
           body().innerHTML = '<h3>Confirming your payment…</h3><p>One moment — almost done.</p>';
           // PayPal often reports a just-approved subscription as APPROVED for
@@ -231,8 +253,7 @@
         },
         onError: function (err) {
           console.error('PayPal button error', err);
-          var e = body().querySelector('#gk-mem-err');
-          if (e) { e.textContent = 'Something went wrong with PayPal — please try again.'; e.style.display = 'block'; }
+          payNote('PayPal couldn’t finish the payment. Check that the name, address and ZIP code match the ones your bank has for the card, or try another card.');
         }
       }).render('#gk-paypal-btn');
     }).catch(function () {
@@ -325,7 +346,7 @@
         var t = setInterval(function () {
           tries++;
           if (currentUser()) { clearInterval(t); startCheckout(m[1]); }
-          else if (tries > 20) clearInterval(t);
+          else if (tries > 80) clearInterval(t);
         }, 250);
       }
     }

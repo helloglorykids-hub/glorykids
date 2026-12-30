@@ -12,7 +12,19 @@ function onFirebaseReady(cb) {
   }
 }
 
+/* While an account is being made, the page must not move on: leaving early lost
+   people's names and left them unsure whether they had an account. */
+let authBusy = false;
+const RETURN_KEY = 'gk_return_to';
+const within = (promise, ms) => Promise.race([promise, new Promise(r => setTimeout(r, ms))]);
+
 onFirebaseReady(() => {
+  keepRedirectOnLinks();
+  // Carry the email over from sign up, so it isn't typed twice.
+  try {
+    const known = sessionStorage.getItem('gk_auth_email'), box = document.getElementById('login-email') || document.getElementById('reset-email');
+    if (known && box && !box.value) box.value = known;
+  } catch (e) {}
   completeGoogleRedirect();
 
   /* ─── AUTH STATE OBSERVER — runs on every page ─────────────── */
@@ -36,22 +48,47 @@ onFirebaseReady(() => {
 
     // Redirect away from login/signup if already signed in
     const isAuthPage = document.body.dataset.authPage === 'true';
-    if (isAuthPage && user) {
-      window.location.href = postAuthRedirect();
+    if (isAuthPage && user && !authBusy) {
+      authBusy = true;
+      within(Promise.resolve().then(() => GK.ensureUserRecord(user)).catch(e => console.warn('ensureUserRecord failed', e)), 4000)
+        .then(() => { window.location.href = postAuthRedirect(); });
     }
   });
 });
 
 /* Where to go after signing in/up. Only same-site paths are honoured, so a
    crafted ?redirect=https://evil.example link can't bounce people off-site. */
-function postAuthRedirect() {
-  const r = new URLSearchParams(window.location.search).get('redirect');
+function postAuthRedirect(target) {
+  const r = target || new URLSearchParams(window.location.search).get('redirect');
   if (!r) return 'dashboard.html';
   try {
     const u = new URL(r, window.location.href);
     if (u.origin === window.location.origin) return u.pathname + u.search + u.hash;
   } catch (e) {}
   return 'dashboard.html';
+}
+
+/* Someone part-way through joining can move between sign up, sign in and
+   "Forgot password?" and still end up at payment. */
+function keepRedirectOnLinks() {
+  const r = new URLSearchParams(window.location.search).get('redirect');
+  if (!r) return;
+  try { localStorage.setItem(RETURN_KEY, JSON.stringify({ to: r, at: Date.now() })); } catch (e) {}
+  document.querySelectorAll('main a[href]').forEach(a => {
+    if (/^\/?(login|signup|forgot-password)\.html$/.test(a.getAttribute('href'))) a.href = authLink(a.getAttribute('href'));
+  });
+}
+function authLink(page) {
+  const r = new URLSearchParams(window.location.search).get('redirect');
+  return page + (r ? '?redirect=' + encodeURIComponent(r) : '');
+}
+// The reset email opens a fresh page, so the way back is kept for two hours.
+function takeReturnTo() {
+  try {
+    const v = JSON.parse(localStorage.getItem(RETURN_KEY) || 'null');
+    localStorage.removeItem(RETURN_KEY);
+    return v && Date.now() - v.at < 2 * 60 * 60 * 1000 ? v.to : '';
+  } catch (e) { return ''; }
 }
 
 /* ─── UPDATE NAV BASED ON AUTH STATE ───────────────────────── */
@@ -155,7 +192,7 @@ function showAuthError(elId, message) {
   if (!el) return;
   el.textContent = message;
   el.style.display = 'flex';
-  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function clearAuthError(elId) {
   const el = document.getElementById(elId);
@@ -166,14 +203,14 @@ function friendlyError(code) {
   const map = {
     'auth/user-not-found':        'No account found with that email address.',
     'auth/wrong-password':        'Incorrect password. Please try again.',
-    'auth/email-already-in-use':  'An account with this email already exists. Sign in instead, or use "Forgot password?" on the sign-in page to reset it.',
+    'auth/email-already-in-use':  'You already have a Glory Kids account with this email. Sign in to carry on.',
     'auth/invalid-email':         'Please enter a valid email address.',
     'auth/weak-password':         'Password must be at least 6 characters.',
     'auth/popup-closed-by-user':  'Google sign-in was cancelled.',
     'auth/network-request-failed':'Network error. Please check your connection.',
     'auth/too-many-requests':     'Too many attempts. Please try again later.',
-    'auth/invalid-credential':    'Invalid email or password. Please try again.',
-    'auth/invalid-login-credentials': 'Invalid email or password. Please try again.',
+    'auth/invalid-credential':    'That email and password don’t match. Try again, or use “Forgot password?” to choose a new one.',
+    'auth/invalid-login-credentials': 'That email and password don’t match. Try again, or use “Forgot password?” to choose a new one.',
     'auth/missing-password':      'Please enter your password.',
     'auth/user-disabled':         'This account has been disabled. Please contact us for help.',
     'auth/popup-blocked':         'Your browser blocked the Google sign-in window. Please allow pop-ups and try again.',
@@ -236,7 +273,7 @@ async function handleSignup(e) {
   const role     = roleEl ? roleEl.value : '';
 
   if (password !== confirm) {
-    return showAuthError('signup-error', 'Passwords do not match.');
+    return showAuthError('signup-error', 'The two passwords are different. Tap Show to check them.');
   }
   if (password.length < 6) {
     return showAuthError('signup-error', 'Password must be at least 6 characters.');
@@ -249,6 +286,7 @@ async function handleSignup(e) {
   const btn = document.getElementById('signup-btn');
   btn.dataset.original = btn.innerHTML;
   setLoading('signup-btn', true, 'Creating account...');
+  authBusy = true;
 
   try {
     const cred = await auth.createUserWithEmailAndPassword(email, password);
@@ -257,12 +295,36 @@ async function handleSignup(e) {
     // re-runs ensureUserRecord) rather than show an error for an account
     // that was actually created, which made people try to sign up again
     // and hit "email already in use".
-    try { await cred.user.updateProfile({ displayName: name }); } catch (e) { console.warn('updateProfile failed', e); }
-    try { await GK.ensureUserRecord(cred.user, { displayName: name }); } catch (e) { console.warn('ensureUserRecord failed', e); }
+    try { await within(cred.user.updateProfile({ displayName: name }), 5000); } catch (e) { console.warn('updateProfile failed', e); }
+    try { await within(GK.ensureUserRecord(cred.user, { displayName: name }), 5000); } catch (e) { console.warn('ensureUserRecord failed', e); }
     window.location.href = postAuthRedirect();
   } catch (err) {
+    if (err.code === 'auth/email-already-in-use') {
+      // Usually someone trying again after their first go did create the
+      // account. If the password is right, sign them in and carry on.
+      try {
+        const back = await auth.signInWithEmailAndPassword(email, password);
+        try { await within(GK.ensureUserRecord(back.user, { displayName: back.user.displayName || name }), 5000); } catch (e) { console.warn('ensureUserRecord failed', e); }
+        window.location.href = postAuthRedirect();
+        return;
+      } catch (e) { /* a different password: show the two ways in, below */ }
+    }
+    authBusy = false;
     setLoading('signup-btn', false);
     showAuthError('signup-error', friendlyError(err.code));
+    if (err.code === 'auth/email-already-in-use') {
+      const el = document.getElementById('signup-error');
+      const box = document.createElement('div'), line = document.createElement('div');
+      line.textContent = el.textContent; box.appendChild(line);
+      try { sessionStorage.setItem('gk_auth_email', email); } catch (e) {}
+      [['Sign in', '/login.html'], ['Choose a new password', '/forgot-password.html']].forEach(([text, page]) => {
+        const a = document.createElement('a');
+        a.className = 'auth-link'; a.href = authLink(page); a.textContent = text;
+        a.style.cssText = 'display:inline-block;margin:8px 18px 0 0';
+        box.appendChild(a);
+      });
+      el.replaceChildren(box);
+    }
   }
 }
 
@@ -287,13 +349,15 @@ async function signInWithGoogle() {
     showAuthError('signup-error', msg);
     return;
   }
+  authBusy = true;
   try {
     const result = await auth.signInWithPopup(googleProvider);
     if (result && result.user) {
-      try { await GK.ensureUserRecord(result.user); } catch (e) { console.warn('ensureUserRecord failed', e); }
+      try { await within(GK.ensureUserRecord(result.user), 5000); } catch (e) { console.warn('ensureUserRecord failed', e); }
       window.location.href = postAuthRedirect();
     }
   } catch (err) {
+    authBusy = false;
     if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
       try { await auth.signInWithRedirect(googleProvider); return; } catch (e) { err = e; }
     }
@@ -414,6 +478,7 @@ async function handleNewPassword(e) {
   if (pw !== confirm) return showAuthError('rp-error', 'Passwords do not match.');
 
   setLoading('rp-btn', true, 'Saving...');
+  authBusy = true; // this page decides where to go next
   try {
     await auth.confirmPasswordReset(_resetCode, pw);
   } catch (err) {
@@ -430,9 +495,10 @@ async function handleNewPassword(e) {
   document.getElementById('rp-done').style.display = 'block';
   try {
     await auth.signInWithEmailAndPassword(_resetEmail, pw);
-    document.getElementById('rp-done-msg').textContent = 'You\'re signed in. Taking you to your library…';
+    const back = takeReturnTo();
+    document.getElementById('rp-done-msg').textContent = back ? 'You’re signed in. Taking you back to where you were…' : 'You’re signed in. Taking you to your library…';
     document.getElementById('rp-done-btn').style.display = 'none';
-    setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+    setTimeout(() => { window.location.href = back ? postAuthRedirect(back) : 'dashboard.html'; }, 1200);
   } catch (err) {
     document.getElementById('rp-done-msg').textContent = 'You can now sign in with your new password.';
   }
@@ -444,7 +510,7 @@ function togglePassword(inputId, btn) {
   if (!input) return;
   const showing = input.type === 'text';
   input.type = showing ? 'password' : 'text';
-  btn.textContent = showing ? '👁️' : '🙈';
+  btn.textContent = showing ? 'Show' : 'Hide';
 }
 
 /* ─── PASSWORD STRENGTH ──────────────────────────────────────── */
