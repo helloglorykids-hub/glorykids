@@ -14,6 +14,7 @@
 const { db, admin } = require('./_lib/firebase');
 const { api } = require('./_lib/paypal');
 const { json, parseBody } = require('./_lib/http');
+const { checkoutAlert } = require('./_lib/checkout-alert');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'POST only' });
@@ -110,6 +111,8 @@ exports.handler = async (event) => {
   });
   if (!ok) {
     console.error('paypal-create-order: PayPal order create failed', JSON.stringify(data));
+    await checkoutAlert(db, { what: 'PayPal didn’t open for a shop order', email: buyerEmail, name: buyer.name, buying: `${itemName} ($${totalUSD.toFixed(2)})`, detail: `PayPal said: ${(data && (data.message || data.name)) || 'no reason'}`, next: 'They haven’t been charged. Email them to help.' });
+    await orderRef.set({ alertedAt: Date.now() }, { merge: true }).catch(() => {});
     return json(502, { error: 'Could not start PayPal checkout — please try again.' });
   }
 

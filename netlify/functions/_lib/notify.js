@@ -31,16 +31,20 @@ function getTransporter() {
   return transporter;
 }
 
-async function notifyAdmin(subject, text) {
+/* replyTo: the person's address, so pressing Reply in Gmail answers them.
+   Returns true when the email went out. */
+async function notifyAdmin(subject, text, { replyTo } = {}) {
   try {
     const t = getTransporter();
     if (!t) {
       console.error('notifyAdmin: GMAIL_USER/GMAIL_APP_PASSWORD not set — skipping admin email');
-      return;
+      return false;
     }
-    await t.sendMail({ from: GMAIL_USER, to: ADMIN_NOTIFY_EMAIL, subject, text });
+    await t.sendMail({ from: { name: 'Glory Kids website', address: GMAIL_USER }, to: ADMIN_NOTIFY_EMAIL, subject: String(subject).replace(/[\r\n]+/g, ' ').slice(0, 200), text, ...(replyTo ? { replyTo } : {}) });
+    return true;
   } catch (e) {
     console.error('notifyAdmin failed:', e && e.message);
+    return false;
   }
 }
 

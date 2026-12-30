@@ -199,6 +199,22 @@ function clearAuthError(elId) {
   if (el) { el.textContent = ''; el.style.display = 'none'; }
 }
 
+// Lets us know when someone can't get in, so we can write to them. A single
+// wrong password or a closed window is normal and isn't reported.
+const NORMAL = ['auth/wrong-password', 'auth/user-not-found', 'auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/email-already-in-use', 'auth/invalid-email',
+  'auth/weak-password', 'auth/missing-password', 'auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/popup-blocked', 'auth/network-request-failed', 'auth/expired-action-code', 'auth/invalid-action-code'];
+let wrongTries = 0;
+const toldUs = {};
+function tellUs(kind, code, email) {
+  code = String(code || 'unknown');
+  if (/password|credential/.test(code)) wrongTries++;
+  const stuck = wrongTries >= 4;
+  if (toldUs[kind] || (NORMAL.includes(code) && !stuck)) return;
+  toldUs[kind] = true;
+  fetch('/api/checkout-alert', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind, email: email || '', detail: stuck ? 'Their password was refused ' + wrongTries + ' times' : 'The sign-in service said: ' + code }) }).catch(() => {});
+}
+
 function friendlyError(code) {
   const map = {
     'auth/user-not-found':        'No account found with that email address.',
@@ -253,6 +269,7 @@ async function handleLogin(e) {
   } catch (err) {
     setLoading('login-btn', false);
     showAuthError('login-error', friendlyError(err.code));
+    tellUs('login', err.code, email);
   }
 }
 
@@ -312,6 +329,7 @@ async function handleSignup(e) {
     authBusy = false;
     setLoading('signup-btn', false);
     showAuthError('signup-error', friendlyError(err.code));
+    tellUs('signup', err.code, email);
     if (err.code === 'auth/email-already-in-use') {
       const el = document.getElementById('signup-error');
       const box = document.createElement('div'), line = document.createElement('div');
@@ -362,6 +380,7 @@ async function signInWithGoogle() {
       try { await auth.signInWithRedirect(googleProvider); return; } catch (e) { err = e; }
     }
     if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
+    tellUs('login', err.code, '');
     showAuthError('login-error', friendlyError(err.code));
     showAuthError('signup-error', friendlyError(err.code));
   }
@@ -375,6 +394,7 @@ async function completeGoogleRedirect() {
   try {
     result = await auth.getRedirectResult();
   } catch (err) {
+    tellUs('login', err.code, '');
     showAuthError('login-error', friendlyError(err.code));
     showAuthError('signup-error', friendlyError(err.code));
     return;

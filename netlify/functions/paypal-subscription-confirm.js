@@ -14,6 +14,7 @@ const { admin, db, configured } = require('./_lib/firebase');
 const { api } = require('./_lib/paypal');
 const { activateSubscription } = require('./_lib/paypal-fulfill');
 const { json, parseBody } = require('./_lib/http');
+const { checkoutAlert } = require('./_lib/checkout-alert');
 // Used below to make sure the PayPal subscription being confirmed is
 // actually for the plan this subId was started for, not some other real
 // (but cheaper, or differently-priced) subscription the caller happens
@@ -46,6 +47,7 @@ exports.handler = async (event) => {
   const sub = subSnap.data();
   if (sub.uid !== uid) return json(403, { error: 'Not your subscription.' });
 
+  const tell = detail => checkoutAlert(db, { what: 'Someone paid to join but isn’t switched on', urgent: true, email: sub.email, name: sub.name, buying: `${sub.planKey} membership`, detail: `${detail}. PayPal number ${ppSubscriptionId}`, next: 'Check PayPal. If they paid, open Members in the admin panel and choose “Link payment”.' });
   // Ask PayPal directly rather than trusting the client's report.
   const { ok, data: ppSub } = await api('GET', `/v1/billing/subscriptions/${encodeURIComponent(ppSubscriptionId)}`);
   if (!ok) {
@@ -58,11 +60,13 @@ exports.handler = async (event) => {
   // by a subscription created outside our checkout flow with no custom_id
   // (or a mismatched one) or the wrong plan.
   if (!ppSub.custom_id || ppSub.custom_id !== subId) {
+    await tell('PayPal’s record doesn’t match our checkout');
     return json(400, { error: 'Subscription reference mismatch.' });
   }
   const expectedPlanId = EXPECTED_PP_PLAN_ID[sub.planKey];
   if (!expectedPlanId || ppSub.plan_id !== expectedPlanId) {
     console.error('paypal-subscription-confirm: plan_id mismatch', subId, 'expected', expectedPlanId, 'got', ppSub.plan_id);
+    await tell('PayPal has a different plan');
     return json(400, { error: 'Subscription plan mismatch.' });
   }
   if (ppSub.status !== 'ACTIVE') {
@@ -75,6 +79,7 @@ exports.handler = async (event) => {
   const amountUSD = lastPayment && lastPayment.amount ? Number(lastPayment.amount.value) : undefined;
 
   const result = await activateSubscription({ subId, ppEventId: 'confirm:' + ppSubscriptionId, amountUSD });
+  if (!result.ok) await tell(result.reason || 'Switching it on failed');
   if (!result.ok) return json(500, { error: result.reason || 'Activation failed.' });
 
   return json(200, { ok: true });

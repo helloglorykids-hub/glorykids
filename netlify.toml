@@ -22,6 +22,10 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Emails Jandré about people who started to join or buy and didn't finish.
+[functions."checkout-watch"]
+  schedule = "*/30 * * * *"
+
 # ─────────────────────────────────────────────────────────────
 # Security headers — security-audit finding: this site had none of these
 # at all before. Split into two groups:
@@ -366,6 +370,10 @@
 [[redirects]]
   from = "/api/mte-count"
   to = "/.netlify/functions/mte-count"
+  status = 200
+[[redirects]]
+  from = "/api/checkout-alert"
+  to = "/.netlify/functions/checkout-alert"
   status = 200
 [[redirects]]
   from = "/api/form-submit"

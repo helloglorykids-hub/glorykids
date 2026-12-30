@@ -161,7 +161,7 @@
       var s = document.createElement('script');
       s.src = 'https://www.paypal.com/sdk/js?client-id=' + PAYPAL_CLIENT_ID + '&vault=true&intent=subscription';
       s.onload = function () { resolve(window.paypal); };
-      s.onerror = function () { reject(new Error('Could not load PayPal.')); };
+      s.onerror = function () { paypalSdkPromise = null; s.remove(); reject(new Error('Could not load PayPal.')); }; // so trying again really tries again
       document.head.appendChild(s);
     });
     return paypalSdkPromise;
@@ -184,6 +184,20 @@
     e.style.margin = '0 0 1rem'; e.style.display = 'block';
   }
 
+  // Lets us know someone couldn't join, so we can write to them. Never in the way.
+  var told = {};
+  function tellUs(kind, detail, more) {
+    if (told[kind]) return; told[kind] = 1;
+    var user = currentUser();
+    Promise.resolve(user ? user.getIdToken() : '').catch(function () { return ''; }).then(function (tok) {
+      return fetch('/api/checkout-alert', {
+        method: 'POST', keepalive: true,
+        headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}),
+        body: JSON.stringify(Object.assign({ kind: kind, detail: String((detail && detail.message) || detail || '').slice(0, 400), email: (user && user.email) || '' }, more || {}))
+      });
+    }).catch(function () {});
+  }
+
   // Shared by individual + church checkout once we know exactly which plan
   // key, org name (church only) and location count (church only) to send.
   function runPaypalCheckout(user, planKey, extra) {
@@ -202,6 +216,7 @@
     }).then(function (results) {
       var idToken = results[0], res = results[1], paypal = results[2];
       if (!res.ok) {
+        if (!(res.d && (res.d.already || res.d.foundingEnded))) tellUs('join-start', (res.d && res.d.error) || 'The checkout didn’t start');
         body().innerHTML = '<h3>Hold on</h3><p>' + ((res.d && res.d.error) || 'We couldn’t start checkout just now.') + '</p>' +
           (res.d && res.d.already ? '<a class="gk-mem-btn" style="display:block;text-align:center;text-decoration:none" href="dashboard.html">Go to my dashboard</a>' : '');
         return;
@@ -246,6 +261,7 @@
                 var retryable = res2.status === 202 || res2.status === 502 || res2.status === 0 || res2.status >= 500;
                 if (retryable && attempts < 10) { return new Promise(function (r) { setTimeout(r, 3000); }).then(confirmOnce); }
                 body().innerHTML = '<h3>Almost there</h3><p>Your payment went through and your membership is being switched on — this can take a few minutes. Check your <a href="dashboard.html">dashboard</a> shortly. If it hasn’t unlocked within 15 minutes, email <a href="mailto:hello.glorykids@gmail.com">hello.glorykids@gmail.com</a> with your PayPal receipt and we’ll sort it out right away.</p>';
+                tellUs('join-confirm', 'Our check with PayPal ended with ' + (res2.status || 'no answer'), { subId: subId, ppSubscriptionId: data.subscriptionID });
                 console.error('membership confirm failed', res2.status, res2.d, 'subscription', data.subscriptionID);
               });
           }
@@ -253,10 +269,12 @@
         },
         onError: function (err) {
           console.error('PayPal button error', err);
+          tellUs('join-paypal', err, { subId: subId });
           payNote('PayPal couldn’t finish the payment. Check that the name, address and ZIP code match the ones your bank has for the card, or try another card.');
         }
       }).render('#gk-paypal-btn');
-    }).catch(function () {
+    }).catch(function (e) {
+      tellUs('join-start', e);
       body().innerHTML = '<h3>Something went wrong</h3><p>Please try again in a moment, or email us and we’ll sort it out.</p>';
     });
   }

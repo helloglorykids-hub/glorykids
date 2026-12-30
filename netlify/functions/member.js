@@ -254,7 +254,7 @@ exports.handler = async (event) => {
       await db.collection('tickets').add({ uid, email, name, message: text, topic: str(b.topic, 60) || 'A question', priority,
         orgName: mem.orgName || user.orgName || '', transcript: [], replies: [], status: 'open', source: 'member-area', createdAt: now, updatedAt: now });
     }
-    await notifyAdmin(`${priority ? 'Priority message' : 'Message'} from ${name}`, `${name} (${email}) wrote:\n\n${text}\n\nReply in the admin panel: ${SITE}/admin.html#inbox`);
+    await notifyAdmin(`${priority ? 'Priority message' : 'Message'} from ${name}`, `${name} (${email}) wrote:\n\n${text}\n\nReply in the admin panel: ${SITE}/admin.html#inbox`, { replyTo: email });
     return json(200, { ok: true });
   }
 

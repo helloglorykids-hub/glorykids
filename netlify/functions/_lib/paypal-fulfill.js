@@ -22,9 +22,9 @@ async function mlEvent(action, sub) {
   }).catch(e => console.error('mailerlite', action, e && e.message));
 }
 
-async function notifyAdmin(subject, text) {
+async function notifyAdmin(subject, text, opts) {
   const { notifyAdmin: send } = require('./notify');
-  return send(subject, text).catch(() => {});
+  return Promise.resolve(send(subject, text, opts)).catch(() => {});
 }
 
 function escapeHtml(s) {
@@ -161,9 +161,13 @@ async function activateSubscription({ subId, ppEventId, amountUSD, sale }) {
   await mlEvent(firstPayment ? 'membership-welcome' : 'purchase', sub).catch(() => {});
 
   if (firstPayment) {
+    const m = require('./member-welcome').welcomeEmail({ name: sub.name || known.displayName, email: sub.email, church: accountPlan === 'church', orgName: sub.orgName });
+    const welcomed = await require('./notify').trySendMail({ to: sub.email, fromName: 'Jandré from Glory Kids', ...m });
+    if (welcomed) await subRef.set({ welcomeSentAt: Date.now() }, { merge: true }).catch(() => {});
     await notifyAdmin(
       `🎉 New Glory Kids member — ${sub.email}`,
-      `A new member just signed up and paid via PayPal!\n\nEmail: ${sub.email}\nPlan: ${sub.planKey || 'monthly'}${sub.orgName ? '\nOrg: ' + sub.orgName : ''}\n\nCheck the admin dashboard for details.`
+      `A new member just signed up and paid via PayPal!\n\nEmail: ${sub.email}\nPlan: ${sub.planKey || 'monthly'}${sub.orgName ? '\nOrg: ' + sub.orgName : ''}\n\n${welcomed ? 'Their welcome email has gone out.' : '⚠️ Their welcome email did NOT go out. Please write to them yourself.'}\n\nYour admin panel: ${SITE}/admin.html`,
+      { replyTo: sub.email }
     );
   }
 
@@ -203,6 +207,12 @@ async function deactivateSubscription({ subId, status }) {
     subscriptionId: subId, date: Date.now()
   }).catch(() => {});
 
+  await notifyAdmin(
+    cancelled ? `A member cancelled — ${sub.email}` : `⚠️ A membership payment failed — ${sub.email}`,
+    `${sub.name || sub.email} (${sub.email})\nPlan: ${sub.planKey || 'monthly'}\n\n` + (cancelled
+      ? `Their membership was cancelled. They keep access until ${new Date(endsAt).toDateString()}.`
+      : `PayPal couldn’t take their payment. You can send them a reminder from Members in your admin panel.`) + `\n\n${SITE}/admin.html`
+  );
   await mlEvent(cancelled ? 'membership-cancelled' : 'membership-payment-failed', sub).catch(() => {});
   return { ok: true, sub };
 }

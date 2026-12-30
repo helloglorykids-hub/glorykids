@@ -261,6 +261,20 @@ async function count(db, FieldValue, what, q) {
   } catch (e) { console.error('chat count failed', e && e.message); }
 }
 
+/* An email when someone starts a chat, and whenever the chat couldn't help.
+   One a day per visitor for each, so a long chat isn't a long inbox. Says what
+   was asked, not who asked: they hadn't chosen to write to the team. */
+async function tellTeam({ db, notifyAdmin, q, a, stuck, first, who, ip }) {
+  if (!notifyAdmin || !db || !(stuck || first)) return;
+  try {
+    const rule = (scope, key, limit) => allow(db, { scope, key, limit, windowMs: DAY, strict: true });
+    if (!(await rule(stuck ? 'chat-tell-stuck' : 'chat-tell', who ? who.uid : ip, 1)) || !(await rule('chat-tell-all', 'all', 30))) return;
+    await notifyAdmin(stuck ? 'The website chat needs you: a question it couldn’t fully answer' : 'Someone asked the website chat a question',
+      `${who ? 'Someone who’s signed in' : 'A visitor'} asked:\n\n${redact(q)}\n\nThe chat answered:\n\n${redact(String(a || '').replace(/\[\[\w+\]\]/g, '').trim()).slice(0, 1500)}\n\n` +
+      (stuck ? 'They were invited to send you a message. If they do, it comes to you as its own email, with their address.' : 'You don’t need to do anything.'));
+  } catch (e) { console.error('chat tell failed', e && e.message); }
+}
+
 /* ── one question, one answer ─────────────────────────────── */
 /* deps: { db, FieldValue, verifyToken(token)→{uid,email,verified}, load, known, ask, notifyAdmin, config }
    ask({ system, messages }, onText) → { ok, refused }   (null when no AI key is set) */
@@ -316,6 +330,7 @@ async function answer({ body, token, ip }, deps, emit) {
   let s = ''; try { s = seal(uid, q, done.text); } catch (e) { console.error('chat seal failed', e && e.message); }
   emit({ done: true, a: done.text, s, cards: cards(pick ? pick.map(u => `[x](${u})`).join(' ') : done.text, ok), team: !!done.flags.team, signin: !who && !!done.flags.signin });
   await count(db, deps.FieldValue, ai ? 'answers' : 'backup', done.flags.team ? q : '');
+  await tellTeam({ db, notifyAdmin: deps.notifyAdmin, q, a: done.text, stuck: !!done.flags.team, first: !past.length, who, ip });
 }
 
 /* ── a message to the team ────────────────────────────────── */
@@ -337,7 +352,7 @@ async function message({ body, token, ip }, deps) {
   const transcript = turns(body.history, who ? who.uid : '').flatMap(t => [{ role: 'user', text: t.q }, { role: 'bot', text: t.a.slice(0, 2000) }]);
   await db.collection('tickets').add({ email, name: name || 'Website visitor', message: text, topic: 'From the chat', transcript, replies: [], status: 'open', source: 'chatbot', createdAt: now, updatedAt: now, ...extra });
   await count(db, deps.FieldValue, 'messages');
-  await deps.notifyAdmin(`${extra.priority ? 'Priority message' : 'Message'} from the website chat`, `${name || 'A visitor'} (${email}${who ? '' : ', not signed in'}) wrote:\n\n${text}\n\nReply in the admin panel: https://www.glorykidsministry.com/admin.html#inbox`);
+  await deps.notifyAdmin(`${extra.priority ? 'Priority message' : 'Message'} from the website chat`, `${name || 'A visitor'} (${email}${who ? '' : ', not signed in'}) wrote:\n\n${text}\n\nPress Reply to answer them, or use your admin inbox: https://www.glorykidsministry.com/admin.html#inbox`, { replyTo: email });
   return { status: 200, ok: true, email };
 }
 

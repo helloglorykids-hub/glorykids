@@ -8,6 +8,22 @@
 const { db, configured } = require('./_lib/firebase');
 const { json, parseBody } = require('./_lib/http');
 const mailerlite = require('./_lib/mailerlite');
+const { notifyAdmin } = require('./_lib/notify');
+const { allow, clientIp } = require('./_lib/rate-limit');
+
+/* Mailing-list signups go to MailerLite. Every other form is a person writing
+   to us, so Jandré gets an email with what they wrote. */
+const LIST_FORMS = ['free-lessons', 'waitlist', 'newsletter', 'signup-nudge', 'book-waitlist'];
+const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+async function tellJandre({ formId, data, email, ip }) {
+  if (!(await allow(db, { scope: 'form-alert', key: ip || email, limit: 10, windowMs: 3600000 }))) return;
+  const name = [data.firstName, data.lastName].filter(Boolean).join(' ') || data.name || 'A website visitor';
+  const lines = Object.entries(data).filter(([, v]) => v != null && String(v).trim())
+    .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join('\n').slice(0, 8000);
+  await notifyAdmin(`${formId === 'contact' ? 'Message' : `“${formId}” form`} from ${name}`,
+    `${name}${email ? ` (${email})` : ''} filled in the ${formId} form on your website:\n\n${lines}\n\nPress Reply to answer them, or use your admin inbox: https://www.glorykidsministry.com/admin.html#inbox`,
+    EMAIL_RE.test(email) ? { replyTo: email } : {});
+}
 
 
 async function subscribeMailerLite({ action, ...input }) {
@@ -79,6 +95,8 @@ exports.handler = async (event) => {
   if (formId === 'contact' && !dbOk) {
     return json(503, { error: 'We could not save your message right now. Please email us directly at hello.glorykids@gmail.com.' });
   }
+
+  if (!LIST_FORMS.includes(formId)) await tellJandre({ formId, data, email, ip: clientIp(event) });
 
   // Free-lessons opt-in / membership waitlist → MailerLite group (fires automation)
   if ((formId === 'free-lessons' || formId === 'waitlist') && email) {

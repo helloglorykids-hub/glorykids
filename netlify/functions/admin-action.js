@@ -15,6 +15,7 @@ const { json, parseBody } = require('./_lib/http');
 const { trySendMail } = require('./_lib/notify');
 const { sign } = require('./_lib/tokens');
 const { mail, button, removeAccount } = require('./member');
+const { joinLink } = require('./_lib/checkout-alert');
 
 const SITE = process.env.SITE_ORIGIN || 'https://www.glorykidsministry.com';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -71,7 +72,7 @@ exports.handler = async (event) => {
     if (!s || !s.email) return json(404, { error: 'That membership no longer exists.' });
     const late = b.action === 'remind';
     if (s.status !== (late ? 'past_due' : 'pending')) return json(409, { error: 'This has already been sorted out.' });
-    const church = s.plan === 'church', url = late ? 'https://www.paypal.com/myaccount/autopay/' : `${SITE}/${church ? 'church.html' : 'glory-kids-curriculum.html'}#pricing`;
+    const url = late ? 'https://www.paypal.com/myaccount/autopay/' : joinLink(s.planKey || s.plan);
     const lines = late
       ? [`Hi ${first(s.name)},`, 'PayPal couldn’t take your last Glory Kids payment. This usually means a card has expired.', 'Please check your payment method in PayPal so you keep your lessons.']
       : [`Hi ${first(s.name)},`, 'You started to join Glory Kids, but the payment wasn’t finished. You haven’t been charged.', 'If something went wrong, just reply and I’ll help. If you’re ready, you can pick up where you left off.'];

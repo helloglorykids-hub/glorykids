@@ -32,6 +32,7 @@
 const { admin, db, configured } = require('./_lib/firebase');
 const { json, parseBody } = require('./_lib/http');
 const PP_PLAN_IDS = require('./_lib/paypal-plan-ids');
+const { checkoutAlert } = require('./_lib/checkout-alert');
 
 const MONTHLY_USD = Number(process.env.MEMBERSHIP_MONTHLY_USD) || 29.99;
 const CHURCH_MONTHLY_USD = Number(process.env.CHURCH_MONTHLY_USD) || 59;
@@ -96,6 +97,7 @@ exports.handler = async (event) => {
   }
   if (!plan.ppPlanId) {
     console.error('paypal-subscription-start: missing PAYPAL_PLAN_* env for', planKey);
+    await checkoutAlert(db, { what: 'Someone picked a plan that isn’t set up in PayPal', email, buying: planKey, next: 'They couldn’t pay. Email them to help.' });
     return json(503, { error: 'Membership checkout is being set up — please try again shortly.' });
   }
 
