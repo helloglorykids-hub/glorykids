@@ -225,7 +225,8 @@
 
       body().innerHTML =
         '<h3>' + PLAN_LABEL[planKey] + ' Membership</h3>' +
-        '<p>' + priceLine(res.d) + 'Pay with your PayPal account, or choose <strong>Debit or Credit Card</strong> if you see it. PayPal takes the payment, so its login is separate from your Glory Kids password.</p>' +
+        '<p>' + priceLine(res.d) + 'Pay with PayPal, or choose <strong>Debit or Credit Card</strong> if you see it.</p>' +
+        '<p><strong>Paying by card?</strong> Look for “Save info &amp; create your PayPal account” near the bottom of PayPal’s form and switch it off. If you leave it on, PayPal asks you to make a password.</p>' +
         '<div class="gk-mem-err" id="gk-mem-err" role="alert"></div>' +
         '<div id="gk-paypal-btn"></div>';
 
@@ -238,7 +239,7 @@
           return actions.subscription.create(Object.assign({ application_context: { shipping_preference: 'NO_SHIPPING', user_action: 'SUBSCRIBE_NOW' } }, order))
             .catch(function (e) { console.warn('PayPal refused NO_SHIPPING', e); return actions.subscription.create(order); });
         },
-        onCancel: function () { payNote('You closed PayPal before finishing, so your membership hasn’t started. Try again below.'); },
+        onCancel: function () { payNote('You closed PayPal before finishing, so your membership hasn’t started. If PayPal asked for a password, it may know your email from an older PayPal account. Try again below with a different email on PayPal’s form.'); },
         onApprove: function (data) {
           body().innerHTML = '<h3>Confirming your payment…</h3><p>One moment — almost done.</p>';
           // PayPal often reports a just-approved subscription as APPROVED for
@@ -270,7 +271,7 @@
         onError: function (err) {
           console.error('PayPal button error', err);
           tellUs('join-paypal', err, { subId: subId });
-          payNote('PayPal couldn’t finish the payment. Check that the name, address and ZIP code match the ones your bank has for the card, or try another card.');
+          payNote('PayPal couldn’t finish the payment. Check that the name, address and ZIP code match the ones your bank has for the card, or try another card. If PayPal asks for a password, try a different email on its form.');
         }
       }).render('#gk-paypal-btn');
     }).catch(function (e) {
