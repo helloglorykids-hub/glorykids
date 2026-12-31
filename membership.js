@@ -228,7 +228,8 @@
         '<p>' + priceLine(res.d) + 'Pay with PayPal, or choose <strong>Debit or Credit Card</strong> if you see it.</p>' +
         '<p><strong>Paying by card?</strong> Look for “Save info &amp; create your PayPal account” near the bottom of PayPal’s form and switch it off. If you leave it on, PayPal asks you to make a password.</p>' +
         '<div class="gk-mem-err" id="gk-mem-err" role="alert"></div>' +
-        '<div id="gk-paypal-btn"></div>';
+        '<div id="gk-paypal-btn"></div>' +
+        '<p style="margin:.9rem 0 0;text-align:center">Having trouble subscribing? <a href="/contact.html#membership" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Contact us here</a>. We reply within 24 hours.</p>';
 
       paypal.Buttons({
         style: { shape: 'pill', color: 'blue', layout: 'vertical', label: 'subscribe' },
