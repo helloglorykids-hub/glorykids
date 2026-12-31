@@ -565,7 +565,8 @@
         var data = await res.json();
         if (data.needsMembership) { get.hidden = true; join.hidden = false; out.textContent = 'These come with Glory Kids Membership.'; return; }
         if (!res.ok) throw new Error(data.error || 'We couldn’t prepare the files. Please try again.');
-        data.files.forEach(function (f) { var a = document.createElement('a'); a.className = 'btn'; a.href = f.url; a.textContent = f.name.replace(/\.[a-z0-9]+$/i, ''); out.appendChild(a); });
+        data.files.forEach(function (f) { var a = document.createElement('a'); a.className = 'btn'; a.href = f.open || f.url; if (f.open) { a.target = '_blank'; a.rel = 'noopener'; } a.textContent = f.name.replace(/\.[a-z0-9]+$/i, ''); out.appendChild(a); });
+        var n = document.createElement('p'); n.textContent = 'Press a page to open it. You can print it or save it from there.'; out.prepend(n);
         get.hidden = true;
       } catch (e) { out.textContent = e.message; }
       get.disabled = false; get.textContent = 'Download for members';
@@ -586,7 +587,7 @@
         var res = await fetch('/api/free-lesson-file?post=' + encodeURIComponent(post.id) + '&email=' + encodeURIComponent(email));
         var data = await res.json();
         if (!res.ok || !data.files || !data.files.length) throw new Error(data.error || 'We couldn’t prepare the PDF. Please try again.');
-        out.textContent = 'Your PDF is downloading. If it doesn’t start, use this link: ';
+        out.textContent = 'Your download has started. Look in your Downloads folder. If it isn’t there, use this link: ';
         data.files.forEach(function (f) { var a = document.createElement('a'); a.href = f.url; a.textContent = (f.name || 'Free PDF').replace(/\.[a-z0-9]+$/i, ''); out.appendChild(a); });
         GKFreeLibrary.track('free_lesson_downloaded', { post_id: post.id });
         if (data.files.length === 1) location.href = data.files[0].url;

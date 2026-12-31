@@ -76,6 +76,7 @@ a{display:inline-block;padding:.7rem 1.1rem;background:#66249A;color:#fff;border
 p{color:#6b7280;font-size:.9rem}</style>
 <h1>${escapeHtml(title)}</h1>
 <p>${files.length} files. Each link is valid for 10 minutes — reopen this page from your email or dashboard for fresh links.</p>
+<p>Press a file to download it. It goes to the Downloads folder on your computer.</p>
 <ul>${rows.join('')}</ul>`
   };
 };

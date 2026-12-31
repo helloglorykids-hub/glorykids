@@ -12,10 +12,18 @@
       b.disabled = true; b.textContent = 'Getting it ready';
       user.getIdToken().then(function (t) { return fetch('/api/member-file?curriculum=' + encodeURIComponent(slug) + '&f=0', { headers: { Authorization: 'Bearer ' + t } }) })
         .then(function (r) { if (!r.ok) throw r; return r.json() })
-        .then(function (d) { var a = document.createElement('a'); a.href = d.url; a.download = d.name || ''; document.body.append(a); a.click(); a.remove(); b.textContent = 'Downloaded' })
+        .then(function (d) { var a = document.createElement('a'); a.href = d.url; a.download = d.name || ''; document.body.append(a); a.click(); a.remove(); b.textContent = 'Downloaded'; note(b, d) })
         .catch(function () { location.href = (window.GK_ROOT || '/') + 'dashboard.html#library' }).then(function () { b.disabled = false });
     };
     return b;
+  }
+  /* says where the file went, with a link that opens it */
+  function note(b, d) {
+    var p = b.parentNode.querySelector('.kit-note') || document.createElement('small'), a;
+    p.className = 'kit-note'; p.setAttribute('role', 'status'); p.style.cssText = 'flex:1 0 100%;display:block;margin-top:8px';
+    p.textContent = 'Your download has started. Look in your Downloads folder.';
+    if (d.open) { a = document.createElement('a'); a.href = d.open; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Or open it here'; a.style.cssText = 'text-decoration:underline'; p.append(' ', a) }
+    b.after(p);
   }
   function has(slug) { return slug === ALL ? ids.some(function (i) { return KIT.test(i) }) : ids.indexOf(slug) > -1 }
   function draw() {

@@ -114,3 +114,7 @@ test('the free lesson PDF needs an email, and never includes members’ files', 
   assert.equal((await call('member-file', 'free', null, { post: 'f1', f: '1' })).code, 403);
   assert.equal((await call('member-file', 'solo', null, { post: 'f1', extra: '1' })).code, 200);
 });
+test('a member’s PDF comes with a link that opens it, for when the browser hides the download', async () => {
+  const r = await call('member-file', 'solo', null, { curriculum: 'c1', week: '0' });
+  assert.ok(r.files.length && r.files.every(f => f.url && (/\.pdf$/.test(f.url) ? f.open : !f.open)));
+});

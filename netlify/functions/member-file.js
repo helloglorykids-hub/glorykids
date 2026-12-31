@@ -2,12 +2,12 @@
    Header: Authorization: Bearer <Firebase ID token>
 
    Members-only lesson / curriculum downloads. Verifies the signed-in user,
-   confirms the file belongs to a published item, returns 10-minute signed
-   Storage URL(s) as JSON. The client opens them.
+   confirms the file belongs to a published item, returns one-hour signed
+   Storage URL(s) as JSON (url downloads; open shows a PDF in a tab). The client opens them.
 
    Lessons:
-     ?post=<postId>            → { files: [{ name, url }] }   (whole pack)
-     ?post=<postId>&f=<i>      → { url, name }                 (one file)
+     ?post=<postId>            → { files: [{ name, url, open }] }   (whole pack)
+     ?post=<postId>&f=<i>      → { url, name, open }               (one file)
      (isFreeLesson or freeWithAccount: any signed-in user; others: active member)
      Members also get the lesson's memberFiles (coloring page, crafts), numbered
      after its free files.
@@ -22,7 +22,7 @@ const { admin, db, bucket, configured, FieldValue } = require('./_lib/firebase')
 const { json, text } = require('./_lib/http');
 const { resolveMembership } = require('./_lib/membership');
 
-const TEN_MIN = 10 * 60 * 1000;
+const ONE_HOUR = 60 * 60 * 1000;
 const clean = s => String(s || 'download').replace(/[^\w.\- ]/g, '').trim() || 'download';
 
 function guessExt(path) {
@@ -99,12 +99,14 @@ exports.handler = async (event) => {
 
   const signOne = async (file, i) => {
     const filename = file.name || (clean(title) + '-' + (i + 1) + guessExt(file.path));
-    const [url] = await bucket.file(file.path).getSignedUrl({
-      action: 'read',
-      expires: Date.now() + TEN_MIN,
-      responseDisposition: `attachment; filename="${clean(filename)}"`
-    });
-    return { name: filename, url };
+    const link = (how, x) => bucket.file(file.path).getSignedUrl({
+      action: 'read', expires: Date.now() + ONE_HOUR,
+      responseDisposition: `${how}; filename="${clean(filename)}"`, ...x
+    }).then(r => r[0]);
+    const out = { name: filename, url: await link('attachment') };
+    // PDFs also get a link that opens in a tab, for when a browser blocks or hides the download.
+    if (guessExt(file.path) === '.pdf') out.open = await link('inline', { responseType: 'application/pdf' });
+    return out;
   };
 
   // What this member has downloaded: ticks in their area, the monthly count, and
